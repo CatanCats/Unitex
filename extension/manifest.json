@@ -1,8 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Unitex Helper",
-  "version": "1.17.0",
-  "description": "Lets Unitex show results from Google, Bing, Brave, Mojeek and Yandex, live news from Google News, Bing News, Yahoo News and news websites, products from stores, and apps from Google Play, Steam, F-Droid, Flathub and the Microsoft Store, by loading their pages in your own browser.",
+  "version": "1.18.0",
+  "description": "Lets Unitex show results from Google, Bing, Brave, Mojeek and Yandex, live news from Google News, Bing News, Yahoo News and news websites, products from stores, and apps from Google Play, Steam, F-Droid, Flathub and the Microsoft Store, music from YouTube Music, translations, and prices for price tracking, by loading their pages in your own browser.",
+  "permissions": [
+    "declarativeNetRequestWithHostAccess"
+  ],
   "host_permissions": [
     "https://www.google.com/*",
     "https://www.bing.com/*",
@@ -226,7 +229,20 @@
     "https://api.marginalia.nu/*",
     "https://marginalia-search.com/*",
     "https://html.duckduckgo.com/*",
-    "https://api.duckduckgo.com/*"
+    "https://api.duckduckgo.com/*",
+    "https://translate.google.com/*",
+    "https://music.youtube.com/*",
+    "https://www.amazon.in/*",
+    "https://www.thetechgeeks.com/*",
+    "https://www.target.com.au/*",
+    "https://www.bunnings.com.au/*",
+    "https://www.coles.com.au/*",
+    "https://www.woolworths.com.au/*",
+    "https://www.bws.com.au/*",
+    "https://www.liquorland.com.au/*",
+    "https://www.danmurphys.com.au/*",
+    "https://www.flipkart.com/*",
+    "https://www.takealot.com/*"
   ],
   "background": {
     "service_worker": "background.js",

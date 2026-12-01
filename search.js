@@ -255,6 +255,8 @@ const tsOf = d => { const t = typeof d === "number" ? (d > 1e11 ? d / 1000 : d) 
 // PeerTube licence ids: 1 CC BY, 2 CC BY-SA, 3 CC BY-ND, 4 CC BY-NC, 5 CC BY-NC-SA, 6 CC BY-NC-ND, 7 public domain.
 const ptLicence = l => l?.id ? ["", "CC BY", "CC BY-SA", "CC BY-ND", "CC BY-NC", "CC BY-NC-SA", "CC BY-NC-ND", "Public domain"][l.id] || l.label : undefined;
 const VIDEO_SOURCES = {
+  // YouTube through Invidious, like Materialious (youtube.js); its cards open Unitex's own watch page.
+  ...(window.YT_SOURCE ? { youtube: window.YT_SOURCE } : {}),
   peertube: { paged: true, name: "PeerTube (Sepia Search)", async run(q, { page: P = 0 } = {}) {
     const d = await getJson(`https://sepiasearch.org/api/v1/search/videos?search=${encodeURIComponent(q)}&count=16&start=${P * 16}`);
     return (d.data || []).map(v => ({ title: v.name, url: v.url, thumb: v.thumbnailUrl, via: "PeerTube", secs: v.duration, license: ptLicence(v.licence), ts: tsOf(v.publishedAt), by: v.account?.displayName || v.channel?.displayName,
@@ -515,6 +517,8 @@ const TABS = [
   { id: "images",   name: "Images",   kind: "images", sources: IMAGE_SOURCES, noun: "images" },
   { id: "videos",   name: "Videos",   kind: "cards",  sources: VIDEO_SOURCES, noun: "videos", subs: [
     { id: "all", name: "All videos" }, { id: "movies", name: "Movies & TV", topic: "movies", suffix: "trailer" }, { id: "learn", name: "Learn", suffix: "tutorial" }] },
+  // Music is a port of Beatbump (YouTube Music), Translate a port of Lingva: each draws its own page (music.js, translate.js).
+  { id: "music",    name: "Music",    kind: "music" },
   { id: "news",     name: "News",     kind: "list",   sources: NEWS_SOURCES, noun: "news stories" },
   { id: "maps",     name: "Maps",     kind: "list",   sources: PLACE_SOURCES, noun: "places" },
   { id: "books",    name: "Books",    kind: "covers", sources: BOOK_SOURCES, noun: "books", subs: [
@@ -525,6 +529,7 @@ const TABS = [
   { id: "games",    name: "Games",    kind: "web", topic: "games", more: true },
   { id: "alternatives", name: "Alternatives", kind: "web", topic: "opensource", more: true },
   { id: "travel",   name: "Travel",   kind: "web", topic: "travel", more: true },
+  { id: "translate", name: "Translate", kind: "translate", more: true },
   { id: "code",     name: "Code",     kind: "list", sources: CODE_SOURCES, noun: "results", more: true, subs: [
     { id: "all", name: "Code" }, { id: "opensource", name: "Open source", kind: "web", topic: "opensource" }] },
 ].filter(t => t.id !== "ai" || aiEnabled());
@@ -1176,6 +1181,23 @@ async function go() {
   // Maps and Books open on their own front: a map of where you are, a book shop's shelves.
   document.body.classList.toggle("maps-start", !query && c.view === "maps");
   document.body.classList.toggle("store-start", !query && (c.view === "maps" || c.view === "books"));
+  // Areas that are ports of whole front ends draw their own page, with or without a search.
+  if (c.kind === "music" || c.kind === "translate") {
+    $("status").textContent = "";
+    const host = el("div", { className: "area-host" });
+    $("results").replaceChildren(el("li", { className: "area-li" }, host));
+    const draw = c.kind === "music" ? window.renderMusicTab : window.renderTranslateTab;
+    if (draw) draw(query, host); else fill(host, el("p", { className: "hint", textContent: "This area didn't load. Reload the page." }));
+    return;
+  }
+  if (!query && c.view === "videos" && window.renderYtHome) {
+    $("status").textContent = "";
+    const host = el("div", { className: "area-host" });
+    $("results").replaceChildren(el("li", { className: "area-li" }, host));
+    renderYtHome(host);
+    return;
+  }
+  if (!query && c.kind === "ai" && window.renderLibreChat) { $("status").textContent = ""; $("ai-chat").hidden = false; renderLibreChat("", $("ai-chat"), []); return; }
   if (!query && c.view === "maps") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "places-li" }, mapsHome())); return; }
   if (!query && c.view === "books") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "store-li" }, bookStore())); return; }
   if (!query) { $("status").textContent = modeOn ? "" : TOPIC_FORMS[topicId] && c.kind === "web" ? "Fill in the form above, or type a search." : c.shop ? "Type what you want to buy: Unitex searches every store at once." : "Type something to search."; return; }
@@ -1187,7 +1209,9 @@ async function go() {
     if (id !== runId) return;
     renderSources(settled, MAIN_SOURCES, LOCKED_ENGINES());
     $("status").textContent = "";
-    renderAiTab(query, mergeMain(settled).main);
+    // The AI area is a port of LibreChat (chat.js); ai.js's own chat stays as the fallback.
+    if (window.renderLibreChat) { $("ai-chat").hidden = false; renderLibreChat(query, $("ai-chat"), mergeMain(settled).main); }
+    else renderAiTab(query, mergeMain(settled).main);
     return;
   }
 
@@ -1338,3 +1362,19 @@ $("q").addEventListener("input", () => renderAlternatives($("alts"), $("q").valu
 attachSuggestions($("q"), text => { $("q").value = text; $("search").requestSubmit(); });
 
 go();
+
+// Flathub apps open Unitex's own Flathub app page (flathub.js, a port of Flathub's front end) instead of leaving.
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("a[href]");
+  const m = a && !e.ctrlKey && !e.metaKey && !e.shiftKey && a.href.match(/^https:\/\/flathub\.org\/(?:[a-z-]+\/)?apps\/([\w.-]+)\/?$/);
+  if (!m || !window.openFlathubApp || a.closest(".fh-dialog")) return;
+  e.preventDefault();
+  let d = $("fh-dialog");
+  if (!d) {
+    d = el("dialog", { id: "fh-dialog", className: "fh-dialog area-dialog", onclick(ev) { if (ev.target === d) d.close(); } },
+      el("button", { type: "button", className: "area-close", ariaLabel: "Close", textContent: "✕", onclick: () => d.close() }), el("div", { className: "fh-dialog-body" }));
+    document.body.append(d);
+  }
+  openFlathubApp(m[1], d.querySelector(".fh-dialog-body"));
+  if (!d.open) d.showModal();
+}, true);

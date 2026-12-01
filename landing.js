@@ -164,6 +164,8 @@ function renderLanding(topic) {
     // Opens like the home page: headline, the site's own sections, one big search, big category tiles.
     startPage(topic, cats) || el("div", { className: "landing-head" }, el("h2", { textContent: L.title }), el("span", { textContent: L.sub() }), filterButton(topic.id, "head-filters")),
     topic.id === "shopping" && siteCats(topic, L, cats),
+    // Price tracking: a port of PriceBuddy (pricetrack.js).
+    topic.id === "shopping" && window.renderPriceTracker && (b => (renderPriceTracker(b), b))(el("div", { className: "pb-host" })),
     mine.length > 0 && el("div", { className: "landing-recent" }, el("span", { className: "row-label", textContent: "Your searches" }),
       ...mine.slice(0, 6).map(q => el("button", { type: "button", className: "chip", textContent: q, onclick: () => searchFor(q) }))),
     // Your own things first, like Amazon's "Keep shopping for" and "Your browsing history".
@@ -336,7 +338,9 @@ async function steamTop() {
 }
 
 // Each store opens with the area's start page (headline, sections, search, category tiles), then its shelves.
-const appStore = () => el("div", { className: "store-page" }, startPage(topicById("apps"), APP_CATEGORIES), appStoreBody());
+// The app store is Flathub's own front end (flathub.js); the old shelves stay if it didn't load.
+const appStore = () => { const box = el("div", { className: "fh-host" }); if (window.renderFlathubHome) renderFlathubHome(box); else box.append(appStoreBody());
+  return el("div", { className: "store-page" }, startPage(topicById("apps"), APP_CATEGORIES), box); };
 const gameStore = () => el("div", { className: "store-page" }, startPage(topicById("games"), GAME_GENRES), gameStoreBody());
 const altStore = () => el("div", { className: "store-page" }, startPage(topicById("opensource"), LANDINGS.opensource.cats), altStoreBody());
 

@@ -30,7 +30,31 @@ ALLOWED_HOSTS.push("cleantechnica.com", "electrek.co", "en.wikinews.org", "globa
 ALLOWED_HOSTS.push("api.qwant.com", "stract.com", "api.alexandria.org", "wiby.me", "api.marginalia.nu", "marginalia-search.com");
 // DuckDuckGo: its results page and its instant answers.
 ALLOWED_HOSTS.push("html.duckduckgo.com", "api.duckduckgo.com");
-const POST_URLS = ["https://news.google.com/_/DotsSplashUi/data/batchexecute", "https://flathub.org/api/v2/search", "https://stract.com/beta/api/search"];
+// Translate (port of Lingva): Google Translate's own page, when no Lingva server answers.
+// Music (port of Beatbump): YouTube Music's own API.
+ALLOWED_HOSTS.push("translate.google.com", "music.youtube.com");
+// Price tracking (port of PriceBuddy): more stores' product pages.
+ALLOWED_HOSTS.push("www.amazon.in", "www.thetechgeeks.com", "www.target.com.au", "www.bunnings.com.au", "www.coles.com.au", "www.woolworths.com.au", "www.bws.com.au", "www.liquorland.com.au", "www.danmurphys.com.au", "www.flipkart.com", "www.takealot.com");
+const POST_URLS = ["https://news.google.com/_/DotsSplashUi/data/batchexecute", "https://flathub.org/api/v2/search", "https://stract.com/beta/api/search",
+  "https://translate.google.com/_/TranslateWebserverUi/data/batchexecute", "https://music.youtube.com/youtubei/v1/"];
+// YouTube Music answers only requests that look like they come from its own web app (or, for the
+// audio addresses, its iPhone app), like Beatbump sends them. Browsers don't let fetch() set these
+// headers, so a rule sets them on the helper's own requests to music.youtube.com.
+const YTM_UA = "com.google.ios.youtubemusic/6.33 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)";
+api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [1, 2], addRules: [
+  { id: 1, priority: 1, condition: { urlFilter: "||music.youtube.com/youtubei/", initiatorDomains: [api.runtime.id], resourceTypes: ["xmlhttprequest", "other"] },
+    action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://music.youtube.com" }, { header: "Referer", operation: "set", value: "https://music.youtube.com/" }] } },
+  { id: 2, priority: 2, condition: { urlFilter: "||music.youtube.com/youtubei/v1/player", initiatorDomains: [api.runtime.id], resourceTypes: ["xmlhttprequest", "other"] },
+    action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://music.youtube.com" }, { header: "Referer", operation: "set", value: "https://music.youtube.com/" }, { header: "User-Agent", operation: "set", value: YTM_UA }] } },
+] }).catch?.(() => {});
+function postHeaders(url, body) {
+  if (url.hostname === "music.youtube.com") {
+    let client = ""; try { client = JSON.parse(body).context.client.clientName; } catch {}
+    const ios = client === "IOS_MUSIC";
+    return { "Content-Type": "application/json", "X-YouTube-Client-Name": ios ? "26" : "67", "X-YouTube-Client-Version": ios ? "6.33" : "1.20250310.01.00", "X-Origin": "https://music.youtube.com", "Accept-Language": "en-us,en;q=0.5" };
+  }
+  return { "Content-Type": /^(flathub\.org|stract\.com)$/.test(url.hostname) ? "application/json" : "application/x-www-form-urlencoded;charset=UTF-8" };
+}
 const ALLOWED_PAGES = ["https://catancats.github.io/Unitex/", "http://localhost/", "http://localhost:"];
 // Shops' picture servers that browsers' tracking protection blocks on other sites: the helper loads
 // their pictures for the page (images only, nothing else from these hosts).
@@ -79,7 +103,7 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
   const timer = setTimeout(() => ctrl.abort(), 10000);
   if (msg.post != null && !POST_URLS.some(p => url.href.startsWith(p))) { reply({ error: "not allowed" }); clearTimeout(timer); return; }
   const init = msg.post != null
-    ? { method: "POST", credentials: "include", signal: ctrl.signal, headers: { "Content-Type": /^(flathub\.org|stract\.com)$/.test(url.hostname) ? "application/json" : "application/x-www-form-urlencoded;charset=UTF-8" }, body: String(msg.post) }
+    ? { method: "POST", credentials: url.hostname === "music.youtube.com" ? "omit" : "include", signal: ctrl.signal, headers: postHeaders(url, String(msg.post)), body: String(msg.post) }
     : { credentials: msg.anon ? "omit" : "include", signal: ctrl.signal, headers: { Accept: "text/html,application/xhtml+xml" } };
   fetch(url, init)
     .then(async r => reply({ status: r.status, url: r.url, html: (await r.text()).slice(0, 3_000_000) }))

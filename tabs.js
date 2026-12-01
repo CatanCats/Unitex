@@ -63,7 +63,7 @@ function playVideo(v) {
 
 function videoCard(v) {
   const card = el("article", { className: "vcard" + (playable(v) ? " can-play" : "") },
-    el("button", { type: "button", className: "vthumb", ariaLabel: `Play ${v.title}`, onclick: () => playable(v) ? playVideo(v) : window.open(v.url, "_blank", "noopener") },
+    el("button", { type: "button", className: "vthumb", ariaLabel: `Play ${v.title}`, onclick: () => { const id = ytId(v.url); if (id && window.openYtWatch) return openYtWatch(id); playable(v) ? playVideo(v) : window.open(v.url, "_blank", "noopener"); } },
       v.thumb && el("img", { src: v.thumb, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onerror() { this.remove(); } }),
       el("span", { className: "play", textContent: "▶" }),
       v.secs && el("span", { className: "dur", textContent: mins(v.secs) })),
