@@ -1,0 +1,514 @@
+// Port of Lingva Translate (github.com/thedaviddelta/lingva-translate, AGPL-3.0) and its scraper approach (lingva-scraper) to Unitex.
+(() => {
+  "use strict";
+
+  // Known public Lingva instances (lingva-translate's instances.json). They all send CORS headers on /api/v1.
+  const INSTANCES = [
+    "https://lingva.ml",
+    "https://translate.igna.wtf",
+    "https://translate.plausibility.cloud",
+    "https://lingva.lunar.icu",
+    "https://translate.projectsegfau.lt",
+    "https://lingva.garudalinux.org",
+    "https://translate.dr460nf1r3.org",
+    "https://translate.jae.fi",
+  ];
+  const NEED_HELPER = "1.18.0"; // the helper version that may read translate.google.com (fallback)
+  const GOOGLE = "https://translate.google.com";
+
+  // Lingva's language list (Google Translate's languages, Lingva's codes). Built in so the page works offline.
+  const LANGS = {
+    auto: "Detect", af: "Afrikaans", sq: "Albanian", am: "Amharic", ar: "Arabic", hy: "Armenian", as: "Assamese", ay: "Aymara",
+    az: "Azerbaijani", bm: "Bambara", eu: "Basque", be: "Belarusian", bn: "Bengali", bho: "Bhojpuri", bs: "Bosnian", bg: "Bulgarian",
+    ca: "Catalan", ceb: "Cebuano", ny: "Chichewa", zh: "Chinese", zh_HANT: "Chinese (Traditional)", co: "Corsican", hr: "Croatian",
+    cs: "Czech", da: "Danish", dv: "Dhivehi", doi: "Dogri", nl: "Dutch", en: "English", eo: "Esperanto", et: "Estonian", ee: "Ewe",
+    tl: "Filipino", fi: "Finnish", fr: "French", fy: "Frisian", gl: "Galician", ka: "Georgian", de: "German", el: "Greek", gn: "Guarani",
+    gu: "Gujarati", ht: "Haitian Creole", ha: "Hausa", haw: "Hawaiian", he: "Hebrew", hi: "Hindi", hmn: "Hmong", hu: "Hungarian",
+    is: "Icelandic", ig: "Igbo", ilo: "Ilocano", id: "Indonesian", ga: "Irish", it: "Italian", ja: "Japanese", jv: "Javanese",
+    kn: "Kannada", kk: "Kazakh", km: "Khmer", rw: "Kinyarwanda", gom: "Konkani", ko: "Korean", kri: "Krio", ku: "Kurdish (Kurmanji)",
+    ckb: "Kurdish (Sorani)", ky: "Kyrgyz", lo: "Lao", la: "Latin", lv: "Latvian", ln: "Lingala", lt: "Lithuanian", lg: "Luganda",
+    lb: "Luxembourgish", mk: "Macedonian", mai: "Maithili", mg: "Malagasy", ms: "Malay", ml: "Malayalam", mt: "Maltese", mi: "Maori",
+    mr: "Marathi", "mni-Mtei": "Meiteilon (Manipuri)", lus: "Mizo", mn: "Mongolian", my: "Myanmar (Burmese)", ne: "Nepali",
+    no: "Norwegian", or: "Odia (Oriya)", om: "Oromo", ps: "Pashto", fa: "Persian", pl: "Polish", pt: "Portuguese", pa: "Punjabi",
+    qu: "Quechua", ro: "Romanian", ru: "Russian", sm: "Samoan", sa: "Sanskrit", gd: "Scots Gaelic", nso: "Sepedi", sr: "Serbian",
+    st: "Sesotho", sn: "Shona", sd: "Sindhi", si: "Sinhala", sk: "Slovak", sl: "Slovenian", so: "Somali", es: "Spanish",
+    su: "Sundanese", sw: "Swahili", sv: "Swedish", tg: "Tajik", ta: "Tamil", tt: "Tatar", te: "Telugu", th: "Thai", ti: "Tigrinya",
+    ts: "Tsonga", tr: "Turkish", tk: "Turkmen", ak: "Twi", uk: "Ukrainian", ur: "Urdu", ug: "Uyghur", uz: "Uzbek", vi: "Vietnamese",
+    cy: "Welsh", xh: "Xhosa", yi: "Yiddish", yo: "Yoruba", zu: "Zulu",
+  };
+  // lingva-scraper's exceptions: "auto" can't be a target, "zh_HANT" can't be a source.
+  const SOURCE_CODES = Object.keys(LANGS).filter(c => c !== "zh_HANT");
+  const TARGET_CODES = Object.keys(LANGS).filter(c => c !== "auto");
+  const isSource = c => SOURCE_CODES.includes(c);
+  const isTarget = c => TARGET_CODES.includes(c);
+  const asTarget = c => c === "auto" ? "en" : c;      // replaceExceptedCode(TARGET, …)
+  const asSource = c => c === "zh_HANT" ? "zh" : c;   // replaceExceptedCode(SOURCE, …)
+  // Lingva's codes → Google's (mapGoogleCode in lingva-scraper).
+  const GOOGLE_CODE = { zh: "zh-CN", zh_HANT: "zh-TW", he: "iw", jv: "jw" };
+  const gcode = c => GOOGLE_CODE[c] || c;
+  const fromGoogle = c => ({ "zh-CN": "zh", "zh-TW": "zh_HANT", iw: "he", jw: "jv" })[c] || c;
+  const speechLang = c => ({ zh: "zh-CN", zh_HANT: "zh-TW", jv: "jv-ID", tl: "fil-PH", no: "nb-NO" })[c] || c;
+
+  // Names people type in searches ("hello in spanish").
+  const NAME_TO_CODE = (() => {
+    const m = {};
+    for (const [c, n] of Object.entries(LANGS)) {
+      if (c === "auto") continue;
+      m[n.toLowerCase()] = c;
+      m[n.toLowerCase().replace(/\s*\(.*\)/, "")] ??= c;
+      const inner = n.match(/\((.*)\)/); if (inner && c !== "zh_HANT") m[inner[1].toLowerCase()] ??= c;
+    }
+    Object.assign(m, {
+      chinese: "zh", "simplified chinese": "zh", "chinese simplified": "zh", mandarin: "zh", "traditional chinese": "zh_HANT",
+      "chinese traditional": "zh_HANT", cantonese: "zh_HANT", farsi: "fa", tagalog: "tl", burmese: "my", kurdish: "ku",
+      "haitian": "ht", creole: "ht", gaelic: "gd", "scottish gaelic": "gd", norwegian: "no", "bokmal": "no", "brazilian": "pt",
+      "brazilian portuguese": "pt", "castilian": "es", hebrew: "he", "flemish": "nl", "persian": "fa", "punjabi": "pa", "odia": "or",
+      oriya: "or", twi: "ak", sesotho: "st", "filipino": "tl", "malay": "ms", "kinyarwanda": "rw", "chichewa": "ny", "nyanja": "ny",
+    });
+    return m;
+  })();
+  const langFromWord = (w, allowCode) => {
+    const s = String(w || "").trim().toLowerCase().replace(/[?.!]+$/, "").replace(/\s+(language|translation)$/, "").trim();
+    if (NAME_TO_CODE[s]) return NAME_TO_CODE[s];
+    if (allowCode) { const c = Object.keys(LANGS).find(k => k.toLowerCase() === s); if (c && c !== "auto") return c; }
+    return null;
+  };
+  const unquote = s => String(s || "").trim().replace(/^["“'‘«]+|["”'’»]+$/g, "").trim();
+
+  // "translate hello to french", "hello in spanish", "translate hola from spanish to english",
+  // "how do you say thank you in german", "english to french: good night", "translate: bonjour".
+  function parseQuery(q) {
+    let s = String(q || "").trim();
+    const out = { text: "", source: null, target: null };
+    if (!s) return out;
+    const lead = /^(?:please\s+)?(?:translate|translation(?:\s+of)?|traduire|traducir|übersetzen)\b\s*:?\s*/i;
+    const how = /^(?:how\s+(?:do\s+(?:you|i|we)|to|would\s+you|can\s+i)\s+(?:say|write|spell)|what\s+is|what's|whats)\s+/i;
+    const hadLead = lead.test(s);
+    s = s.replace(lead, "").replace(how, "");
+    let m = s.match(/^(.+?)\s+(?:to|into|->|→)\s+(.+?)\s*[:\-–]\s*(.+)$/i); // "english to french: text"
+    if (m && langFromWord(m[1]) && langFromWord(m[2])) return { text: unquote(m[3]), source: langFromWord(m[1]), target: langFromWord(m[2]) };
+    m = s.match(/^(.*\S)\s+from\s+(.+?)\s+(?:to|into|in)\s+(.+)$/i);
+    if (m && langFromWord(m[2], hadLead) && langFromWord(m[3], hadLead)) return { text: unquote(m[1]), source: langFromWord(m[2], hadLead), target: langFromWord(m[3], hadLead) };
+    m = s.match(/^(.*\S)\s+(?:to|into|in)\s+(.+)$/i);
+    if (m && langFromWord(m[2], hadLead)) return { text: unquote(m[1]), source: null, target: langFromWord(m[2], hadLead) };
+    m = s.match(/^(.*\S)\s+from\s+(.+)$/i);
+    if (m && langFromWord(m[2], hadLead)) return { text: unquote(m[1]), source: langFromWord(m[2], hadLead), target: null };
+    m = s.match(/^(.+?)\s+(?:to|in)\s+(.+?)\s+(?:translation|translate|translator)\s*:?\s*(.*)$/i); // "english to spanish translation hello"
+    if (m && langFromWord(m[2])) return { text: unquote(m[3]), source: langFromWord(m[1]), target: langFromWord(m[2]) };
+    m = s.match(/^(.+?)\s+(?:translation|translate|translator)\s*:?\s*(.*)$/i); // "spanish translation hello"
+    if (m && langFromWord(m[1])) return { text: unquote(m[2]), source: null, target: langFromWord(m[1]) };
+    out.text = unquote(s.replace(/\?$/, ""));
+    return out;
+  }
+  const canonicalQuery = (text, source, target) => source === "auto"
+    ? `translate ${text} to ${LANGS[target]}`
+    : `translate ${text} from ${LANGS[source]} to ${LANGS[target]}`;
+
+  // ---------- Lingva instances (REST API v1) ----------
+  const isError = d => !d || typeof d !== "object" || typeof d.error === "string";
+  async function fetchJson(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal, credentials: "omit" });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || isError(d)) throw new Error(d?.error || `HTTP ${r.status}`);
+      return d;
+    } finally { clearTimeout(timer); }
+  }
+  // The instance that answered last is asked first; if it doesn't, all the others race (Promise.any).
+  async function lingva(path, ms = 9000) {
+    const best = store.get("unitex.translate.instance");
+    if (best && INSTANCES.includes(best)) {
+      try { return { data: await fetchJson(best + path, 4500), instance: best }; } catch {}
+    }
+    const others = INSTANCES.filter(i => i !== best);
+    const res = await Promise.any(others.map(i => fetchJson(i + path, ms).then(data => ({ data, instance: i }))));
+    store.set("unitex.translate.instance", res.instance);
+    return res;
+  }
+  const lingvaPath = (...parts) => "/api/v1/" + parts.map(p => encodeURIComponent(p)).join("/");
+
+  // ---------- Google Translate through Unitex Helper (lingva-scraper's way) ----------
+  const decodeHtml = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+  async function googleText(source, target, text) {
+    const url = `${GOOGLE}/m?sl=${gcode(source)}&tl=${gcode(target)}&hl=${gcode(target)}&q=${encodeURIComponent(text)}`;
+    const res = await helperFetch(url, 12000);
+    if (res.status >= 400) throw new Error(`Google Translate answered with an error (HTTP ${res.status})`);
+    const doc = new DOMParser().parseFromString(res.html, "text/html");
+    const box = doc.querySelector(".result-container");
+    if (!box) throw new Error("Google Translate's page didn't have a translation");
+    return box.textContent.trim();
+  }
+  // batchexecute "MkEWBc": detected language, pronunciation, definitions, examples, similar words, other translations.
+  async function googleInfo(source, target, text) {
+    const req = [[["MkEWBc", JSON.stringify([[text, gcode(source), gcode(target), true], [null]]), null, "generic"]]];
+    const url = `${GOOGLE}/_/TranslateWebserverUi/data/batchexecute?rpcids=MkEWBc&rt=c`;
+    const res = await helperFetchNow(url, 12000, "f.req=" + encodeURIComponent(JSON.stringify(req)));
+    if (res.status >= 400) throw new Error(`HTTP ${res.status}`);
+    return parseBatch(res.html);
+  }
+  function parseBatch(body) {
+    let data = null;
+    for (const line of String(body).split("\n")) {
+      if (!line.startsWith("[[")) continue;
+      try {
+        const entry = JSON.parse(line).find(e => e[0] === "wrb.fr" && e[1] === "MkEWBc");
+        if (entry && entry[2]) { data = JSON.parse(entry[2]); break; }
+      } catch {}
+    }
+    if (!data) throw new Error("no info");
+    return infoFromGoogle(data);
+  }
+  const str = v => typeof v === "string" && v.trim() ? v : undefined;
+  const strings = v => Array.isArray(v) ? v.flatMap(strings) : typeof v === "string" && v.trim() ? [v] : [];
+  const uniq = a => [...new Set(a)];
+  function infoFromGoogle(d) {
+    const arr = v => Array.isArray(v) ? v : [];
+    const sentences = arr(d?.[1]?.[0]?.[0]?.[5]);
+    const extra = arr(d?.[3]);
+    return {
+      translation: sentences.map(s => str(s?.[0]) || "").join(" ").trim() || undefined,
+      detectedSource: str(d?.[0]?.[2]) ? fromGoogle(d[0][2]) : str(d?.[2]) ? fromGoogle(d[2]) : undefined,
+      typo: str(d?.[0]?.[1]?.[0]?.[0]?.[1]) ? d[0][1][0][0][1].replace(/<[^>]+>/g, "") : undefined,
+      pronunciation: { query: str(d?.[0]?.[0]), translation: str(d?.[1]?.[0]?.[0]?.[1]) },
+      definitions: arr(extra[1]?.[0]).map(g => ({
+        type: str(g?.[0]) || "",
+        list: arr(g?.[1]).map(item => ({
+          definition: str(item?.[0]),
+          example: str(item?.[1]),
+          field: str(item?.[4]?.[0]?.[0]),
+          synonyms: uniq(strings(item?.[5])).slice(0, 12),
+        })).filter(x => x.definition),
+      })).filter(g => g.list.length),
+      examples: arr(extra[2]?.[0]).map(e => str(e?.[1])).filter(Boolean),
+      similar: uniq(strings(extra[3]?.[0])),
+      extraTranslations: arr(extra[5]?.[0]).map(g => ({
+        type: str(g?.[0]) || "",
+        list: arr(g?.[1]).map(item => ({
+          word: str(item?.[0]),
+          meanings: strings(item?.[2]),
+          frequency: typeof item?.[3] === "number" ? item[3] : undefined,
+          article: str(item?.[4]),
+        })).filter(x => x.word),
+      })).filter(g => g.list.length),
+    };
+  }
+
+  // ---------- translate: Lingva first, Google through the helper second ----------
+  const cache = new Map();
+  async function translate(source, target, text) {
+    const key = `${source}|${target}|${text}`;
+    if (cache.has(key)) return cache.get(key);
+    let lingvaErr;
+    try {
+      const { data, instance } = await lingva(lingvaPath(source, target, text));
+      if (typeof data.translation !== "string") throw new Error("no translation");
+      const out = { translation: data.translation, info: data.info || null, via: "lingva", instance };
+      cache.set(key, out);
+      return out;
+    } catch (e) { lingvaErr = e; }
+    if (!helperVersion()) throw Object.assign(new Error("helper"), { kind: "nohelper" });
+    if (versionLess(helperVersion(), NEED_HELPER)) throw Object.assign(new Error("helper"), { kind: "oldhelper" });
+    const [t, i] = await Promise.allSettled([googleText(source, target, text), googleInfo(source, target, text)]);
+    const info = i.status === "fulfilled" ? i.value : null;
+    const translation = t.status === "fulfilled" ? t.value : info?.translation;
+    if (!translation) throw new Error(t.reason?.message || lingvaErr?.message || "no translation");
+    const out = { translation, info, via: "google" };
+    cache.set(key, out);
+    return out;
+  }
+
+  // ---------- audio: Lingva's /api/v1/audio (mp3 bytes as number[]), else the browser's own voice ----------
+  const audioCache = new Map();
+  async function lingvaAudio(lang, text) {
+    const key = lang + "|" + text;
+    if (!audioCache.has(key)) {
+      const p = lingva(lingvaPath("audio", lang, text), 9000).then(({ data }) => {
+        if (!Array.isArray(data.audio) || !data.audio.length) throw new Error("no audio");
+        return URL.createObjectURL(new Blob([new Uint8Array(data.audio)], { type: "audio/mpeg" }));
+      });
+      p.catch(() => audioCache.delete(key));
+      audioCache.set(key, p);
+    }
+    return audioCache.get(key);
+  }
+  let playing = null; // { stop, btn }
+  function stopAudio() { if (playing) { const p = playing; playing = null; p.stop(); setPlayIcon(p.btn, false); } }
+  function setPlayIcon(btn, on) {
+    btn.textContent = on ? "■" : "▶";
+    btn.title = on ? "Stop audio" : "Listen";
+    btn.setAttribute("aria-label", btn.title);
+    btn.classList.toggle("tr-on", on);
+  }
+  async function playText(btn, lang, text) {
+    if (playing && playing.btn === btn) return stopAudio();
+    stopAudio();
+    if (!text) return;
+    setPlayIcon(btn, true);
+    const me = { btn, stop: () => {} };
+    playing = me;
+    try {
+      const src = await lingvaAudio(lang, text.slice(0, 600));
+      if (playing !== me) return;
+      const a = new Audio(src);
+      me.stop = () => a.pause();
+      a.onended = () => { if (playing === me) stopAudio(); };
+      await a.play();
+    } catch {
+      if (playing !== me) return;
+      if (!("speechSynthesis" in window)) { stopAudio(); btn.title = "Audio isn't available right now"; return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = speechLang(lang);
+      const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(u.lang.toLowerCase().split("-")[0]));
+      if (v) u.voice = v;
+      me.stop = () => speechSynthesis.cancel();
+      u.onend = u.onerror = () => { if (playing === me) stopAudio(); };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+  }
+
+  // ---------- UI ----------
+  const svgIcon = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
+  const ICON_SWAP = '<path d="M7 7h12l-3-3M17 17H5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  const ICON_TRANSLATE = '<path d="M4 5h9M8.5 3v2M6 5c.6 3 2.6 5.6 5 7M11 5c-.8 3.6-3.4 6.6-7 8.5M12.5 21l4-10 4 10M14 17.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+  const ICON_BOLT = '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>';
+  const ICON_COPY = '<rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+
+  // Google marks the searched word in examples with <b>; everything else is shown as text.
+  function boldText(s) {
+    const frag = document.createDocumentFragment();
+    String(s).split(/(<b>.*?<\/b>)/g).forEach(part => {
+      const m = part.match(/^<b>(.*)<\/b>$/);
+      if (m) frag.append(el("b", {}, decodeHtml(m[1].replace(/<[^>]+>/g, ""))));
+      else if (part) frag.append(decodeHtml(part.replace(/<[^>]+>/g, "")));
+    });
+    return frag;
+  }
+
+  function renderTranslateTab(query, host) {
+    if (!host) return;
+    stopAudio();
+    host.textContent = "";
+    const parsed = parseQuery(query);
+    const savedS = store.get("unitex.translate.source"), savedT = store.get("unitex.translate.target");
+    const nav = (navigator.language || "en").split("-")[0];
+    const state = {
+      source: parsed.source && isSource(parsed.source) ? parsed.source : isSource(savedS) ? savedS : "auto",
+      target: parsed.target && isTarget(parsed.target) ? parsed.target : isTarget(savedT) ? savedT : isTarget(nav) ? nav : "en",
+      text: parsed.text,
+      translation: "", info: null, detected: null, loading: false, seq: 0, lastKey: "",
+      auto: store.get("unitex.translate.auto", true),
+    };
+    if (state.source === state.target) state.source = "auto";
+    const remember = () => { store.set("unitex.translate.source", state.source); store.set("unitex.translate.target", state.target); };
+
+    const langSelect = (codes, label, onchange) => {
+      const s = el("select", { className: "tr-select", onchange: () => onchange(s.value) });
+      s.setAttribute("aria-label", label);
+      s.append(...codes.map(c => el("option", { value: c }, LANGS[c])));
+      return s;
+    };
+    const srcSel = langSelect(SOURCE_CODES, "Source language", c => setSource(c));
+    const tgtSel = langSelect(TARGET_CODES, "Target language", c => setTarget(c));
+    const swapBtn = el("button", { type: "button", className: "tr-icon tr-swap", title: "Switch languages (Ctrl+Shift+S)", onclick: () => swap() }, svgIcon(ICON_SWAP));
+    swapBtn.setAttribute("aria-label", "Switch languages");
+
+    const input = el("textarea", { className: "tr-text", placeholder: "Text", spellcheck: true, dir: "auto", rows: 6, value: state.text, maxLength: 5000 });
+    input.setAttribute("aria-label", "Translation query");
+    const output = el("textarea", { className: "tr-text", placeholder: "Translation", readOnly: true, dir: "auto", rows: 6 });
+    output.setAttribute("aria-label", "Translation result");
+
+    const srcPron = el("span", { className: "tr-pron" }), outPron = el("span", { className: "tr-pron" });
+    const count = el("span", { className: "tr-count" });
+    const srcPlay = el("button", { type: "button", className: "tr-icon tr-play", onclick: () => playText(srcPlay, audioLang("source"), input.value.trim()) });
+    const outPlay = el("button", { type: "button", className: "tr-icon tr-play", onclick: () => playText(outPlay, audioLang("target"), state.translation) });
+    setPlayIcon(srcPlay, false); setPlayIcon(outPlay, false);
+    const clearBtn = el("button", { type: "button", className: "tr-icon", title: "Clear text", onclick: () => { input.value = ""; onInput(); input.focus(); } }, "✕");
+    clearBtn.setAttribute("aria-label", "Clear text");
+    const copyBtn = el("button", { type: "button", className: "tr-icon", title: "Copy to clipboard", onclick: copy }, svgIcon(ICON_COPY));
+    copyBtn.setAttribute("aria-label", "Copy to clipboard");
+    const spinner = el("div", { className: "tr-spinner", hidden: true });
+    spinner.setAttribute("aria-label", "Loading translation");
+
+    const goBtn = el("button", { type: "button", className: "tr-icon tr-go", title: "Translate (Ctrl+Enter)", onclick: () => run(true) }, svgIcon(ICON_TRANSLATE), el("span", { className: "tr-go-label" }, "Translate"));
+    goBtn.setAttribute("aria-label", "Translate");
+    const autoBtn = el("button", { type: "button", className: "tr-icon tr-auto", onclick: () => { state.auto = !state.auto; store.set("unitex.translate.auto", state.auto); paintAuto(); if (state.auto) run(); } }, svgIcon(ICON_BOLT), el("span", { className: "tr-go-label" }, "Auto"));
+    const paintAuto = () => { autoBtn.classList.toggle("tr-on", state.auto); autoBtn.title = state.auto ? "Auto-translate is on (translates as you type)" : "Auto-translate is off"; autoBtn.setAttribute("aria-pressed", String(state.auto)); autoBtn.setAttribute("aria-label", "Auto-translate"); };
+    paintAuto();
+
+    const typo = el("div", { className: "tr-typo", hidden: true });
+    const msg = el("div", { className: "tr-msg", hidden: true });
+    msg.setAttribute("role", "status");
+    const info = el("div", { className: "tr-info" });
+    const credit = el("div", { className: "tr-credit" });
+
+    host.append(el("div", { className: "tr-wrap" },
+      el("div", { className: "tr-langs" }, srcSel, swapBtn, tgtSel),
+      el("div", { className: "tr-panes" },
+        el("div", { className: "tr-pane" }, input, el("div", { className: "tr-bar" }, srcPron, el("span", { className: "tr-acts" }, count, clearBtn, srcPlay))),
+        el("div", { className: "tr-mid" }, goBtn, autoBtn),
+        el("div", { className: "tr-pane tr-out" }, output, spinner, el("div", { className: "tr-bar" }, outPron, el("span", { className: "tr-acts" }, copyBtn, outPlay)))),
+      typo, msg, info, credit));
+
+    function audioLang(which) {
+      if (which === "target") return state.target;
+      return state.source === "auto" ? asTarget(state.detected || "en") : asTarget(state.source);
+    }
+    function paintLangs() {
+      srcSel.value = state.source; tgtSel.value = state.target;
+      srcSel.options[0].textContent = state.detected && LANGS[state.detected] ? `Detect (${LANGS[state.detected]})` : "Detect";
+      swapBtn.disabled = state.loading || (state.source === "auto" && !state.detected);
+    }
+    function paintCount() { const n = input.value.length; count.textContent = n ? `${n} / 5000` : ""; clearBtn.hidden = !n; }
+    function setMsg(text, link) {
+      msg.textContent = "";
+      msg.hidden = !text;
+      if (!text) return;
+      msg.append(text);
+      if (link) msg.append(" ", el("a", { href: link.href }, link.text));
+    }
+    // reducer.ts SET_SOURCE / SET_TARGET: picking the other side's language swaps them.
+    function setSource(c) {
+      if (!isSource(c)) return;
+      if (c === state.target) { const t = asTarget(state.source); state.target = t !== c ? t : "eo"; }
+      state.source = c; state.detected = null; remember(); paintLangs(); run(true);
+    }
+    function setTarget(c) {
+      if (!isTarget(c)) return;
+      if (c === state.source) { const s = asSource(state.target); state.source = s !== c ? s : "auto"; }
+      state.target = c; remember(); paintLangs(); run(true);
+    }
+    // reducer.ts SWITCH_LANGS
+    function swap() {
+      if (swapBtn.disabled) return;
+      const newTarget = asTarget(state.source === "auto" && state.detected ? state.detected : state.source);
+      const newSource = newTarget === state.target ? "auto" : asSource(state.target);
+      const oldText = input.value, oldPron = state.info?.pronunciation || {};
+      state.source = newSource; state.target = newTarget; state.detected = null;
+      input.value = state.translation; state.translation = oldText; output.value = oldText;
+      srcPron.textContent = oldPron.translation || ""; outPron.textContent = oldPron.query || "";
+      remember(); paintLangs(); paintCount(); run(true);
+    }
+    async function copy() {
+      if (!state.translation) return;
+      try { await navigator.clipboard.writeText(state.translation); }
+      catch { output.select(); try { document.execCommand("copy"); } catch {} }
+      copyBtn.textContent = "✓"; copyBtn.title = "Copied!";
+      setTimeout(() => { copyBtn.textContent = ""; copyBtn.append(svgIcon(ICON_COPY)); copyBtn.title = "Copy to clipboard"; }, 1500);
+    }
+    // Lingva's URL is /source/target/query; here the same state lives in the search box and the page address.
+    function syncQuery(text) {
+      if (!text || /\n/.test(text) || text.length > 300 || !host.isConnected) return;
+      const q = canonicalQuery(text, state.source, state.target);
+      const box = document.getElementById("q");
+      if (box && document.activeElement !== box) box.value = q;
+      try {
+        if (/search\.html$/.test(location.pathname)) {
+          const p = new URLSearchParams(location.search);
+          if (p.get("q") !== q) { p.set("q", q); history.replaceState(history.state, "", location.pathname + "?" + p); }
+        }
+      } catch {}
+    }
+
+    let timer = 0;
+    function onInput() {
+      paintCount();
+      clearTimeout(timer);
+      if (!input.value.trim()) { clear(); return; }
+      if (state.auto) timer = setTimeout(() => run(), 800);
+    }
+    function clear() {
+      state.seq++; state.translation = ""; state.info = null; state.detected = null; state.lastKey = "";
+      output.value = ""; srcPron.textContent = outPron.textContent = ""; info.textContent = ""; credit.textContent = "";
+      typo.hidden = true; setLoading(false); setMsg(""); paintLangs();
+    }
+    function setLoading(on) { state.loading = on; spinner.hidden = !on; goBtn.disabled = on; host.querySelector(".tr-out")?.classList.toggle("tr-busy", on); paintLangs(); }
+
+    async function run(force) {
+      clearTimeout(timer);
+      const text = input.value.trim();
+      if (!text) { clear(); return; }
+      const key = `${state.source}|${state.target}|${text}`;
+      if (!force && key === state.lastKey) return;
+      state.lastKey = key;
+      const seq = ++state.seq;
+      stopAudio(); setMsg(""); setLoading(true);
+      try {
+        const res = await translate(state.source, state.target, text);
+        if (seq !== state.seq) return;
+        state.translation = res.translation; state.info = res.info;
+        state.detected = state.source === "auto" && res.info?.detectedSource && LANGS[res.info.detectedSource] ? res.info.detectedSource : null;
+        output.value = res.translation;
+        const pq = res.info?.pronunciation?.query || "";
+        srcPron.textContent = pq.trim().toLowerCase() === text.toLowerCase() ? "" : pq;
+        outPron.textContent = res.info?.pronunciation?.translation || "";
+        srcPron.title = srcPron.textContent; outPron.title = outPron.textContent;
+        paintTypo(res.info?.typo);
+        paintInfo(text, res.info);
+        credit.textContent = res.via === "lingva"
+          ? `Lingva Translate · ${new URL(res.instance).hostname} · translations by Google`
+          : "Google Translate · read through Unitex Helper";
+        syncQuery(text);
+      } catch (e) {
+        if (seq !== state.seq) return;
+        state.lastKey = "";
+        output.value = ""; state.translation = ""; info.textContent = ""; credit.textContent = "";
+        if (e.kind === "nohelper") setMsg("The public Lingva translators didn't answer. Unitex Helper can translate through Google Translate instead —", { href: "install.html", text: "Install Unitex Helper" });
+        else if (e.kind === "oldhelper") setMsg(`The public Lingva translators didn't answer. Translating through Google needs Unitex Helper ${NEED_HELPER} (you have ${helperVersion()}) —`, { href: "install.html", text: "Update it" });
+        else setMsg(`Couldn't translate right now: ${e.message || "no translator answered"}. Try again in a moment.`);
+      } finally {
+        if (seq === state.seq) setLoading(false);
+      }
+    }
+
+    function paintTypo(t) {
+      typo.textContent = "";
+      typo.hidden = !t || t.trim().toLowerCase() === input.value.trim().toLowerCase();
+      if (typo.hidden) return;
+      typo.append("Did you mean: ", el("button", { type: "button", className: "tr-link", onclick: () => { input.value = t; paintCount(); run(true); } }, t), "?");
+    }
+    const wordBtn = (w, cls = "tr-chip") => el("button", { type: "button", className: cls, title: `Translate “${w}”`, onclick: () => { input.value = w; paintCount(); run(true); input.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, w);
+    const section = (title, ...kids) => el("section", { className: "tr-sec" }, el("h3", { className: "tr-h" }, title), ...kids);
+    function paintInfo(text, inf) {
+      info.textContent = "";
+      if (!inf) return;
+      const sLang = LANGS[state.source === "auto" ? state.detected : state.source] || "", tLang = LANGS[state.target];
+      if (inf.definitions?.length) info.append(section(`Definitions of ${text}`, ...inf.definitions.map(g => el("div", { className: "tr-group" },
+        g.type ? el("div", { className: "tr-type" }, g.type) : null,
+        el("ol", { className: "tr-defs" }, ...g.list.map(d => el("li", {},
+          d.field ? el("span", { className: "tr-field" }, d.field) : null,
+          el("div", { className: "tr-def" }, d.definition),
+          d.example ? el("div", { className: "tr-ex" }, "“", boldText(d.example), "”") : null,
+          d.synonyms?.length ? el("div", { className: "tr-syns" }, el("span", { className: "tr-syn-l" }, "Synonyms:"), ...d.synonyms.slice(0, 12).map(s => wordBtn(s))) : null)))))));
+      if (inf.examples?.length) info.append(section(`Examples of ${text}`, el("ul", { className: "tr-exs" }, ...inf.examples.map(e => el("li", {}, boldText(e))))));
+      if (inf.similar?.length) info.append(section("See also", el("div", { className: "tr-syns" }, ...inf.similar.map(s => wordBtn(s)))));
+      if (inf.extraTranslations?.length) info.append(section(`Translations of ${text}${sLang && tLang ? ` (${sLang} → ${tLang})` : ""}`,
+        ...inf.extraTranslations.map(g => el("div", { className: "tr-group" },
+          g.type ? el("div", { className: "tr-type" }, g.type) : null,
+          el("div", { className: "tr-table" }, ...g.list.map(x => el("div", { className: "tr-row" },
+            el("div", { className: "tr-word" }, x.article ? el("span", { className: "tr-art" }, x.article + " ") : null, x.word),
+            el("div", { className: "tr-means" }, ...(x.meanings || []).map(m => wordBtn(m, "tr-mean"))),
+            frequency(x.frequency))))))));
+    }
+    function frequency(f) {
+      if (typeof f !== "number") return el("span", { className: "tr-freq" });
+      const n = Math.max(1, Math.min(3, Math.round(f)));
+      const box = el("span", { className: "tr-freq", title: ["", "Uncommon translation", "Less common translation", "Common translation"][n] });
+      for (let i = 1; i <= 3; i++) box.append(el("i", { className: i <= n ? "tr-f-on" : "" }));
+      return box;
+    }
+
+    input.addEventListener("input", onInput);
+    input.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(true); }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && /^[sf]$/i.test(e.key)) { e.preventDefault(); swap(); }
+    });
+    paintLangs(); paintCount();
+    if (state.text) run(true);
+    else setTimeout(() => { if (host.isConnected && !document.activeElement?.matches?.("input,textarea")) input.focus({ preventScroll: true }); }, 0);
+  }
+
+  window.renderTranslateTab = renderTranslateTab;
+})();
