@@ -55,7 +55,7 @@ async function fetchText(url, ms = 8000, check = () => true) {
 const looksJson = t => /^\s*[[{]/.test(t);
 // An engine's ordinary search page, read like the big engines' pages.
 const pageResults = async (url, name) => parseResultsPage(await fetchText(url, 9000, t => /<html|<body|<a /i.test(t.slice(0, 20000))), url, name);
-async function helperJson(url, ms, init) {
+async function engineJson(url, ms, init) {
   const res = init.method === "POST" ? await helperFetchNow(url, ms, init.body) : await helperFetch(url, ms);
   if (res.status === 429) throw new Error("too many searches right now (HTTP 429)");
   if (res.status >= 400) throw new Error(`answered with an error (HTTP ${res.status})`);
@@ -65,7 +65,7 @@ async function helperJson(url, ms, init) {
 async function getJson(url, ms = 8000, init = {}) {
   const h = new URL(url).hostname;
   if (VIA_HELPER.test(h)) {
-    if (init.method === "POST") { if (helperReads(h)) return helperJson(url, ms, init); throw new Error("couldn't be read without Unitex Helper"); }
+    if (init.method === "POST") { if (helperReads(h)) return engineJson(url, ms, init); throw new Error("couldn't be read without Unitex Helper"); }
     const t = await fetchText(url, ms, looksJson);
     try { return JSON.parse(t); } catch { throw new Error(/captcha|robot|datadome/i.test(t.slice(0, 5000)) ? "asked for a CAPTCHA" : "answered with something that isn't search results"); }
   }
