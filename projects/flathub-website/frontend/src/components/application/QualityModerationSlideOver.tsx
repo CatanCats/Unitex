@@ -1,0 +1,819 @@
+import {
+  UseQueryResult,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import Spinner from "../Spinner"
+import clsx from "clsx"
+import { useEffect, useState } from "react"
+import { AxiosResponse } from "axios"
+import {
+  CheckIcon,
+  CheckCircleIcon,
+  ChevronUpIcon,
+  ExclamationTriangleIcon,
+  QuestionMarkCircleIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/solid"
+import { WindowIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid"
+import newGithubIssueUrl from "new-github-issue-url"
+import MultiToggle from "../MultiToggle"
+import SlideOver from "../SlideOver"
+import ThemeToggle from "./ThemeToggle"
+import LogoImage from "../LogoImage"
+import { IconGridOverlay } from "./IconGridOverlay"
+import { useLocale, useTranslations } from "next-intl"
+import { formatDistanceToNow, isFuture, parseISO } from "date-fns"
+import { chooseBrandingColor, getContrastColor } from "@/lib/helpers"
+import {
+  Branding,
+  DesktopAppstream,
+  Guideline,
+  QualityModerationResponse,
+  QualityModerationModeratorResponse,
+  QualityModerationModeratorType,
+  QualityModerationType,
+} from "src/codegen/model"
+import {
+  deleteReviewRequestForAppQualityModerationAppIdRequestReviewDelete,
+  getQualityModerationForAppQualityModerationAppIdGet,
+  getQualityModerationForAppAsModeratorQualityModerationAppIdModeratorGet,
+  setFullscreenAppQualityModerationAppIdFullscreenPost,
+  setQualityModerationForAppQualityModerationAppIdPost,
+} from "src/codegen"
+import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { Link } from "src/i18n/navigation"
+import { ExternalLinkIcon } from "lucide-react"
+
+type QualityPanelMode = "readOnly" | "qualityModerator"
+
+const ShowIconButton = ({ app }: { app: Pick<DesktopAppstream, "icon"> }) => {
+  const t = useTranslations()
+  const [isExpanded, setIsExpanded] = useState(false)
+
+  return (
+    <div>
+      <Button
+        size="lg"
+        variant="secondary"
+        className="flex items-center gap-1"
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
+        <span>
+          {t(
+            isExpanded
+              ? "quality-guideline.hide-icon"
+              : "quality-guideline.show-icon",
+          )}
+        </span>
+        <ChevronUpIcon
+          className={clsx(
+            "size-6",
+            "transition",
+            !isExpanded ? "transform rotate-180" : "",
+          )}
+        />
+      </Button>
+      <section
+        className={clsx(
+          "grid transition-all duration-300 ease-in-out",
+          isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="flex flex-col sm:flex-row overflow-hidden">
+          <div
+            className={clsx(
+              "relative m-2 flex h-[256px] min-w-[256px] self-center border",
+              "text-flathub-black",
+              "bg-flathub-white",
+            )}
+          >
+            <LogoImage iconUrl={app.icon} appName="" size={256} quality={100} />
+            <div className="z-10 absolute">
+              <IconGridOverlay />
+            </div>
+          </div>
+          <div
+            className={clsx(
+              "relative m-2 flex h-[256px] min-w-[256px] self-center border",
+              "text-flathub-white",
+              "bg-flathub-dark-gunmetal",
+            )}
+          >
+            <LogoImage iconUrl={app.icon} appName="" size={256} quality={100} />
+            <div className="z-10 absolute">
+              <IconGridOverlay />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+const BrandingPreview = ({
+  app,
+  color,
+  name,
+}: {
+  app: Pick<DesktopAppstream, "icon" | "name" | "summary">
+  color: Branding | undefined
+  name: string
+}) => {
+  const textColor = color
+    ? getContrastColor(color.value) === "black"
+      ? "text-flathub-dark-gunmetal"
+      : "text-flathub-lotion"
+    : "text-flathub-dark-gunmetal dark:text-flathub-lotion"
+
+  return (
+    <div className="flex flex-col pt-4 text-center">
+      {name}
+      <div
+        style={{ backgroundColor: color ? color.value : undefined }}
+        className={clsx(
+          "relative m-2 flex h-[256px] min-w-[256px] self-center border",
+          "text-flathub-white",
+        )}
+      >
+        <div className="flex flex-col justify-center items-center h-auto w-full">
+          <div className="relative flex shrink-0 flex-wrap items-center justify-center drop-shadow-md lg:h-[128px] lg:w-[128px]">
+            <LogoImage
+              iconUrl={app.icon}
+              appName={app.name}
+              quality={100}
+              size={128}
+            />
+          </div>
+          <div className="flex pt-3">
+            <span
+              className={clsx(
+                "truncate whitespace-nowrap text-2xl font-black",
+                textColor,
+              )}
+            >
+              {app.name}
+            </span>
+          </div>
+          <div
+            className={clsx(
+              "line-clamp-2 text-sm text-center",
+              textColor,
+              "lg:line-clamp-3 pb-8",
+            )}
+          >
+            {app.summary}
+          </div>
+          <div
+            className={clsx(
+              "line-clamp-2 text-sm text-center",
+              textColor,
+              "lg:line-clamp-3 pb-8",
+            )}
+          >
+            {color?.value ?? "No branding color"}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const ShowBrandingButton = ({
+  app,
+}: {
+  app: Pick<DesktopAppstream, "branding" | "icon" | "name" | "summary">
+}) => {
+  const t = useTranslations()
+  const [isExpanded, setIsExpanded] = useState(false)
+
+  if (!app.branding || app.branding?.length === 0) {
+    return null
+  }
+
+  const primaryLight: Branding | undefined = chooseBrandingColor(
+    app.branding,
+    "light",
+  )
+  const primaryDark: Branding | undefined = chooseBrandingColor(
+    app.branding,
+    "dark",
+  )
+
+  return (
+    <div>
+      <Button
+        size="lg"
+        variant="secondary"
+        className="flex items-center gap-1"
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
+        <span>
+          {t(
+            isExpanded
+              ? "quality-guideline.hide-branding-preview"
+              : "quality-guideline.show-branding-preview",
+          )}
+        </span>
+        <ChevronUpIcon
+          className={clsx(
+            "size-6",
+            "transition",
+            !isExpanded ? "transform rotate-180" : "",
+          )}
+        />
+      </Button>
+      <section
+        className={clsx(
+          "grid transition-all duration-300 ease-in-out",
+          isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="flex flex-col sm:flex-row overflow-hidden">
+          <BrandingPreview
+            app={app}
+            color={primaryLight}
+            name={t("quality-guideline.light")}
+          />
+          <BrandingPreview
+            app={app}
+            color={primaryDark}
+            name={t("quality-guideline.dark")}
+          />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+const QualityCategories = ({
+  app,
+  query,
+  mode,
+}: {
+  app: Pick<DesktopAppstream, "id" | "name" | "summary" | "icon" | "branding">
+  query: UseQueryResult<
+    AxiosResponse<
+      QualityModerationResponse | QualityModerationModeratorResponse,
+      any
+    >,
+    unknown
+  >
+  mode: QualityPanelMode
+}) => {
+  const t = useTranslations()
+
+  const queryClient = useQueryClient()
+
+  const passAllMutation = useMutation({
+    mutationFn: () => {
+      return Promise.all(
+        query.data.data.guidelines
+          .filter((guideline) => !guideline.guideline.read_only)
+          .map((guideline) =>
+            setQualityModerationForAppQualityModerationAppIdPost(
+              app.id,
+              { guideline_id: guideline.guideline_id, passed: true },
+              {
+                withCredentials: true,
+              },
+            ),
+          ) ?? [],
+      )
+    },
+
+    onSuccess: (data) => {
+      if (data.length > 0) {
+        queryClient.setQueryData(
+          ["qualityModeration", { appId: app.id, mode }],
+          data[data.length - 1],
+        )
+      }
+    },
+  })
+
+  const dismissReviewMutation = useMutation({
+    mutationFn: () =>
+      deleteReviewRequestForAppQualityModerationAppIdRequestReviewDelete(
+        app.id,
+        {
+          withCredentials: true,
+        },
+      ),
+    onSuccess: (data) => {
+      queryClient.setQueryData(
+        ["qualityModeration", { appId: app.id, mode }],
+        data,
+      )
+    },
+  })
+
+  const categories = new Set<string>(
+    query.data.data.guidelines.map((guideline) => guideline.guideline.category),
+  )
+
+  const issueLink = newGithubIssueUrl({
+    title: `Quality guideline problems for ${app.name}`,
+    template: "1-quality-mod.md",
+    user: "flathub",
+    repo: "flathub",
+    body: `### Flathub store page link
+
+https://flathub.org/apps/details/${app.id}
+
+
+### Questions or Feedback
+`,
+  })
+
+  return (
+    <div className="flex flex-col gap-4 dark:divide-flathub-granite-gray">
+      {mode === "qualityModerator" && (
+        <div className="flex gap-3">
+          {query.data.data.review_requested_at && (
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                dismissReviewMutation.mutateAsync()
+              }}
+            >
+              Dismiss review request
+            </Button>
+          )}
+          <Button
+            size="lg"
+            variant="secondary"
+            className="w-full"
+            onClick={() => {
+              passAllMutation.mutateAsync()
+            }}
+          >
+            Pass all
+          </Button>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-3">
+        <Button className="w-fit" variant="outline" asChild>
+          <Link
+            target="_blank"
+            rel="noreferrer"
+            className="text-secondary-foreground"
+            href={`${app.id}/bannerpreview`}
+          >
+            {t("quality.banner-preview")}
+          </Link>
+        </Button>
+        <ThemeToggle />
+      </div>
+      <div>
+        {t.rich("quality-guideline.problems", {
+          link: (chunks) => (
+            <a href={issueLink} target="_blank" rel="noreferrer">
+              {chunks}
+            </a>
+          ),
+        })}
+      </div>
+
+      {Array.from(categories).map((category) => {
+        const categoryGuidelines = query.data.data.guidelines.filter(
+          (guideline) => guideline.guideline.category === category,
+        )
+        const metadataChangedAt =
+          query.data.data.metadata_changed_at?.[category]
+        const parsedMetadataChangedAt = metadataChangedAt
+          ? parseISO(
+              metadataChangedAt.endsWith("Z")
+                ? metadataChangedAt
+                : `${metadataChangedAt}Z`,
+            )
+          : null
+        const latestModeration = categoryGuidelines
+          .filter(
+            (guideline) =>
+              guideline.passed !== null && !guideline.guideline.read_only,
+          )
+          .reduce<Date | null>((latest, guideline) => {
+            if (!("updated_at" in guideline) || !guideline.updated_at) {
+              return latest
+            }
+            const updatedAt = parseISO(`${guideline.updated_at}Z`)
+            return !latest || updatedAt > latest ? updatedAt : latest
+          }, null)
+        const metadataIsNewer =
+          mode === "qualityModerator" &&
+          parsedMetadataChangedAt !== null &&
+          (!latestModeration || parsedMetadataChangedAt > latestModeration)
+
+        return (
+          <div className="flex flex-col" key={category}>
+            <div className="flex items-center justify-between">
+              <div className="pb-2 pt-4 first:pt-0">
+                <h3 className="font-semibold">
+                  {t(`quality-guideline.${category}`)}
+                </h3>
+                {category === "app-name" && (
+                  <p className="mt-1 wrap-anywhere" dir="auto">
+                    {app.name}
+                  </p>
+                )}
+                {category === "app-summary" && (
+                  <p className="mt-1 wrap-anywhere" dir="auto">
+                    {app.summary}
+                  </p>
+                )}
+                {category !== "general" && parsedMetadataChangedAt && (
+                  <div
+                    className={clsx(
+                      "mt-1 flex items-center gap-1 text-xs",
+                      metadataIsNewer
+                        ? "text-flathub-electric-red"
+                        : "text-flathub-sonic-silver",
+                    )}
+                  >
+                    {metadataIsNewer && (
+                      <ExclamationTriangleIcon
+                        className="size-4"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      title={parsedMetadataChangedAt.toLocaleString()}
+                      aria-label={
+                        metadataIsNewer
+                          ? t("quality-metadata-changed-since-review")
+                          : undefined
+                      }
+                    >
+                      {t("quality-metadata-changed", {
+                        time: formatDistanceToNow(parsedMetadataChangedAt, {
+                          addSuffix: true,
+                        }),
+                      })}
+                      {metadataIsNewer &&
+                        ` · ${t("quality-metadata-changed-since-review")}`}
+                    </span>
+                  </div>
+                )}
+              </div>
+              {category === "screenshots" && (
+                <ScreenShotTypeItem
+                  mode={mode}
+                  key={category}
+                  appId={app.id}
+                  query={query}
+                  is_fullscreen_app={query.data.data.is_fullscreen_app}
+                />
+              )}
+            </div>
+            <div
+              className={clsx(
+                "flex flex-col text-sm gap-2 dark:text-flathub-spanish-gray leading-none text-flathub-granite-gray",
+              )}
+            >
+              {category === "app-icon" && <ShowIconButton app={app} />}
+              {category === "branding" && <ShowBrandingButton app={app} />}
+              {categoryGuidelines.map((guideline) => (
+                <QualityItem
+                  mode={mode}
+                  key={guideline.guideline_id}
+                  appId={app.id}
+                  qualityGuideline={guideline.guideline}
+                  qualityModeration={guideline}
+                  query={query}
+                />
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+const QualityItem = ({
+  mode,
+  appId,
+  qualityModeration,
+  qualityGuideline,
+  query,
+}: {
+  mode: QualityPanelMode
+  appId: string
+  qualityModeration?: QualityModerationType | QualityModerationModeratorType
+  qualityGuideline: Guideline | undefined
+  query: UseQueryResult<
+    AxiosResponse<
+      QualityModerationResponse | QualityModerationModeratorResponse,
+      any
+    >,
+    unknown
+  >
+}) => {
+  const t = useTranslations()
+  const locale = useLocale()
+  const [toggle, setToggle] = useState<boolean | null>(
+    qualityModeration?.passed,
+  )
+
+  useEffect(() => {
+    setToggle(qualityModeration?.passed)
+  }, [qualityModeration])
+
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: ({ passed }: { passed: boolean }) =>
+      setQualityModerationForAppQualityModerationAppIdPost(
+        appId,
+        { guideline_id: qualityGuideline.id, passed },
+        {
+          withCredentials: true,
+        },
+      ),
+
+    onSuccess: (data, variables) => {
+      setToggle(variables.passed)
+      queryClient.setQueryData(["qualityModeration", { appId, mode }], data)
+    },
+  })
+
+  const attribution =
+    mode === "qualityModerator" &&
+    qualityModeration &&
+    "updated_by" in qualityModeration
+      ? qualityModeration
+      : null
+  const editedAt = attribution?.updated_at
+    ? parseISO(`${attribution.updated_at}Z`)
+    : null
+  const lastEdited = editedAt
+    ? t("quality-guideline.last-edited", {
+        editor: attribution.updated_by ?? t("quality-guideline.system-editor"),
+        time: formatDistanceToNow(editedAt, { addSuffix: true }),
+      })
+    : null
+
+  return (
+    <div className={clsx("flex flex-col")}>
+      <div className={clsx("flex items-center gap-1")}>
+        <div>{t(`quality-guideline.${qualityGuideline.id}`)}</div>
+        <a href={qualityGuideline.url} target="_blank" rel="noreferrer">
+          <ExternalLinkIcon className="rtl:-rotate-90 h-5" />
+        </a>
+        <div className="ms-auto">
+          {qualityGuideline.read_only || mode === "readOnly" ? (
+            <ReadOnlyItem toggle={toggle} />
+          ) : (
+            <MultiToggle
+              size="sm"
+              layoutId={`quality-${qualityGuideline.id}`}
+              items={[
+                {
+                  id: "not-set",
+                  content: <QuestionMarkCircleIcon className="size-6" />,
+                  selected: toggle === undefined,
+                  onClick: () => {},
+                  disabled: true,
+                  color: "bg-flathub-gainsborow dark:bg-flathub-gainsborow",
+                },
+                {
+                  id: "not_passed",
+                  content: <XMarkIcon className="size-6" />,
+                  onClick: () => {
+                    mutation.mutateAsync({ passed: false })
+                  },
+                  selected: toggle === false,
+                  color: "bg-flathub-electric-red dark:bg-flathub-electric-red",
+                },
+                {
+                  id: "passed",
+                  content: <CheckIcon className="size-6" />,
+                  onClick: () => {
+                    mutation.mutateAsync({ passed: true })
+                  },
+                  selected: toggle === true,
+                },
+              ]}
+            />
+          )}
+        </div>
+      </div>
+      {isFuture(qualityGuideline.needed_to_pass_since) && (
+        <div className="text-xs">
+          {t("quality-guideline.needed-to-pass-x", {
+            x: formatDistanceToNow(qualityGuideline.needed_to_pass_since, {
+              addSuffix: true,
+            }),
+          })}
+        </div>
+      )}
+      {mode === "qualityModerator" && (
+        // Reserve one line before the first edit so the checklist doesn't shift.
+        <div className="h-4 truncate text-xs leading-4 opacity-75">
+          {editedAt && (
+            <span title={`${lastEdited} · ${editedAt.toLocaleString(locale)}`}>
+              {lastEdited}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+const ScreenShotTypeItem = ({
+  mode,
+  appId,
+  is_fullscreen_app,
+  query,
+}: {
+  mode: QualityPanelMode
+  appId: string
+  is_fullscreen_app: boolean
+  query: UseQueryResult<
+    AxiosResponse<
+      QualityModerationResponse | QualityModerationModeratorResponse,
+      any
+    >,
+    unknown
+  >
+}) => {
+  const t = useTranslations()
+  const [toggle, setToggle] = useState<boolean>(is_fullscreen_app)
+
+  useEffect(() => {
+    setToggle(is_fullscreen_app)
+  }, [is_fullscreen_app])
+
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: ({ is_fullscreen_app }: { is_fullscreen_app: boolean }) =>
+      setFullscreenAppQualityModerationAppIdFullscreenPost(
+        appId,
+        { is_fullscreen_app: is_fullscreen_app },
+        {
+          withCredentials: true,
+        },
+      ),
+
+    onSuccess: (data, variables) => {
+      setToggle(variables.is_fullscreen_app)
+      queryClient.setQueryData(["qualityModeration", { appId, mode }], data)
+    },
+  })
+
+  if (mode === "readOnly") {
+    return null
+  }
+
+  return (
+    <div className={clsx("flex items-center gap-1")}>
+      <div className="ms-auto">
+        <MultiToggle
+          size="sm"
+          layoutId={`screenshot-type-${appId}`}
+          items={[
+            {
+              id: "default",
+              content: (
+                <div className="size-6 flex items-center justify-center">
+                  <WindowIcon className="size-5" />
+                </div>
+              ),
+              onClick: () => {
+                mutation.mutateAsync({ is_fullscreen_app: false })
+              },
+              selected: toggle === false,
+            },
+            {
+              id: "fullscreen",
+              content: (
+                <div className="size-6 flex items-center justify-center">
+                  <ArrowsPointingOutIcon className="size-5" />
+                </div>
+              ),
+              onClick: () => {
+                mutation.mutateAsync({ is_fullscreen_app: true })
+              },
+              selected: toggle === true,
+            },
+          ]}
+        />
+      </div>
+    </div>
+  )
+}
+
+const ReadOnlyItem = ({ toggle }: { toggle: boolean }) => {
+  const t = useTranslations()
+
+  const status =
+    toggle === null ? "pending" : toggle === true ? "passed" : "not-passed"
+
+  let content = <QuestionMarkCircleIcon className="size-6" />
+  if (status === "passed") {
+    content = <CheckCircleIcon className="size-6 text-flathub-celestial-blue" />
+  } else if (status === "not-passed") {
+    content = (
+      <ExclamationTriangleIcon className="size-6 text-flathub-electric-red" />
+    )
+  }
+
+  let hoverText = "quality-guideline.pending"
+  if (status === "passed") {
+    hoverText = "quality-guideline.passed"
+  } else if (status === "not-passed") {
+    hoverText = "quality-guideline.not-passed"
+  }
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            className="flex items-center justify-center"
+            aria-label="read-only"
+          >
+            {content}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent className={clsx("max-w-xs")}>
+          {t(hoverText)}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+
+export const QualityModerationSlideOver = ({
+  mode,
+  app,
+  isQualityModalOpen,
+  setIsQualityModalOpen,
+}: {
+  mode: QualityPanelMode
+  app: DesktopAppstream
+  isQualityModalOpen: boolean
+  setIsQualityModalOpen: (value: boolean) => void
+}) => {
+  const t = useTranslations()
+
+  const query = useQuery({
+    queryKey: ["qualityModeration", { appId: app.id, mode }],
+    queryFn: ({ signal }) =>
+      mode === "qualityModerator"
+        ? getQualityModerationForAppAsModeratorQualityModerationAppIdModeratorGet(
+            app.id,
+            { withCredentials: true, signal },
+          )
+        : getQualityModerationForAppQualityModerationAppIdGet(app.id, {
+            withCredentials: true,
+            signal,
+          }),
+    enabled: isQualityModalOpen && !!app.id,
+    retry: (failureCount, error: any) =>
+      error?.response?.status !== 404 && failureCount < 3,
+  })
+
+  const errorStatus = (query.error as any)?.response?.status
+  const errorDetail = (query.error as any)?.response?.data?.detail
+  const is404 = query.isError && errorStatus === 404
+  const isExcluded = is404 && errorDetail === "App excluded from app picks"
+
+  return (
+    <SlideOver
+      shown={isQualityModalOpen}
+      onClose={() => setIsQualityModalOpen(false)}
+      title={t("app-listing-quality")}
+    >
+      <div className="overflow-y-auto">
+        {query.isPending ? (
+          <div className="flex justify-center">
+            <Spinner size={"l"} />
+          </div>
+        ) : isExcluded ? (
+          <div className="flex justify-center">
+            <span>{t("quality-moderation-excluded")}</span>
+          </div>
+        ) : query.isError ? (
+          <div className="flex justify-center">
+            <span className="text-flathub-red">{t("server-error")}</span>
+          </div>
+        ) : (
+          <QualityCategories app={app} query={query} mode={mode} />
+        )}
+      </div>
+    </SlideOver>
+  )
+}

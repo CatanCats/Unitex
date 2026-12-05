@@ -1,0 +1,9 @@
+/app/.svelte-kit
+/app/node_modules
+
+beatbump.db
+beatbump.db-shm
+beatbump.db-wal
+beatbump-server.exe
+beatbump.exe
+

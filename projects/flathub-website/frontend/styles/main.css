@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+@config '../tailwind.config.ts';
+
+@layer components {
+  .admin-page-content {
+    @apply mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-8 lg:px-10 lg:py-9;
+  }
+}
+
+/* Build infrastructure: quiet surfaces, precise type, and a shared rhythm. */
+@layer components {
+  .build-workspace {
+    @apply mx-auto w-11/12 max-w-[1400px] pb-12;
+    --muted-foreground: var(--flathub-granite-gray);
+    --primary: var(--flathub-celestial-blue-dark);
+  }
+
+  .dark .build-workspace {
+    color-scheme: dark;
+    --muted-foreground: var(--flathub-gray-x11);
+    --primary: var(--flathub-celestial-blue-light);
+    --primary-foreground: var(--flathub-dark-gunmetal);
+  }
+
+  .build-page {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+
+  .build-workspace p {
+    margin-bottom: 0;
+  }
+
+  .build-page-header {
+    @apply flex flex-col items-start justify-between gap-5 py-2 sm:flex-row sm:items-center;
+  }
+
+  .build-page-title {
+    @apply text-3xl leading-tight font-bold tracking-tight sm:text-4xl;
+    overflow-wrap: anywhere;
+  }
+
+  .build-page-title-technical {
+    @apply text-2xl sm:text-4xl;
+  }
+
+  .build-page-description {
+    @apply mt-3 max-w-2xl text-base text-muted-foreground;
+    overflow-wrap: anywhere;
+  }
+
+  .build-workspace [data-icon] {
+    @apply size-4;
+  }
+
+  .build-data-table {
+    @apply w-full text-sm;
+  }
+
+  .build-data-table thead {
+    @apply border-b;
+  }
+
+  .build-data-table th {
+    @apply px-4 py-3 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground;
+  }
+
+  .build-data-table td {
+    @apply px-4 py-3;
+  }
+
+  .build-data-table tbody tr {
+    @apply border-b border-border/60 transition-colors last:border-0 hover:bg-muted/60;
+  }
+
+  .build-data-table td:last-child {
+    @apply text-end;
+  }
+
+  .build-metadata {
+    @apply grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg bg-flathub-gainsborow/40 p-4 sm:grid-cols-3 lg:grid-cols-6 dark:bg-flathub-dark-gunmetal;
+  }
+
+  .build-metadata dt {
+    @apply mb-1 text-xs text-muted-foreground;
+  }
+
+  .build-metadata dd {
+    @apply text-sm font-medium tabular-nums;
+  }
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  p {
+    @apply mb-4;
+    @apply text-flathub-dark-gunmetal;
+    @apply leading-7;
+  }
+
+  .dark p {
+    @apply text-flathub-gray-x11;
+  }
+
+  main {
+    flex-grow: 1;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground;
+    @apply p-0;
+    @apply m-0;
+    @apply overflow-x-hidden;
+    @apply min-h-screen;
+  }
+
+  button,
+  a {
+    &:focus-visible {
+      @apply outline;
+      @apply outline-flathub-celestial-blue;
+    }
+  }
+
+  a {
+    @apply text-flathub-celestial-blue-dark;
+  }
+
+  .dark a {
+    @apply text-flathub-celestial-blue;
+  }
+
+  mark {
+    @apply rounded-sm;
+    @apply bg-flathub-electric-red/40;
+    @apply text-current;
+  }
+}
+
+:root {
+  --text-4xl--line-height: 1.5;
+  /* // colors used via tailwind */
+  --flathub-celestial-blue: 63.85% 0.1314 251.94;
+  --flathub-celestial-blue-light: 70% 0.1314 251.94;
+  --flathub-celestial-blue-dark: 49.79% 0.1314 251.94;
+  --flathub-electric-red: 57.01% 0.2339 29.23;
+  --flathub-sunset-pink: 72% 0.18 15;
+
+  --flathub-status-green: 65.83% 0.1334 159.27;
+  --flathub-status-green-dark: 87.4% 0.1381 149.75;
+
+  --flathub-status-yellow: 63.34% 0.1288 80.24;
+  --flathub-status-yellow-dark: 91.01% 0.1531 100.56;
+
+  --flathub-status-orange: 56.67% 0.176 40.5;
+  --flathub-status-orange-dark: 62.94% 0.197 40.11;
+
+  --flathub-status-red: 51.91% 0.196 25.07;
+  --flathub-status-red-dark: 57.01% 0.1989 26.25;
+
+  /* // grays */
+  --flathub-white: 100% 0 106.37;
+
+  --flathub-lotion: 98.48% 0 0;
+
+  --flathub-gainsborow: 89.56% 0.0045 91.45;
+
+  --flathub-gray-x11: 80.84% 0.0041 91.45;
+
+  --flathub-spanish-gray: 68.62% 0.0046 91.47;
+
+  --flathub-sonic-silver: 56.64% 0.0074 295.34;
+
+  --flathub-granite-gray: 48.56% 0.0136 312.8;
+
+  --flathub-arsenic: 35.42% 0.0248 301.11;
+
+  --flathub-dark-gunmetal: 25.61% 0.0354 296.84;
+
+  --flathub-black: 0% 0% 0;
+
+  /* // reds */
+  --flathub-vivid-crimson: 53.46% 0.21476703296252692 20.33110990321919;
+  --flathub-dark-candy-apple-red: 46.09% 0.1876 26.75;
+
+  --base-border-radius: 12px;
+  --button-border-radius: 8px;
+  --header-height: 64px;
+
+  /* // for worldmap and below css */
+  --text-primary: var(--flathub-dark-gunmetal);
+  --bg-color-secondary: var(--flathub-white);
+  --color-primary: var(--flathub-celestial-blue);
+
+  /* // shad/cn theme */
+  --background: var(--flathub-white);
+  --foreground: var(--flathub-dark-gunmetal);
+
+  --card: var(--flathub-white);
+  --card-foreground: var(--flathub-dark-gunmetal);
+
+  --popover: var(--flathub-white);
+  --popover-foreground: var(--flathub-dark-gunmetal);
+
+  --primary: var(--flathub-celestial-blue);
+  --primary-foreground: var(--flathub-lotion);
+
+  --secondary: var(--flathub-gainsborow);
+  --secondary-foreground: var(--flathub-dark-gunmetal);
+
+  --muted: var(--flathub-lotion);
+  --muted-foreground: var(--flathub-sonic-silver);
+
+  --accent: var(--flathub-lotion);
+  --accent-foreground: var(--flathub-dark-gunmetal);
+
+  --destructive: var(--flathub-vivid-crimson);
+  --destructive-foreground: var(--flathub-lotion);
+  --warning: var(--flathub-status-yellow);
+
+  --border: var(--flathub-gainsborow);
+  --input: var(--flathub-sonic-silver);
+  --ring: var(--flathub-dark-gunmetal);
+
+  --radius: 0.5rem;
+
+  /* // for chart colors */
+  --chart-primary-stroke: oklch(51.85% 0.1318 252.64);
+  --chart-1: oklch(54% 0.14 252);
+  --chart-2: oklch(56% 0.15 30);
+  --chart-3: oklch(52% 0.12 155);
+  --chart-4: oklch(55% 0.13 300);
+  --chart-5: oklch(56% 0.13 72);
+  --chart-6: oklch(55% 0.12 210);
+  --chart-7: oklch(53% 0.14 340);
+  --chart-8: oklch(51% 0.11 120);
+  --chart-9: oklch(56% 0.12 190);
+  --chart-10: oklch(54% 0.13 20);
+}
+
+/* // shad/cn theme */
+.dark {
+  --background: var(--flathub-arsenic);
+  --foreground: var(--flathub-gainsborow);
+
+  --card: var(--flathub-dark-gunmetal);
+  --card-foreground: var(--flathub-lotion);
+
+  --popover: var(--flathub-dark-gunmetal);
+  --popover-foreground: var(--flathub-lotion);
+
+  --primary: var(--flathub-celestial-blue);
+  --primary-foreground: var(--flathub-lotion);
+
+  --secondary: var(--flathub-granite-gray);
+  --secondary-foreground: var(--flathub-lotion);
+
+  --muted: var(--flathub-arsenic);
+  --muted-foreground: var(--flathub-spanish-gray);
+
+  --accent: var(--flathub-granite-gray);
+  --accent-foreground: var(--flathub-lotion);
+
+  --destructive: var(--flathub-dark-candy-apple-red);
+  --destructive-foreground: var(--flathub-lotion);
+  --warning: var(--flathub-status-yellow-dark);
+
+  --border: var(--flathub-granite-gray);
+  --input: var(--flathub-spanish-gray);
+  --ring: var(--flathub-gainsborow);
+
+  /* // for worldmap and below css */
+  --text-primary: var(--flathub-gainsborow);
+  --bg-color-secondary: var(--flathub-arsenic);
+  --color-primary: var(--flathub-celestial-blue);
+
+  /* // for chart colors */
+  --chart-primary-stroke: oklch(74% 0.1308 251.37);
+  --chart-1: oklch(76% 0.14 252);
+  --chart-2: oklch(74% 0.15 30);
+  --chart-3: oklch(76% 0.12 155);
+  --chart-4: oklch(76% 0.13 300);
+  --chart-5: oklch(78% 0.13 72);
+  --chart-6: oklch(76% 0.12 210);
+  --chart-7: oklch(76% 0.14 340);
+  --chart-8: oklch(75% 0.11 120);
+  --chart-9: oklch(76% 0.12 190);
+  --chart-10: oklch(74% 0.13 20);
+}
+
+/* Treemap focus states also reach labels; only the cell needs an outline. */
+.tanstack-chart .ts-chart__treemap text {
+  stroke: none;
+}

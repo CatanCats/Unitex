@@ -5,11 +5,11 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 | Area | Project | License | Upstream | How it runs in Unitex |
 |---|---|---|---|---|
 | Videos | [Materialious](https://github.com/Materialious/Materialious) | AGPL-3.0 | `fc245b1` | Built as static files into `youtube/`. Unitex Helper is its "companion" (`window.materialiousCompanionFetch`, set by `bridge.js`), so it runs YouTube itself with its "YouTube" backend. |
-| Music | [Beatbump](https://github.com/giwty/Beatbump) | AGPL-3.0 | `e0090ab` | Needs its own server: see `beatbump/UNITEX-SERVER.md` |
-| Translate | [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate) | AGPL-3.0 | see folder | Needs its own server: see `lingva-translate/UNITEX-SERVER.md` |
-| AI | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Needs its own server: see `librechat/UNITEX-SERVER.md` |
-| Shopping | [PriceBuddy](https://github.com/jez500/pricebuddy) | see its LICENSE | see folder | Needs its own server: see `pricebuddy/UNITEX-SERVER.md` |
-| Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Needs its own server: see `flathub-website/UNITEX-SERVER.md` |
+| Music | [Beatbump](https://github.com/giwty/Beatbump) | AGPL-3.0 | `e0090ab` | Copied in. Its Go server is compiled for Unitex Helper in `beatbump-helper/` (not wired in yet). |
+| Translate | [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate) | AGPL-3.0 | see folder | Copied in, not wired in yet. |
+| AI | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
+| Shopping | [PriceBuddy](https://github.com/jez500/pricebuddy) | see its LICENSE | see folder | Copied in, not wired in yet. |
+| Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Copied in, not wired in yet. |
 
 ## Changes made to Materialious
 
@@ -18,7 +18,10 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 That's the only change. `scripts/build-projects.sh` builds it with Materialious's own settings
 (`PUBLIC_DEFAULT_SETTINGS={"backendInUse":"yt"}`) and adds `<script src="/Unitex/bridge.js">` to the built `index.html`.
 
-## Projects that need a server
+## Changes made to Beatbump (so its server builds for WebAssembly, inside Unitex Helper)
 
-Each area shows the project from the address you enter for it (Unitex asks the first time you open the area).
-Each project's `UNITEX-SERVER.md` has that project's own instructions for running its server.
+- `backend/_youtube/api/http_client.go`: `getHttpClient()` moved here unchanged from `api.go` (build tag `!js`).
+- `backend/_youtube/api/http_client_js.go`: the WebAssembly version, a plain `http.Client{}` so Go uses the browser's fetch.
+- `backend/utils/disk_unix.go`: build tag now also excludes `js`; `disk_js.go` answers "no disk".
+- `beatbump-helper/`: Unitex's entry point with Beatbump's own route table from `main.go`, and a stand-in for
+  `github.com/glebarez/sqlite` that uses ncruces's pure-Go SQLite in memory. Nothing in Beatbump's go.mod changes.

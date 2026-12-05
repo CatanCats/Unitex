@@ -1,0 +1,36 @@
+{
+  "countries": {
+    "US": 819
+  },
+  "delta_downloads": 47,
+  "downloads": 819,
+  "updates": 772,
+  "ref_by_country": {
+    "com.anydesk.Anydesk": {
+      "US": [
+        760,
+        743
+      ]
+    },
+    "com.wps.Office": {
+      "US": [
+        59,
+        29
+      ]
+    }
+  },
+  "refs": {
+    "com.anydesk.Anydesk": {
+      "x86_64": [
+        760,
+        743
+      ]
+    },
+    "com.wps.Office": {
+      "x86_64": [
+        59,
+        29
+      ]
+    }
+  }
+}

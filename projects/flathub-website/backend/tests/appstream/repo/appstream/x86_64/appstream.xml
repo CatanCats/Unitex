@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components version="0.8" origin="flatpak">
+  <component type="desktop-application">
+    <id>org.sugarlabs.Maze</id>
+    <translation type="gettext">org.sugarlabs.Maze</translation>
+    <name>Maze</name>
+    <name xml:lang="de">Irrgarten</name>
+    <name xml:lang="es">Laberinto</name>
+    <name xml:lang="fr">Labyrinthe</name>
+    <summary>A simple maze game</summary>
+    <summary xml:lang="de">Ein simples Irrgartenspiel</summary>
+    <summary xml:lang="es">Un simple juego de laberintos</summary>
+    <summary xml:lang="fr">Un simple jeu de labyrinthe</summary>
+    <developer_name>Sugar Labs Community</developer_name>
+    <description><p>Good at finding your way out of hard situations? Let&apos;s see! Try to make your way through an increasingly difficult path.</p></description>
+    <description xml:lang="de"><p>Gut deinen Weg aus einer schwierigen Situation zu finden?</p></description>
+    <description xml:lang="es"><p>¿Eres bueno encontrando la salida de situaciones difíciles?</p></description>
+    <description xml:lang="fr"><p>Vous êtes doué pour vous sortir de situations difficiles ?</p></description>
+    <icon type="cached" height="64" width="64">org.sugarlabs.Maze.png</icon>
+    <icon type="cached" height="128" width="128">org.sugarlabs.Maze.png</icon>
+    <categories>
+      <category>Game</category>
+    </categories>
+    <keywords>
+      <keyword>a long long long really long keyword</keyword>
+      <keyword>maze</keyword>
+      <keyword>puzzle</keyword>
+      <keyword>game</keyword>
+      <keyword> </keyword>
+      <keyword>zzzz</keyword>
+      <keyword>a.b</keyword>
+    </keywords>
+    <keywords xml:lang="de">
+      <keyword>a long long long really long keyword</keyword>
+      <keyword>Labyrinth</keyword>
+      <keyword>Rätsel</keyword>
+      <keyword>Spiel</keyword>
+      <keyword>zzzz</keyword>
+      <keyword>a.b</keyword>
+    </keywords>
+    <keywords xml:lang="es">
+      <keyword>a long long long really long keyword</keyword>
+      <keyword>laberinto</keyword>
+      <keyword>rompecabezas</keyword>
+      <keyword>juego</keyword>
+      <keyword>zzzz</keyword>
+      <keyword>a.b</keyword>
+    </keywords>
+    <keywords xml:lang="fr">
+      <keyword>a long long long really long keyword</keyword>
+      <keyword>labyrinthe</keyword>
+      <keyword>casse-tête</keyword>
+      <keyword>jeu</keyword>
+      <keyword>zzzz</keyword>
+      <keyword>a.b</keyword>
+    </keywords>
+    <kudos>
+      <kudo>HiDpiIcon</kudo>
+    </kudos>
+    <requires>
+      <control>keyboard</control>
+      <memory compare="ge">6GB</memory>
+      <display_length compare="ge">1024</display_length>
+    </requires>
+    <recommends>
+      <control>pointing</control>
+      <control>touch</control>
+    </recommends>
+    <supports>
+      <control>gamepad</control>
+    </supports>
+    <project_license>GPL-3.0-or-later</project_license>
+    <url type="bugtracker">https://github.com/sugarlabs/maze-activity</url>
+    <url type="homepage">https://github.com/sugarlabs/maze-activity</url>
+    <screenshots>
+      <screenshot>
+        <caption>Player navigating through maze</caption>
+        <caption xml:lang="de">Spieler navigiert durch das Labyrinth</caption>
+        <caption xml:lang="es">Jugador navegando por el laberinto</caption>
+        <caption xml:lang="fr">Joueur naviguant dans le labyrinthe</caption>
+        <image type="source" height="500" width="800">https://i.imgur.com/imoTbzP.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png</image>
+      </screenshot>
+      <screenshot type="default">
+        <caption>Main game screen showing the maze</caption>
+        <caption xml:lang="de">Hauptspielbildschirm mit dem Labyrinth</caption>
+        <caption xml:lang="es">Pantalla principal del juego mostrando el laberinto</caption>
+        <caption xml:lang="fr">Écran de jeu principal montrant le labyrinthe</caption>
+        <image type="source" height="500" width="800">https://i.imgur.com/GO11pbh.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png</image>
+      </screenshot>
+      <screenshot>
+        <image type="source" height="500" width="800">https://i.imgur.com/RH1koq6.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png</image>
+      </screenshot>
+      <screenshot environment="windows">
+        <image type="source" height="500" width="800">https://i.imgur.com/xyz.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-29ac855438b134cd6dac78c8c02cfb6c.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-29ac855438b134cd6dac78c8c02cfb6c.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-29ac855438b134cd6dac78c8c02cfb6c.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-29ac855438b134cd6dac78c8c02cfb6c.png</image>
+      </screenshot>
+      <screenshot environment="macos">
+        <image type="source" height="500" width="800">https://i.imgur.com/abc.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-0bee89b07a248e27c83fc3d5951213c1.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-0bee89b07a248e27c83fc3d5951213c1.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-0bee89b07a248e27c83fc3d5951213c1.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-0bee89b07a248e27c83fc3d5951213c1.png</image>
+      </screenshot>
+    </screenshots>
+    <content_rating type="oars-1.1"/>
+    <releases>
+      <release timestamp="1582070400" version="30"/>
+    </releases>
+    <launchable type="desktop-id">org.sugarlabs.Maze.desktop</launchable>
+    <languages>
+      <lang percentage="100">ach</lang>
+      <lang percentage="100">am</lang>
+      <lang percentage="100">an</lang>
+      <lang percentage="40">ar</lang>
+      <lang percentage="100">ayc</lang>
+      <lang percentage="40">aym</lang>
+      <lang percentage="100">ca</lang>
+      <lang percentage="100">cs</lang>
+      <lang percentage="100">da</lang>
+      <lang percentage="100">de</lang>
+      <lang percentage="100">el</lang>
+      <lang percentage="100">en</lang>
+      <lang percentage="100">en_GB</lang>
+      <lang percentage="100">en_US</lang>
+      <lang percentage="100">es</lang>
+      <lang percentage="100">fa</lang>
+      <lang percentage="40">fi</lang>
+      <lang percentage="100">fr</lang>
+      <lang percentage="100">gn</lang>
+      <lang percentage="100">gug</lang>
+      <lang percentage="100">he</lang>
+      <lang percentage="100">hi</lang>
+      <lang percentage="100">hu</lang>
+      <lang percentage="40">hus</lang>
+      <lang percentage="100">hy</lang>
+      <lang percentage="100">id</lang>
+      <lang percentage="100">it</lang>
+      <lang percentage="40">ja</lang>
+      <lang percentage="40">kab</lang>
+      <lang percentage="40">km</lang>
+      <lang percentage="80">ko</lang>
+      <lang percentage="100">lt</lang>
+      <lang percentage="40">mg</lang>
+      <lang percentage="100">mi</lang>
+      <lang percentage="100">ml</lang>
+      <lang percentage="40">mn</lang>
+      <lang percentage="100">ms</lang>
+      <lang percentage="100">nah</lang>
+      <lang percentage="100">ne</lang>
+      <lang percentage="100">nl</lang>
+      <lang percentage="100">pap</lang>
+      <lang percentage="100">pbs</lang>
+      <lang percentage="100">pl</lang>
+      <lang percentage="100">pt</lang>
+      <lang percentage="100">pt_BR</lang>
+      <lang percentage="100">ro</lang>
+      <lang percentage="100">ru</lang>
+      <lang percentage="100">sk</lang>
+      <lang percentage="40">sl</lang>
+      <lang percentage="100">son</lang>
+      <lang percentage="100">sq</lang>
+      <lang percentage="40">sr</lang>
+      <lang percentage="100">sv</lang>
+      <lang percentage="40">sw</lang>
+      <lang percentage="40">ta</lang>
+      <lang percentage="60">te</lang>
+      <lang percentage="100">th</lang>
+      <lang percentage="100">uk</lang>
+      <lang percentage="40">vi</lang>
+      <lang percentage="100">zh_CN</lang>
+      <lang percentage="100">zh_TW</lang>
+    </languages>
+    <bundle type="flatpak" runtime="org.gnome.Platform/x86_64/3.36" sdk="org.gnome.Sdk/x86_64/3.36">app/org.sugarlabs.Maze/x86_64/stable</bundle>
+  </component>
+  <component type="desktop-application">
+    <id>com.anydesk.Anydesk.desktop</id>
+    <name>AnyDesk</name>
+    <summary>Connect to a computer remotely</summary>
+    <summary xml:lang="es">Conéctese a un ordenador de forma remota</summary>
+    <summary xml:lang="pt_BR">Conectar com um computador remotamente</summary>
+    <developer_name>AnyDesk Software GmbH</developer_name>
+    <description><p>AnyDesk ensures secure and reliable remote desktop connections for IT professionals and on-the-go individuals alike.</p><p>NOTE: This wrapper is not verified by, affiliated with, or supported by AnyDesk.</p></description>
+    <description xml:lang="es"><p>Gracias a AnyDesk, contará con conexiones seguras y fiables de escritorio remoto para profesionales informáticos y usuarios en movimiento.</p></description>
+    <description xml:lang="pt_BR"><p>A AnyDesk assegura ligações de computador remoto seguras e fiáveis tanto para profissionais de TI como para pessoas em viagem.</p></description>
+    <icon type="remote">https://lh3.googleusercontent.com/bpm79oQCS4VMwIG-jajHfpsIhsUodP5fHDa3V2cMXLiwkSscAAviezm9YlmSxgjkB-A=w128</icon>
+    <icon type="remote">https://lh3.googleusercontent.com/bpm79oQCS4VMwIG-jajHfpsIhsUodP5fHDa3V2cMXLiwkSscAAviezm9YlmSxgjkB-A=w64</icon>
+    <icon type="cached" height="64" width="64">com.anydesk.Anydesk.png</icon>
+    <icon type="cached" height="128" width="128">com.anydesk.Anydesk.png</icon>
+    <categories>
+      <category>Network</category>
+    </categories>
+    <kudos>
+      <kudo>HiDpiIcon</kudo>
+    </kudos>
+    <project_license>LicenseRef-proprietary</project_license>
+    <url type="bugtracker">https://github.com/flathub/com.anydesk.Anydesk/issues</url>
+    <url type="homepage">https://www.anydesk.com</url>
+    <screenshots>
+      <screenshot type="default">
+        <image type="source" height="500" width="800">https://github.com/flathub/com.anydesk.Anydesk/raw/b27de5e35d6651a35a2ea8e2568dfc4d021c4b0c/Screenshots/anydesk-v5-linux-main-screen-en-2e1b4e.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/com.anydesk.Anydesk-stable/624x351/com.anydesk.Anydesk-b8f4a58c33a1e1603bad8a835f244173.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/com.anydesk.Anydesk-stable/112x63/com.anydesk.Anydesk-b8f4a58c33a1e1603bad8a835f244173.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/com.anydesk.Anydesk-stable/224x126/com.anydesk.Anydesk-b8f4a58c33a1e1603bad8a835f244173.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/com.anydesk.Anydesk-stable/752x423/com.anydesk.Anydesk-b8f4a58c33a1e1603bad8a835f244173.png</image>
+      </screenshot>
+    </screenshots>
+    <content_rating type="oars-1.1">
+      <content_attribute id="violence-cartoon">none</content_attribute>
+      <content_attribute id="violence-fantasy">none</content_attribute>
+      <content_attribute id="violence-realistic">none</content_attribute>
+      <content_attribute id="violence-bloodshed">none</content_attribute>
+      <content_attribute id="violence-sexual">none</content_attribute>
+      <content_attribute id="violence-desecration">none</content_attribute>
+      <content_attribute id="violence-slavery">none</content_attribute>
+      <content_attribute id="violence-worship">none</content_attribute>
+      <content_attribute id="drugs-alcohol">none</content_attribute>
+      <content_attribute id="drugs-narcotics">none</content_attribute>
+      <content_attribute id="drugs-tobacco">none</content_attribute>
+      <content_attribute id="sex-nudity">none</content_attribute>
+      <content_attribute id="sex-themes">none</content_attribute>
+      <content_attribute id="sex-homosexuality">none</content_attribute>
+      <content_attribute id="sex-prostitution">none</content_attribute>
+      <content_attribute id="sex-adultery">none</content_attribute>
+      <content_attribute id="sex-appearance">none</content_attribute>
+      <content_attribute id="language-profanity">none</content_attribute>
+      <content_attribute id="language-humor">none</content_attribute>
+      <content_attribute id="language-discrimination">none</content_attribute>
+      <content_attribute id="social-chat">intense</content_attribute>
+      <content_attribute id="social-info">none</content_attribute>
+      <content_attribute id="social-audio">none</content_attribute>
+      <content_attribute id="social-location">none</content_attribute>
+      <content_attribute id="social-contacts">none</content_attribute>
+      <content_attribute id="money-purchasing">none</content_attribute>
+      <content_attribute id="money-gambling">none</content_attribute>
+    </content_rating>
+    <releases>
+      <release timestamp="1598313600" version="6.0.1"/>
+      <release timestamp="1595894400" version="6.0.0"/>
+      <release timestamp="1588896000" version="5.5.6"/>
+      <release timestamp="1587340800" version="5.5.5"/>
+      <release timestamp="1582588800" version="5.5.4"/>
+      <release timestamp="1582243200" version="5.5.3"/>
+      <release timestamp="1581897600" version="5.5.2"/>
+      <release timestamp="1575331200" version="5.5.1"/>
+      <release timestamp="1574035200" version="5.5.0"/>
+      <release timestamp="1572480000" version="5.4.1"/>
+      <release timestamp="1571875200" version="5.4.0"/>
+      <release timestamp="1566345600" version="5.1.2"/>
+      <release timestamp="1560384000" version="5.1.1"/>
+      <release timestamp="1541721600" version="4.0.1"/>
+      <release timestamp="1537142400" version="4.0.0"/>
+      <release timestamp="1528934400" version="2.9.6"/>
+      <release timestamp="1505347200" version="2.9.5"/>
+    </releases>
+    <launchable type="desktop-id">com.anydesk.Anydesk.desktop</launchable>
+    <bundle type="flatpak" runtime="org.freedesktop.Platform/x86_64/20.08" sdk="org.freedesktop.Sdk/x86_64/20.08">app/com.anydesk.Anydesk/x86_64/stable</bundle>
+    <metadata>
+       <value key="X-Flatpak-Tags">proprietary</value>
+    </metadata>
+  </component>
+  <component type="desktop-application">
+    <id>com.wps.Office</id>
+    <name>WPS Office</name>
+    <summary>WPS Office Suite</summary>
+    <developer_name>Kingsoft Office Corporation</developer_name>
+    <description><p>WPS Office including Writer, Presentation and Spreadsheets, is a powerful office suite, which is able to process word file, produce wonderful slides, and analyze data as well. It is deeply compatible with all of the latest Microsoft Office file formats. It can easily open and read the documents created with Microsoft Office.</p><p>NOTE: This wrapper is not verified by, affiliated with, or supported by Kingsoft Office Corporation</p></description>
+    <icon type="cached" height="128" width="128">com.wps.Office.png</icon>
+    <categories>
+      <category>Office</category>
+    </categories>
+    <project_license>LicenseRef-proprietary=http://wps-community.org/license.md</project_license>
+    <url type="bugtracker">http://community.wps.cn/bug/login_page.php</url>
+    <url type="donation">http://wps-community.org/donate</url>
+    <url type="faq">http://wps-community.org/faq</url>
+    <url type="help">http://community.wps.cn/wiki</url>
+    <url type="homepage">https://www.wps.com/linux</url>
+    <url type="translate">https://github.com/wps-community/wps_i18n</url>
+    <screenshots>
+      <screenshot type="default">
+        <image type="source" height="500" width="800">https://www.wps.com/images/wps4linux/Women_in_Dance_SpellCheck.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/624x351/com.wps.Office-3f78a399034d6606d866e875e6938d51.png</image>
+        <image type="thumbnail" height="702" width="1248">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/1248x702/com.wps.Office-3f78a399034d6606d866e875e6938d51.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/112x63/com.wps.Office-3f78a399034d6606d866e875e6938d51.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/224x126/com.wps.Office-3f78a399034d6606d866e875e6938d51.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/752x423/com.wps.Office-3f78a399034d6606d866e875e6938d51.png</image>
+      </screenshot>
+      <screenshot>
+        <image type="source" height="500" width="800">https://www.wps.com/images/wps4linux/Presentation_Slide2.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/624x351/com.wps.Office-32f9654272b966cb0be4a4cd14e8d072.png</image>
+        <image type="thumbnail" height="702" width="1248">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/1248x702/com.wps.Office-32f9654272b966cb0be4a4cd14e8d072.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/112x63/com.wps.Office-32f9654272b966cb0be4a4cd14e8d072.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/224x126/com.wps.Office-32f9654272b966cb0be4a4cd14e8d072.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/752x423/com.wps.Office-32f9654272b966cb0be4a4cd14e8d072.png</image>
+      </screenshot>
+      <screenshot>
+        <image type="source" height="500" width="800">https://www.wps.com/images/wps4linux/Spreadsheets_Screenshot_Arial.png</image>
+        <image type="thumbnail" height="351" width="624">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/624x351/com.wps.Office-f25c528d533cf5a62d3093a0d4656007.png</image>
+        <image type="thumbnail" height="702" width="1248">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/1248x702/com.wps.Office-f25c528d533cf5a62d3093a0d4656007.png</image>
+        <image type="thumbnail" height="63" width="112">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/112x63/com.wps.Office-f25c528d533cf5a62d3093a0d4656007.png</image>
+        <image type="thumbnail" height="126" width="224">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/224x126/com.wps.Office-f25c528d533cf5a62d3093a0d4656007.png</image>
+        <image type="thumbnail" height="423" width="752">https://dl.flathub.org/repo/screenshots/com.wps.Office-stable/752x423/com.wps.Office-f25c528d533cf5a62d3093a0d4656007.png</image>
+      </screenshot>
+    </screenshots>
+    <content_rating type="oars-1.1"/>
+    <releases>
+      <release timestamp="1603843200" version="11.1.0.9719"/>
+      <release timestamp="1603238400" version="11.1.0.9711"/>
+      <release timestamp="1600732800" version="11.1.0.9662"/>
+      <release timestamp="1595203200" version="11.1.0.9615"/>
+      <release timestamp="1594166400" version="11.1.0.9604"/>
+      <release timestamp="1591401600" version="11.1.0.9522"/>
+      <release timestamp="1586304000" version="11.1.0.9505"/>
+      <release timestamp="1582761600" version="11.1.0.9126"/>
+      <release timestamp="1578528000" version="11.1.0.9080"/>
+      <release timestamp="1568160000" version="11.1.0.8865"/>
+      <release timestamp="1562284800" version="11.1.0.8722"/>
+      <release timestamp="1555286400" version="11.1.0.8392"/>
+      <release timestamp="1554163200" version="11.1.0.8372"/>
+      <release timestamp="1552089600" version="10.1.0.6758"/>
+      <release timestamp="1536624000" version="10.1.0.6757"/>
+      <release timestamp="1497484800" version="10.1.0.5707~a21"/>
+    </releases>
+    <launchable type="desktop-id">com.wps.Office.wps.desktop</launchable>
+    <bundle type="flatpak" runtime="org.freedesktop.Platform/x86_64/20.08" sdk="org.freedesktop.Sdk/x86_64/20.08">app/com.wps.Office/x86_64/stable</bundle>
+    <metadata>
+       <value key="X-Flatpak-Tags">proprietary</value>
+    </metadata>
+  </component>
+</components>

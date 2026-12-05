@@ -1,0 +1,80 @@
+import { Meta } from "@storybook/nextjs-vite"
+import CardSelect from "./CardSelect"
+import { Elements } from "@stripe/react-stripe-js"
+import { loadStripe } from "@stripe/stripe-js"
+import { PaymentCardInfo, Transaction } from "../../../codegen"
+
+export default {
+  title: "Components/Payment/CardSelect",
+  component: CardSelect,
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+    },
+  },
+} as Meta<typeof CardSelect>
+
+export const Generated = () => {
+  const stripePromise = loadStripe("STRIPE_PUBLISHABLE_API_KEY")
+  const clientSecret =
+    "seti_1LeJSa2eZvKYlo2CBx7rGFDe_secret_MN3ZsdLUuZ6uBQDfUbXwBSKnv9gHlhR"
+  const options = {
+    // this is a secret from the examples, not sure if there's a better one to use for testing
+    clientSecret,
+  }
+
+  const transaction: Transaction = {
+    summary: {
+      id: "1",
+      created: new Date().getDate(),
+      currency: "USD",
+      kind: "donation",
+      status: "pending",
+      reason: "payment",
+      updated: new Date().getDate(),
+      value: 100,
+    },
+    details: [],
+    card: {
+      id: "1",
+      brand: "visa",
+      last4: "4242",
+      exp_month: 1,
+      exp_year: 2022,
+      country: "US",
+    },
+    receipt: "15",
+  }
+
+  const cards: PaymentCardInfo[] = [
+    {
+      id: "1",
+      brand: "visa",
+      last4: "4242",
+      exp_month: 1,
+      exp_year: 2022,
+      country: "US",
+    },
+    {
+      id: "2",
+      brand: "mastercard",
+      last4: "4242",
+      exp_month: 1,
+      exp_year: 2022,
+      country: "US",
+    },
+  ]
+
+  return (
+    <Elements stripe={stripePromise} options={options}>
+      <CardSelect
+        onError={async () => {}}
+        intent={{ checkout_revision: 0, client_secret: clientSecret }}
+        transaction={transaction}
+        submit={() => {}}
+        skip={() => {}}
+        walletQuery={{ data: { data: { cards } } }}
+      />
+    </Elements>
+  )
+}

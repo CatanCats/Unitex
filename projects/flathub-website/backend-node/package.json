@@ -1,0 +1,42 @@
+{
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "test": "tsx --test src/**/*.test.ts",
+    "build": "tsc",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
+    "email-build": "email build",
+    "email-dev": "email dev --port 3001",
+    "email-export": "email export"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/sentry": "^1.2.2",
+    "@hono/swagger-ui": "0.6.2",
+    "@hono/zod-openapi": "^1.6.3",
+    "@react-email/render": "2.3.1",
+    "@react-email/tailwind": "^2.0.7",
+    "date-fns": "^4.4.0",
+    "dotenv": "^18.0.10",
+    "hono": "^4.13.23",
+    "nodemailer": "10.6.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-email": "6.11.17",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@react-email/ui": "6.11.17",
+    "@types/html-to-text": "^9.0.4",
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/swagger-ui-dist": "^3.30.6",
+    "eslint": "^10.16.0",
+    "prettier": "3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "pnpm@10.28.2"
+}

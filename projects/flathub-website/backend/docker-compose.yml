@@ -1,0 +1,148 @@
+services:
+  redis-cache:
+    image: docker.io/valkey/valkey@sha256:75010b6854cb5ba6a0b1540d1bd3238541a31e3f8018cd31f9e5b92bb3192fa6
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "2gb", "--maxmemory-policy", "allkeys-lfu"]
+    ports:
+      - "6379:6379"
+    mem_limit: 4g
+
+  redis-state:
+    image: docker.io/valkey/valkey@sha256:75010b6854cb5ba6a0b1540d1bd3238541a31e3f8018cd31f9e5b92bb3192fa6
+    command: ["valkey-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "2gb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6380:6379"
+    mem_limit: 4g
+    volumes:
+      - redis-state-data:/data
+
+  meilisearch:
+    image: docker.io/getmeili/meilisearch:v1.47.0
+    environment:
+      - MEILI_NO_ANALYTICS=true
+    ports:
+      - "7700:7700"
+
+  backend:
+    image: backend_backend:latest
+    build:
+      dockerfile: Dockerfile
+      context: .
+    restart: unless-stopped
+    command: bash -c "alembic upgrade head && granian --interface asgi app.main:app --host 0.0.0.0 --port 8000 --reload --reload-paths app --reload-ignore-dirs __pycache__ --access-log"
+    environment: &backend-env
+      ENV: development
+      REDIS_CACHE_HOST: redis-cache
+      REDIS_CACHE_PORT: 6379
+      REDIS_CACHE_DB: 0
+      REDIS_STATE_HOST: redis-state
+      REDIS_STATE_PORT: 6379
+      REDIS_STATE_DB: 0
+      STRIPE_SECRET_KEY: $STRIPE_SECRET_KEY
+      STRIPE_PUBLIC_KEY: $STRIPE_PUBLIC_KEY
+      STRIPE_WEBHOOK_KEY: $STRIPE_WEBHOOK_KEY
+      STATS_BASEURL: ${STATS_BASEURL-https://flathub.org/stats}
+      APPSTREAM_REPOS: $APPSTREAM_REPOS
+      DATADIR: ${DATADIR-/app/data}
+      FLAT_MANAGER_API: $FLAT_MANAGER_API
+      BACKEND_NODE_URL: ${BACKEND_NODE_URL-http://backend-node:8001}
+      REPO_URL: ${REPO_URL-https://dl.flathub.org/repo}
+      DECISIONS_API: ${DECISIONS_API:-}
+      DECISIONS_API_KEY: ${DECISIONS_API_KEY:-}
+      DECISIONS_MODEL: ${DECISIONS_MODEL:-mammoth-1}
+      PERMISSION_DECISION_WEBHOOK_URL: ${PERMISSION_DECISION_WEBHOOK_URL:-}
+      PERMISSION_ASSESSMENT_SHARED_SECRET: ${PERMISSION_ASSESSMENT_SHARED_SECRET:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis-cache
+      - redis-state
+      - db
+      - meilisearch
+    volumes:
+      - /var/lib/flatpak
+      - .:/app:z
+    # We need access to flat-manager
+    extra_hosts:
+      host.docker.internal: host-gateway
+
+  backend-node:
+    image: backend-node:latest
+    build:
+      context: ../backend-node
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+
+  smtp-test-server:
+    image: rnwood/smtp4dev
+    restart: unless-stopped
+    ports:
+      - "2525:2525"
+      - "8080:80"
+      - "1143:143"
+
+  worker:
+    image: backend_backend:latest
+    build:
+      dockerfile: Dockerfile
+      context: .
+    restart: unless-stopped
+    command: dramatiq app.worker --processes 1 --threads 2 --watch app --watch-use-polling -x '*.pyc' -x '*/__pycache__/*'
+    environment:
+      <<: *backend-env
+    depends_on:
+      - redis-cache
+      - redis-state
+      - db
+      - meilisearch
+    volumes:
+      - /var/lib/flatpak
+      - .:/app:z
+    # The workers need access to flat-manager, which is a separate repository and usually runs on the host.
+    extra_hosts:
+      host.docker.internal: host-gateway
+
+  scheduler:
+    image: backend_backend:latest
+    build:
+      dockerfile: Dockerfile
+      context: .
+    restart: unless-stopped
+    command: python -m app.worker
+    environment: *backend-env
+    depends_on:
+      - redis-cache
+      - redis-state
+      - db
+      - meilisearch
+    volumes:
+      - /var/lib/flatpak
+      - .:/app:z
+    extra_hosts:
+      host.docker.internal: host-gateway
+
+  db:
+    image: docker.io/library/postgres:14
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=test_db
+
+  pgadmin:
+    container_name: pgadmin
+    image: docker.io/dpage/pgadmin4:latest
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@admin.org
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    volumes:
+      - ./pgadmin-servers.json:/pgadmin4/servers.json
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  redis-state-data:

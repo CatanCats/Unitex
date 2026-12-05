@@ -1,0 +1,32 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "installer Flatpak",
+      "text": "<text>For at installer Flatpak på <strong>Ubuntu 18.10 (Cosmic Cuttlefish) eller senere</strong> åben Terminalen.programmet og kør: </text>/ <code></code>"
+    },
+    "step-3": {
+      "name": "Tilføj Flathub repository",
+      "text": "<text>Flathub er det bedste sted at hente Flatpak-programmer. For at aktivere det skal du downloade og installere <filelink>Flathub-repositoriefilen</filelink> eller køre:</text><code></code>"
+    },
+    "step-4": {
+      "name": "Genstart",
+      "text": "<text>For at fuldføre opsætningen skal du ,genstarte dit system. Nu skal du bare<link>installere programmer</link>!</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak er installeret som standard på Fedora Workstation, Fedora Silverblue og Fedora Kinoite. For at komme i gang skal du bare aktivere Flathub, som er den bedste måde at hente Flatpak-programmer på. Flathub er forudkonfigureret som en del af <repolink>Third-Party Repositories</repolink>. Alternativt kan du downloade og installere<filelink>Flathub-repositoriefilen</filelink>.</text><text>Nu skal du bare<applink>installere programmer</applink>!</text><text>Linkene ovenfor bør virke på standardinstallationer af GNOME og KDE Fedora, men hvis de af en eller anden grund fejler, kan du manuelt tilføjeFlathub-remoten ved at køre:</text><code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "Aktivér Flatpak via Software Manager",
+      "text": "<text>Flatpak er installeret som standard på Manjaro 20 eller nyere.</text><text>For at aktivere understøttelsen skal du gå til<strong>Software Manager</strong> (Tilføj/fjern programmer)</text><text>Klik på menuen med de tre streger [eller prikker afhængigt af skrivebordsmiljøet] til højre, og vælg \"Indstillinger\" i rullemenuen</text><text>Gå til fanen \"Flatpak\", og skub kontakten for at aktivere Flatpak-understøttelse (det er også muligt at aktivere kontrol for opdateringer, hvilket anbefales).</text>"
+    },
+    "step-2": {
+      "name": "Genstart",
+      "text": "Danois"
+    }
+  }
+}

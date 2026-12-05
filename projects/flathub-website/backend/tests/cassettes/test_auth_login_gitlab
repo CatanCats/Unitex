@@ -1,0 +1,30 @@
+interactions:
+- request:
+    body: code=fixture-code
+    headers: {}
+    method: POST
+    uri: https://gitlab.com/oauth/token
+  response:
+    body:
+      string: '{"access_token": "fixture-access", "token_type": "bearer"}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: https://gitlab.com/api/v4/user
+  response:
+    body:
+      string: '{"id": 1, "username": "fixture", "name": "Fixture", "email": "fixture@example.invalid", "avatar_url": null}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+version: 1

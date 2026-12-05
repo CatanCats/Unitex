@@ -1,0 +1,56 @@
+{
+  "countries": {
+    "US": 703
+  },
+  "delta_downloads": 438,
+  "downloads": 703,
+  "updates": 265,
+  "ref_by_country": {
+    "com.anydesk.Anydesk": {
+      "US": [
+        272,
+        47
+      ]
+    },
+    "org.sugarlabs.Maze": {
+      "US": [
+        6,
+        0
+      ]
+    },
+    "com.wps.Office": {
+      "US": [
+        425,
+        218
+      ]
+    }
+  },
+  "refs": {
+    "com.anydesk.Anydesk": {
+      "i386": [
+        8,
+        8
+      ],
+      "x86_64": [
+        264,
+        39
+      ]
+    },
+    "org.sugarlabs.Maze": {
+      "x86_64": [
+        6,
+        0
+      ]
+    },
+    "com.wps.Office": {
+      "i386": [
+        6,
+        6
+      ],
+      "x86_64": [
+        419,
+        212
+      ]
+    }
+  }
+}

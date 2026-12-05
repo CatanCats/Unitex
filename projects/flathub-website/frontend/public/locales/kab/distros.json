@@ -1,0 +1,373 @@
+{
+  "ubuntu": {
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-3": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen ansa ara d-awiḍ isnasen n Flatpak. Iwakken ad t-tremdedṭ, sader-d syin sbedd <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Ales askker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "distroName": "Ubuntu"
+  },
+  "fedora": {
+    "distroName": "Fedora"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-2": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-1": {
+      "name": "Rmed Flatpak deg umsefrak n iseɣẓanen"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "step-5": {
+      "name": "Ales asenker"
+    },
+    "step-3": {
+      "name": "Sbedd Flatpak",
+      "text": "<text>I wakken ad tesbeddeḍ Flatpak, selkem anezḍay-a deg ixef:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Sekker ixef n Linux"
+    }
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-3": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, sader-d syin sbedd <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem:</text> <code></code>"
+    }
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint"
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Sbedd Flatpak",
+      "text": "<text>I wakken ad tesbeddeḍ Flatpak deg Arch, ldi Ixef sakin selkem:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS"
+  },
+  "debian": {
+    "step-1": {
+      "name": "Sbedd Flatpak",
+      "text": "<text>Akemmus n flatpak yella deg Debian 10 (Buster) akked d umaynut. I wakken ad tesbeddeḍ-t, selkem am root:</text> <code></code>"
+    },
+    "distroName": "Debian",
+    "step-4": {
+      "name": "Ales asekker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-3": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. I wakken ad t-tremdeḍṭ, zdem-d sakkin sebded <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem anezḍay-a deg ixef:</text> <code></code>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-3": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. I wakken ad t-tremdeḍṭ, zdem-d sakkin sebded <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem anezḍay-a deg ixef:</text> <code></code>"
+    }
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "step-1": {
+      "name": "Sbedd Flatpak",
+      "text": "<text>I wakken ad tesbeddeḍ Flatpak deg Gentoo, ldi Ixef sakin selkem:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    }
+  },
+  "kubuntu": {
+    "distroName": "Kubuntu",
+    "step-4": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-3": {
+      "name": "Rnu akufi-a n Flathub"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "step-1": {
+      "name": "Sbedd Flatpak",
+      "text": "<text>I wakken ad tesbeddeḍ Flatpak deg Solus, ldi Ixef sakin selkem:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. I wakken ad t-tremdeḍṭ, zdem-d sakkin sebded <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem anezḍay-a deg ixef:</text> <code></code>"
+    }
+  },
+  "alpine": {
+    "step-4": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "distroName": "Alpine",
+    "step-3": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. I wakken ad t-tremdeḍṭ, zdem-d sakkin sebded <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem anezḍay-a deg ixef:</text> <code></code>"
+    }
+  },
+  "mageia": {
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "distroName": "Mageia",
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. I wakken ad t-tremdeḍṭ, zdem-d sakkin sebded <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem anezḍay-a deg ixef:</text> <code></code>"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS"
+  },
+  "raspberry_pi_os": {
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "distroName": "Raspberry Pi OS",
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub"
+    }
+  },
+  "void_linux": {
+    "step-3": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "distroName": "Void Linux",
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    }
+  },
+  "nixos": {
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-3": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "distroName": "NixOS",
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, sader-d syin sbedd <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem:</text> <code></code>"
+    }
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-4": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-1": {
+      "name": "Sbedd Flatpak",
+      "text": "<text>I wakken ad tesbeddeḍ Flatpak deg Deepin, selkem aya deg Ixef:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Sebded isental n Deepin",
+      "text": "<text>I wakken ad tesbeddeḍ isental iceɛlalen d yisental iberkanen, selkem:</text> <code></code>"
+    }
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS"
+  },
+  "pardus": {
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-4": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "distroName": "Pardus",
+    "step-3": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, sader-d syin sbedd <filelink>afaylu n ukufi n Flathub</filelink> neɣ selkem:</text> <code></code>"
+    }
+  },
+  "mx_linux": {
+    "step-2": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "distroName": "MX Linux",
+    "step-1": {
+      "name": "Sermed Flatpak deg umsefrak n iseɣẓanen"
+    }
+  },
+  "endeavouros": {
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "distroName": "EndeavourOS",
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    }
+  },
+  "kde_neon": {
+    "distroName": "KDE neon"
+  },
+  "gnu_guix": {
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "distroName": "GNU Guix",
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    }
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-3": {
+      "name": "Ales asenker",
+      "text": "<text>I wakken ad yemmed usebded, ales asekker n unagraw-ik·im. Tura yegra-d kan <link>ad tesbeddeḍ isnasen.</link> !</text>"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    }
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS"
+  },
+  "pureos": {
+    "distroName": "PureOS"
+  },
+  "pisi_gnulinux": {
+    "step-3": {
+      "name": "Ales asenker"
+    },
+    "distroName": "Pisi GNU/Linux",
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub",
+      "text": "<text>Flathub d adeg ifazen akk ansa ara d-tawiḍ isnasen n Flatpak. Akken ad t-tremdeḍṭ, selkem:</text> <code></code>"
+    }
+  },
+  "salix": {
+    "distroName": "Salix"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Sbedd isnasen"
+    }
+  },
+  "slackware": {
+    "step-1": {
+      "name": "Sbedd Flatpak"
+    },
+    "step-2": {
+      "name": "Rnu akufi-a n Flathub"
+    },
+    "distroName": "Slackware",
+    "step-3": {
+      "name": "Ales asekker"
+    }
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE"
+  }
+}

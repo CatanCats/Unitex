@@ -1,0 +1,197 @@
+name: Backend CI
+
+on:
+  push:
+    branches: main
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend_ci.yml"
+  pull_request:
+    branches: main
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend_ci.yml"
+  workflow_dispatch:
+
+jobs:
+  lint:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      # 6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        # 7.2.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.9.21"
+          enable-cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+
+      - name: Check code formatting
+        run: uv run --only-group dev ruff format --check .
+
+      - name: Check for code errors
+        run: uv run --only-group dev ruff check .
+
+  tests:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    env:
+      ENV: test
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/maintenance
+      DATABASE_REPLICA_URL: postgresql+psycopg://postgres:postgres@localhost:5432/maintenance
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/maintenance
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: maintenance
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d maintenance"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      # 6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcairo2-dev libgirepository-2.0-dev gir1.2-ostree-1.0 gir1.2-appstream-1.0
+
+      - name: Install uv
+        # 7.2.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.9.21"
+          enable-cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+
+      - name: Check types
+        run: uv run pyrefly check
+
+      - name: Apply database migrations
+        run: uv run alembic upgrade head
+
+      - name: Run unit tests
+        run: >-
+          uv run pytest -vvvv --ignore=tests/main.py
+          --ignore=tests/test_storefront_smoke.py
+          --ignore=tests/test_year_in_review_smoke.py
+          --ignore=tests/api_smoke
+          --ignore=tests/test_email_login.py
+          --ignore=tests/test_email_login_transactions.py
+          --ignore=tests/test_passkeys.py
+
+  smoketests:
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/postgres
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      # 6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        # 4.0.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: Build Docker image
+        # 7.1.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: backend
+          tags: backend_backend
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build Docker backend-node image
+        # 7.1.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: backend-node
+          tags: backend-node
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Execute smoke tests
+        run: |
+          docker compose --env-file .env.ci up --no-build -d
+          bash tests/run_tests.sh
+
+      - name: Execute login integration tests with PostgreSQL and Valkey
+        run: >-
+          docker compose --env-file .env.ci exec -T
+          -e TEST_DATABASE_URL
+          backend pytest -q tests/test_email_login.py tests/test_email_login_transactions.py tests/test_passkeys.py
+
+      - name: Diagnose smoke test process failures
+        if: failure()
+        run: |
+          free -h
+          docker stats --no-stream
+          docker compose --env-file .env.ci ps -a
+          docker compose --env-file .env.ci logs --tail 100 backend worker scheduler
+          sudo dmesg --ctime | tail -80
+
+      - name: Update test snapshots
+        if: failure() || cancelled()
+        continue-on-error: true
+        run: |
+          sudo chown -R $(id -u):$(id -g) tests/
+          git restore tests/
+          git clean -fdX tests/
+
+          docker compose --env-file .env.ci down -v --remove-orphans
+          docker volume prune -f
+
+          docker compose --env-file .env.ci up --no-build -d
+
+          bash tests/update_snapshots.sh
+
+      - name: Upload test snapshots
+        if: always()
+        # 7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          if-no-files-found: error
+          overwrite: true
+          name: snapshots-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            backend/tests/

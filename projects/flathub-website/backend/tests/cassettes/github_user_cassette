@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: https://api.github.com/users/ajr0d
+  response:
+    body:
+      string: '{"login": "ajr0d", "id": 1, "type": "User", "name": "Fixture", "avatar_url": null}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+version: 1

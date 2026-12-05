@@ -1,0 +1,432 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na <strong>Ubuntu 18.10 (Kosmické sépie) nebo novější</strong>, otevřete aplikaci Terminál a spusťte: </text> <code></code>"
+    },
+    "step-3": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení stáhněte a nainstalujte <filelink>soubor repozitáře Flathub</filelink> nebo spusťte:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak je nainstalován na Fedoře Workstation, Fedoře Silverblue, a Fedoře Kinoite již ve výchozím nastavení. Jediné co potřebujete pro začátek, je povolit repozitář Flathub, který je nejlepším místem pro získávání aplikací Flatpak. Flathub je předkonfigurovaný jako součást <repolink>repozitářů třetích stran</repolink>. Případně můžete stáhnout a nainstalovat <filelink>soubor repozitáře Flathub</filelink>.</text> <text>Teď už jen stačí <applink>nainstalovat aplikace</applink>!</text> <text>Výše uvedené odkazy by měly fungovat ve výchozích instalacích Fedory s GNOME a KDE, ale pokud z jakéhokoliv důvodu selžou, můžete přidat repozitář Flathub ručně spuštěním:</text> <code></code>"
+  },
+  "manjaro": {
+    "step-1": {
+      "name": "Povolit Flatpak skrze ve Správci softwaru",
+      "text": "<text>Flatpak je nainstalován již ve výchozím nastavení na Manjaro 20 nebo vyšším.</text> <text>Pro povolení jeho podpory, přejděte do <strong>Správce softwaru</strong> (Nainstalovat/Odstranit software)</text> <text>Klikněte na tříčárkovanou nabídku [nebo tečky v závislosti na desktopovém prostředí] vpravo, v rolovací nabídce zvolte \"Předvolby\"</text> <text>Přejděte na kartu „Flatpak“ a posuňte přepínač pro Povolení podpory Flatpak (je také možné povolit kontrolu aktualizací, což je doporučováno).</text>"
+    },
+    "step-2": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "distroName": "Manjaro"
+  },
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>Podpora Flatpaku je zabudována v Endless OS 3.0.0 nebo novějším, žádné nastavování není potřeba!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na operační systémy rodiny Alt, otevřete aplikaci Terminál a spusťte:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je skvělým místem pro získávání aplikací Flatpak. Pro jeho povolení na systému Alt, spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Restartujte vaše zařízení pro dokončení instalace Flatpaku. Teď už jen stačí <link>nainstalovat aplikace</link>!</text>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "step-1": {
+      "name": "Povolte Linuxovou podporu",
+      "text": "<text>Přejděte do <settingslink>chrome://os-settings</settingslink>, a posuňte se dolů do sekce <strong>Vývojáře</strong> a povolte <em>Vývojové prostředí Linux</em>. Stažení a instalace systému Linux zabere nějaký čas.</text>"
+    },
+    "step-2": {
+      "name": "Spusťte Linuxový termínal",
+      "text": "<text>Stiskněte klávesu Hledat/Spouštěč, zadejte \"Terminál\", a spusťte aplikaci Terminál.</text>"
+    },
+    "step-3": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku, spusťte v terminálu následující:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-5": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte systém Linux. To provedete kliknutím pravým tlačítkem myši na terminál a poté kliknutím na „Vypnout Linux“. Nyní stačí <link>nainstalovat aplikace</link>!</text>"
+    },
+    "introduction": "<text>Aplikace Flatpak mohou být nainstalovány na ChromeOS pomocí vrstvy kompatibility Crostini Linux. Tohle není k dispozici pro všechna zařízení ChromeOS, takže se nejdříve ujistěte, že vaše zařízení je kompatibilní. Seznam kompatibilních zařízení je spravován <link>zde</link>.</text>"
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak je nainstalován již v základu na Red Hat Enterprise Linux, od verze 9 nebo novější. Jediné co potřebujete pro začátek, je povolení Flathubu, což je nejlepší způsob pro získávání aplikací Flatpak. Stačí jen stáhnout <filelink>soubor repozitáře Flathub</filelink>.</text> <text>Pro instalaci Flatpaku na Red Hat Enterprise Linux, verze 8 nebo starší, spusťte následující příkaz v terminálu: </text>  <code></code> <text>Nyní již můžete začít s <link>instalací aplikací</link>!</text> <text>Výše uvedené odkazy by měly fungovat ve výchozí instalaci Red Hat Enterprise Linux 9, nicméně pokud by z jakéhokoliv důvodu nefungovaly, můžete přidat repozitář Flathub ručně spuštěním:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Podpora Flatpaku je již zabudovaná v Linux Mint 18.3 a novějším, žádné další nastavení není potřeba!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Flatpak je k dispozici ve výchozích repozitářích všech aktuálně udržovaných verzí openSUSE Leap a openSUSE Tumbleweed.</text> <text>Pokud dáváte přednost grafické instalaci, můžete Flatpak nainstalovat pomocí „instalátoru na jedno kliknutí“ z <link>software.opensuse.org</link>. Pokud se verze vaší distribuce ve výchozím nastavení nezobrazuje, klikněte nejprve na <em>Zobrazit Flatpak pro jiné distribuce</em> a poté vyberte ze seznamu.</text> <text>Alternativně můžete Flatpak nainstalovat z příkazového řádku pomocí nástroje Zypper:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení stáhněte a nainstalujte <filelink>soubor repozitáře Flathub</filelink> nebo spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na Arch, otevřete aplikaci Terminál a spusťte:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Balíček flatpak je k dispozici v Debian 10 (Buster) a novějších. Nainstalujete ho spuštěním následujícího (jako root):</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Povolíte ho tak, že si stáhnete a nainstalujete <filelink>soubor Flathub repozitáře</filelink> nebo spustíte následující v terminálu:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Flatpak je již zabudován v Rocky Linux 8 a novějším, pokud byl nainstalován s výběrem softwaru, který zahrnuje GNOME (Server s GUI, Workstation). Pokud takový systém již používáte, můžete tento krok přeskočit. Pro instalaci Flatpaku na Rocky Linux spusťte v terminálu následující:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Povolíte ho tak, že si stáhnete a nainstalujete <filelink>soubor Flathub repozitáře</filelink> nebo spustíte následující v terminálu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    }
+  },
+  "pop_os": {
+    "introduction": "<text>Podpora Flatpaku je již zabudována v Pop!_OS 20.04 a novějším, žádné další nastavení není potřeba!</text>",
+    "distroName": "Pop!_OS"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Nainstalujte aplikace",
+      "text": "<text>elementary OS 5.1 a novější přichází již s předinstalovanou podporou Flatpaku. Pro neschválené aplikace, se řiďte <link>Flathubem</link> pro instalaci jakékoliv aplikace pomocí velkého tlačítka \"Nainstalovat\" a otevřete stažený soubor `.flatpakref` pomocí Sideload.</text> <text>Poznámka: Po instalaci jedné z aplikací ze vzdáleného repozitáře jako je Flathub, se všechny aplikace z daného repozitáře zobrazí v Centru aplikací.</text>"
+    }
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS",
+    "introduction": "<header>Podpora Flatpaku je již zabudována v Zorin OS</header> <text>Můžete použít aplikaci Centrum Software pro stažení aplikací Flatpak.</text>"
+  },
+  "void_linux": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na Void Linux, spusťte v terminálu následující:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "distroName": "Void Linux"
+  },
+  "gentoo": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na Gentoo, otevřete aplikaci Terminál a spusťte:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací nemusí být s Gentoo možná.</text>"
+    },
+    "distroName": "Gentoo"
+  },
+  "kubuntu": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na Kubuntu, otevřete Discover, přejděte do nastavení, nainstalujte Flatpak backend a Discover restartujte.</text>"
+    },
+    "step-3": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení otevřete Discover, přejděte do nastavení a přidejte repozitář Flathub.</text>"
+    },
+    "step-4": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "distroName": "Kubuntu"
+  },
+  "solus": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na Solus, otevřete aplikaci Terminál a spusťte:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Povolíte ho tak, že si stáhnete a nainstalujete <filelink>soubor Flathub repozitáře</filelink> nebo spustíte následující v terminálu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací je možná pouze přes GNOME Software a/nebo KDE Discover.</text>"
+    },
+    "distroName": "Solus",
+    "introduction": "<text>Podpora Flatpaku je již zabudována v Solus 4.7 a novějším, žádné další nastavení není potřeba! Aplikace Flatpak je možné instalovat pomocí GNOME Software a/nebo KDE Discover.</text> <text>Pokud Flatpak není nainstalován, následujte instrukce níže.</text>"
+  },
+  "alpine": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Flatpak lze nainstalovat z komunitního repozitáře. Spusťte v terminálu následující:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Povolíte ho tak, že si stáhnete a nainstalujete <filelink>soubor Flathub repozitáře</filelink> nebo spustíte následující v terminálu:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "distroName": "Alpine"
+  },
+  "mageia": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Balíček flatpak je dostupný pro Mageia 6 a novější. Pro instalaci pomocí DNF, spusťte jako root následující:</text> <code></code> <text>Nebo, pro instalaci pomocí <strong>urpmi</strong>, spusťte:</text> <codeUrpmi></codeUrpmi>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Povolíte ho tak, že si stáhnete a nainstalujete <filelink>soubor Flathub repozitáře</filelink> nebo spustíte následující v terminálu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací nemusí být s Mageia možná.</text>"
+    },
+    "distroName": "Mageia"
+  },
+  "raspberry_pi_os": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Balíček flatpak je dostupný pro Raspberry Pi OS (předtím nazývaný Raspbian) Stretch a novější. Pro jeho instalaci spusťte jako root následující:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Povolíte ho spuštěním:</text> <code></code> <text><strong>Důležitá poznámka:</strong> Doporučuje se používat Raspberry Pi OS 64-bit, neboť novější aplikace budou pravděpodobně dostupné pouze pro tuto platformu.</text>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací nemusí být s Raspberry Pi OS možná.</text>"
+    },
+    "distroName": "Raspberry Pi OS"
+  },
+  "nixos": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Chcete-li nainstalovat Flatpak, nastavte možnost NixOS <strong>services. flatpak.enable</strong> nastavte na <strong>true</strong> vložením následujícího textu do souboru <strong>/etc/nixos/configuration.nix</strong>:</text> <code></code> <text>Poté proveďte přestavbu a přepněte na novou konfiguraci pomocí:</text> <codeRebuild></codeRebuild> <text>Další podrobnosti najdete v <doclink>dokumentaci NixOS</doclink>.</text>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení stáhněte a nainstalujte <filelink>soubor repozitáře Flathub</filelink> nebo spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "distroName": "NixOS"
+  },
+  "deepin": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na Deepin spusťte v terminálu následující:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "distroName": "Deepin",
+    "step-3": {
+      "name": "Nainstalujte Deepin témata",
+      "text": "<text>Pro instalaci světlých a tmavých témat, spusťte:</text> <code></code>"
+    }
+  },
+  "pardus": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Balíček flatpak je dostupný pro Pardus 2019 a novější. Pro jeho instalaci spusťte jako root následující:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení stáhněte a nainstalujte <filelink>soubor repozitáře Flathub</filelink> nebo spusťte:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "distroName": "Pardus"
+  },
+  "pisi_gnulinux": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Balíček flatpak je dostupný pro Pisi 2.1 a novější. Pro jeho instalaci spusťte jako root následující:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací nemusí být s Pisi GNU/Linux možná.</text>"
+    },
+    "distroName": "Pisi GNU/Linux"
+  },
+  "endeavouros": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na EndeavorOS se nejdříve ujistěte, že vaše instalace je aktuální, a poté spusťte v terminálu následující:</text> <codeUpdate></codeUpdate> <text>Nakonec nainstalujte Flatpak:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací nemusí být s EndeavourOS možná.</text>"
+    },
+    "distroName": "EndeavourOS"
+  },
+  "gnu_guix": {
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na GNU Guix, spusťte v terminálu následující:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: grafická instalace Flatpak aplikací nemusí být s GNU Guix možná.</text>",
+      "name": "Restartujte"
+    },
+    "distroName": "GNU Guix"
+  },
+  "crystal_linux": {
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>",
+      "name": "Restartujte"
+    },
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Pro instalaci Flatpaku na Crystal Linux se nejdříve ujistěte, že vaše balíčky jsou aktuální. Poté spusťte v terminálu následující:</text> <codeUpdate></codeUpdate> <text>Nakonec nainstalujte Flatpak:</text> <code></code>"
+    },
+    "distroName": "Crystal Linux",
+    "introduction": "<header>Flatpak je již na Crystal Linux nainstalován.</header> <text>Pokud jste nepoužili jade_gui pro instalaci crystal nebo se rozhodli Flatpak nenainstalovat, můžete ho nyní nastavit pomocí následujících kroků.</text>"
+  },
+  "mx_linux": {
+    "step-2": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+    },
+    "step-1": {
+      "name": "Povolte Flatpak v Centru softwaru",
+      "text": "<text>Podpora Flatpak je integrována od verze MX 18 a novějších. Je pouze nutné aktivovat repozitář Flathub podle těchto pokynů:</text> <text>Otevřete <strong>MX Package Installer</strong> (otevřete nabídku a podívejte se do MX Tools), vyberte kartu „Flatpaks“ a pro aktivaci repozitáře budete muset zadat heslo root.</text>"
+    },
+    "distroName": "MX Linux"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak je již nainstalován pro AlmaLinux 8 a novější, pokud používáte GNOME. Začněte povolením Flathubu, což je nejlepší způsob jak získávat Flatpak aplikace. Stáhněte a nainstalujte <filelink>soubor repozitáře Flathub</filelink>.</text> <text>Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+  },
+  "centos": {
+    "distroName": "CentOS Stream",
+    "introduction": "<text>Flatpak je již nainstalován v CentOS Stream 8 a novějším, pokud používáte GNOME. Začněte povolením Flathubu, což je nejlepší způsob jak získávat Flatpak aplikace. Stáhněte a nainstalujte <filelink>soubor repozitáře Flathub</filelink>.</text> <text>Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx",
+    "introduction": "<header>Podpora Flatpaku je zabudována do OpenMandriva pro všechny aktivně podporované verze, od stabilních/fixních vydání 'Rock 5.0', přes vývojářské vydání 'Cooker', až do „rolling“ vydání 'ROME'.</header> <text>Součástí podpory je i předkonfigurovaný repozitář Flathub.</text>"
+  },
+  "pureos": {
+    "distroName": "PureOS",
+    "introduction": "<text>Flatpak je na PureOS již nainstalován. Začněte povolením Flathubu, což je nejlepší způsob jak získávat Flatpak aplikace. Stáhněte a nainstalujte <filelink>soubor repozitáře Flathub</filelink>.</text> <text>Teď už stačí jen <link>nainstalovat aplikace</link>!</text>"
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS",
+    "introduction": "<header>Flatpak je již ve Vanilla OS nainstalován.</header> <text>Pro instalaci aplikací můžete použít aplikaci Software nebo prohlížet <link>Flathub</link>.</text> <text>Pokud z jakéhokoliv důvodu Flathub není dostupný, můžete ho nakonfigurovat manuálně pomocí následujícího příkazu:</text> <code></code>"
+  },
+  "salix": {
+    "distroName": "Salix",
+    "introduction": "<header>Flatpak je v Salix nainstalován od verze 15.0, žádné další nastavení není potřeba!</header> <text>Společně s Flatpakem je předkonfigurován repozitář Flathub a součástí jsou i nástroje pro desktopovou integraci, umožňující instalaci z Flathubu jedním kliknutím.</text> <text>Stačí jen <link>nainstalovat aplikace</link>!</text>"
+  },
+  "kde_neon": {
+    "introduction": "<text>Podpora Flatpaku je již zabudována v KDE neon 19 a novějším, žádné další nastavení není potřeba!</text>",
+    "distroName": "KDE neon"
+  },
+  "slackware": {
+    "distroName": "Slackware",
+    "step-1": {
+      "name": "Nainstalujte Flatpak",
+      "text": "<text>Balíček Flatpak je dostupný na SlackBuilds. Chcete-li jej nainstalovat (za předpokladu, že používáte Sbopkg/sqg), nejprve vytvořte soubor fronty (queuefile) a poté jako root spusťte:</text><codeQueue></codeQueue><text>Následně jej zkompilujte. Načtěte soubor fronty, stiskněte „Q“ a vyčkejte:</text><code></code>"
+    },
+    "step-2": {
+      "name": "Přidejte repozitář Flathub",
+      "text": "<text>Flathub je nejlepším místem pro získávání aplikací Flatpak. Pro jeho povolení spusťte:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartujte",
+      "text": "<text>Pro dokončení nastavení restartujte váš systém. Teď už stačí jen <link>nainstalovat aplikace</link>!</text><text>Poznámka: Ve Slackware nemusí být grafická instalace aplikací Flatpak dostupná.</text>"
+    }
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE",
+    "introduction": "<header>Flatpak je v systému T2 SDE od verze 26.6 nainstalován ve výchozím nastavení — není potřeba žádné další nastavení!</header><text>Flatpak je dodáván s přednastaveným repozitářem Flathub a jsou zahrnuty také nástroje pro integraci s desktopovým prostředím, které umožňují instalaci aplikací z Flathubu jedním kliknutím.</text><text>Stačí jen <link>nainstalovat aplikace</link>!</text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>V Nura je Flatpak nainstalován už ve výchozím stavu!</header> <text>Vše co je třeba udělat je <link>instalovat aplikace</link>!</text>"
+  }
+}

@@ -1,0 +1,102 @@
+interactions:
+- request:
+    body: code=fixture-code
+    headers: {}
+    method: POST
+    uri: https://github.com/login/oauth/access_token
+  response:
+    body:
+      string: '{"access_token": "fixture-access", "token_type": "bearer"}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: https://api.github.com/user
+  response:
+    body:
+      string: '{"login": "ajr0d", "id": 1, "type": "User", "name": "Fixture", "avatar_url": null}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: https://api.github.com/user/emails
+  response:
+    body:
+      string: '[{"email":"fixture@example.invalid","primary":true,"verified":true}]'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: https://api.github.com/user/repos?affiliation=collaborator
+  response:
+    body:
+      string: '[]'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: POST
+    uri: https://api.stripe.com/v1/customers
+  response:
+    body:
+      string: '{"id": "cus_fixture", "object": "customer"}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: POST
+    uri: https://api.stripe.com/v1/payment_intents
+  response:
+    body:
+      string: '{"id": "pi_fixture", "object": "payment_intent", "client_secret": "fixture-payment-secret", "amount": 5321,
+        "currency": "usd", "customer": "cus_fixture", "status": "requires_payment_method", "charges": {"data": []}}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: https://api.stripe.com/v1/payment_intents/pi_fixture
+  response:
+    body:
+      string: '{"id": "pi_fixture", "object": "payment_intent", "client_secret": "fixture-payment-secret", "amount": 5321,
+        "currency": "usd", "customer": "cus_fixture", "status": "requires_payment_method", "charges": {"data": []}}'
+    headers:
+      Content-Type:
+      - application/json
+    status:
+      code: 200
+      message: OK
+version: 1

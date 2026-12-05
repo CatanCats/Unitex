@@ -1,0 +1,393 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak te installeren op <strong>Ubuntu 18.10 (Cosmic Cuttlefish) of nieuwer</strong>, opent u de terminal-app en voert u het volgende uit:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om deze te activeren:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Om de installatie te voltooien, start u uw systeem opnieuw op. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak is standaard geïnstalleerd op Fedora Workstation, Fedora Silverblue en Fedora Kinoite. Om te beginnen hoeft u alleen maar Flathub in te schakelen. Dit is de beste manier om Flatpak-apps te downloaden. Flathub is vooraf geconfigureerd als onderdeel van de <repolink>Repositories van derden</repolink>. U kunt ook het <filelink>Flathub-repository­bestand</filelink> downloaden en installeren.</text> <text>Nu hoeft u alleen nog maar <applink>apps te installeren</applink>!</text> <text>Bovenstaande links zouden moeten werken op de standaard GNOME- en KDE-Fedora-installaties, maar als ze om de een of andere reden niet werken, kunt u de Flathub-remote handmatig toevoegen door het volgende uit te voeren:</text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "Flatpak inschakelen via de software-beheerder",
+      "text": "<text>Flatpak is standaard geïnstalleerd op Manjaro 20 of hoger.</text> <text>Om de ondersteuning in te schakelen, navigeert u naar de <strong>Software Manager</strong> (Programma's toevoegen/verwĳderen).</text> <text>Klik op het menu met drie lĳnen [of stippen, afhankelĳk van de bureaublad­omgeving] aan de rechterkant en selecteer ‘Voorkeuren’ in het dropdown­menu.</text> <text>Navigeer naar het tabblad ‘Flatpak’ en schuif de schakelaar naar ‘Flatpak-ondersteuning inschakelen’ (u kunt ook controleren op updates inschakelen, wat wordt aanbevolen).</text>"
+    },
+    "step-2": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Om de installatie te voltooien, start u uw systeem opnieuw op. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>Flatpak-ondersteuning is ingebouwd in Endless OS 3.0.0 en nieuwer; geen installatie vereist!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak te installeren op besturings­systemen uit de Alt-familie, opent u de Terminal-app en voert u het volgende uit:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is een geweldige plek om Flatpak-apps te downloaden. Om het op uw Alt-systeem te activeren, voert u het volgende uit:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw apparaat opnieuw op om de installatie van Flatpak te voltooien. Nu kunt u <link>apps installeren</link>!</text>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "step-1": {
+      "name": "Linux-ondersteuning inschakelen",
+      "text": "<text>Navigeer naar <settingslink>chrome://os-settings</settingslink>, scrol omlaag naar <strong>Ontwikkelaars</strong> en schakel <em>Linux-ontwikkel­omgeving</em> in. Het downloaden en installeren van Linux duurt even.</text>"
+    },
+    "step-2": {
+      "name": "Een Linux-terminal starten",
+      "text": "<text>Druk op de zoek-/starttoets, typ ‘Terminal’ en start de Terminal-app.</text>"
+    },
+    "step-3": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak te installeren, voert u het volgende uit in de terminal:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Om het te activeren, voert u het volgende uit:</text> <code></code>"
+    },
+    "step-5": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Om de installatie te voltooien, start u Linux opnieuw op. U kunt dit doen door met de rechtermuisknop op de terminal te klikken en vervolgens op ‘Linux afsluiten’ te klikken. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    },
+    "introduction": "<text>Flatpak-apps kunnen op ChromeOS worden geïnstalleerd met de Linux-compatibiliteits­laag Crostini. Dit is niet beschikbaar voor alle ChromeOS-apparaten, dus controleer of uw apparaat compatibel is voordat u verdergaat. Een lĳst met compatibele apparaten vindt u <link>hier</link>.</text>"
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak is standaard geïnstalleerd op Red Hat Enterprise Linux Workstation 9 en nieuwer. Om te beginnen hoeft u alleen maar Flathub in te schakelen. Dit is de beste manier om Flatpak-apps te verkrĳgen. Download en installeer het <filelink>Flathub-repository­bestand</filelink>.</text> <text>Om Flatpak op Red Hat Enterprise Linux Workstation 8 of ouder te installeren, voert u het volgende uit in een terminal:</text> <code></code> <text>Nu hoeft u alleen nog maar <link>apps installeren</link>!</text> <text>De bovenstaande links zouden moeten werken op de standaard­installatie van Red Hat Enterprise Linux Workstation 9. Mochten ze om een of andere reden niet werken, dan kunt u de Flathub-remote handmatig toevoegen door het volgende uit te voeren:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Flatpak-ondersteuning is ingebouwd in Linux Mint 18.3 en nieuwer; geen installatie vereist!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Flatpak is beschikbaar in de standaard­pakketbronnen van alle momenteel onderhouden versies van openSUSE Leap en openSUSE Tumbleweed.</text> <text>Als u de voorkeur geeft aan een grafische installatie, kunt u Flatpak installeren met behulp van een ‘1-klik-installatie’ via <link>software.opensuse.org</link>. Als uw distributie­versie niet standaard wordt weer­gegeven, drukt u op <em>Tonen</em> onder de categorie ‘Niet-ondersteunde distributies’ en selecteert u vervolgens uit de lijst.</text> <text>U kunt Flatpak ook vanaf de opdracht­regel installeren met Zypper:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch Linux",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak op Arch Linux te installeren, opent u de Terminal-app en voert u het volgende uit:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Om de installatie te voltooien, start u uw systeem opnieuw op. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Een flatpak-pakket is beschikbaar voor Debian 10 (Buster) en nieuwer. Om deze te installeren, voert u het volgende uit als root:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden en te installeren. Om het te activeren, downloadt en installeert u het <filelink>Flathub-pakketbron­bestand</filelink> of voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Om de installatie te voltooien, start u uw systeem opnieuw op. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Flatpak is standaard geïnstalleerd op Rocky Linux 8 en nieuwer, mits het systeem is geïnstalleerd met een software­pakket dat GNOME bevat (Server met GUI, Workstation). Als u zo’n systeem gebruikt, kunt u deze stap overslaan. Om Flatpak op Rocky Linux te installeren, voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Om dit in te schakelen, download en installeert u het <filelink>Flathub-pakketbron­bestand</filelink> of voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS",
+    "introduction": "<text>Flatpak is standaard geïnstalleerd op CentOS Stream 8 en nieuwer, wanneer u GNOME gebruikt. Om aan de slag te gaan, hoeft u alleen maar Flathub in te schakelen; dit is de beste manier om Flatpak-apps te downloaden. Download en installeer gewoon het <filelink>Flathub-pakketbron­bestand</filelink>.</text> <text>Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak is standaard geïnstalleerd op AlmaLinux 8 en nieuwer, wanneer u GNOME gebruikt. Om aan de slag te gaan, hoeft u alleen maar Flathub in te schakelen; dit is de beste manier om Flatpak-apps te downloaden. Download en installeer gewoon het <filelink>Flathub-pakketbron­bestand</filelink>.</text> <text>Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak op Gentoo te installeren, opent u de Terminal-app en voert u de volgende opdracht uit:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text> <text>Opmerking: het is mogelijk dat de grafische installatie van Flatpak-apps niet werkt met Gentoo.</text>"
+    }
+  },
+  "kubuntu": {
+    "distroName": "Kubuntu",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak op Kubuntu te installeren, opent u Discover, gaat u naar Instellingen, installeert u de Flatpak-back-end en start u Discover opnieuw op.</text>"
+    },
+    "step-3": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te vinden. Om dit in te schakelen, opent u Discover, gaat u naar Instellingen en voegt u de Flathub-pakketbron toe.</text>"
+    },
+    "step-4": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak op Solus te installeren, opent u de Terminal-app en voert u de volgende opdracht uit:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Om dit in te schakelen, downloadt en installeert u het <filelink>Flathub-pakketbron­bestand</filelink> of voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text> <text>Opmerking: grafische installatie van Flatpak-apps is alleen mogelijk via GNOME Software en/of KDE Discover.</text>"
+    },
+    "introduction": "<text>Flatpak-ondersteuning is ingebouwd in Solus 4.7 en nieuwer; geen installatie vereist! Flatpak-apps kunnen worden geïnstalleerd met GNOME Software en/of KDE Discover.</text> <text>Als Flatpak niet is geïnstalleerd, volg dan de onder­staande instructies om aan de slag te gaan.</text>"
+  },
+  "alpine": {
+    "distroName": "Alpine",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Flatpak kan worden geïnstalleerd vanuit de community-pakketbron. Voer het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Om dit in te schakelen, downloadt en installeert u het <filelink>Flathub-pakketbron­bestand</filelink> of voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "mageia": {
+    "distroName": "Mageia",
+    "step-1": {
+      "name": "Flatpak installeren"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>Flatpak-ondersteuning is ingebouwd in Pop!_OS 20.04 en nieuwer; geen installatie vereist!</text>"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Apps installeren"
+    }
+  },
+  "raspberry_pi_os": {
+    "distroName": "Raspberry Pi OS",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Er is een Flatpak-pakket beschikbaar voor Raspberry Pi OS (voorheen Raspbian) Stretch en nieuwere versies. Voer het volgende als root uit om het te installeren:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten"
+    }
+  },
+  "void_linux": {
+    "distroName": "Void Linux",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak op Void Linux te installeren, voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "nixos": {
+    "distroName": "NixOS",
+    "step-1": {
+      "name": "Flatpak installeren"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS"
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS",
+    "introduction": "<header>Flatpak-ondersteuning is ingebouwd in Zorin OS</header> <text>U kunt de Software Store-app gebruiken om Flatpak-apps te downloaden.</text>"
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak op Deepin te installeren, voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "De Deepin-thema's installeren",
+      "text": "<text>Om het lichte en donkere thema te installeren, voert u de volgende opdracht uit:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Er is een Flatpak-pakket beschikbaar voor Pardus 2019 en nieuwer. Voer het volgende als root uit om het te installeren:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "mx_linux": {
+    "distroName": "MX Linux",
+    "step-2": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    },
+    "step-1": {
+      "name": "Schakel Flatpak in via de Software Manager"
+    }
+  },
+  "pisi_gnulinux": {
+    "distroName": "Pisi GNU/Linux",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Er is een Flatpak-pakket beschikbaar in Pisi 2.1 en nieuwer. Voer het volgende als root uit om het te installeren:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten"
+    }
+  },
+  "endeavouros": {
+    "distroName": "EndeavourOS",
+    "step-1": {
+      "name": "Flatpak installeren"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten"
+    }
+  },
+  "kde_neon": {
+    "distroName": "KDE neon",
+    "introduction": "<text>Flatpak-ondersteuning is ingebouwd in KDE neon 19 en nieuwer; geen installatie vereist!</text>"
+  },
+  "gnu_guix": {
+    "distroName": "GNU Guix",
+    "step-1": {
+      "name": "Flatpak installeren",
+      "text": "<text>Om Flatpak op GNU Guix te installeren, voert u het volgende uit in een terminal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten"
+    }
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "step-1": {
+      "name": "Flatpak installeren"
+    },
+    "step-2": {
+      "name": "De Flathub-pakket­bron toe­voegen",
+      "text": "<text>Flathub is de beste plek om Flatpak-apps te downloaden. Voer het volgende uit om het in te schakelen:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Opnieuw opstarten",
+      "text": "<text>Start uw systeem opnieuw op om de installatie te voltooien. Nu hoeft u alleen nog maar <link>apps te installeren</link>!</text>"
+    }
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS",
+    "introduction": "<header>Flatpak is standaard geïnstalleerd op Vanilla OS.</header> <text>U kunt de Software-app gebruiken of naar <link>Flathub</link> gaan om apps te installeren.</text> <text>Als Flathub om de een of andere reden niet beschikbaar is, kunt u het hand­matig configureren met de volgende opdracht:</text> <code></code>"
+  },
+  "salix": {
+    "distroName": "Salix",
+    "introduction": "<header>Flatpak is standaard geïnstalleerd op Salix sinds versie 15.0; geen installatie vereist!</header> <text>Flatpak wordt geleverd met de Flathub-pakketbron en desktop­integratietools, waardoor installatie met één klik vanuit Flathub mogelijk is.</text> <text>Het enige wat u hoeft te doen is <link>apps installeren</link>!</text>"
+  }
+}

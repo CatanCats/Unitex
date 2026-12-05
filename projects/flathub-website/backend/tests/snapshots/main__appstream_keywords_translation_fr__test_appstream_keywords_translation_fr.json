@@ -1,0 +1,228 @@
+{
+  "type": "desktop-application",
+  "id": "org.sugarlabs.Maze",
+  "name": "Labyrinthe",
+  "summary": "Un simple jeu de labyrinthe",
+  "description": "<p>Vous êtes doué pour vous sortir de situations difficiles ?</p>",
+  "developer_name": "Sugar Labs Community",
+  "icon": "https://dl.flathub.org/media/icons/128x128/org.sugarlabs.Maze.png",
+  "icons": [],
+  "screenshots": [
+    {
+      "sizes": [
+        {
+          "width": "800",
+          "height": "500",
+          "scale": "1x",
+          "src": "https://i.imgur.com/imoTbzP.png"
+        },
+        {
+          "width": "624",
+          "height": "351",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png"
+        },
+        {
+          "width": "112",
+          "height": "63",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png"
+        },
+        {
+          "width": "224",
+          "height": "126",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png"
+        },
+        {
+          "width": "752",
+          "height": "423",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-0cf71487936dec29c5b092662909f125.png"
+        }
+      ],
+      "caption": "Joueur naviguant dans le labyrinthe"
+    },
+    {
+      "sizes": [
+        {
+          "width": "800",
+          "height": "500",
+          "scale": "1x",
+          "src": "https://i.imgur.com/GO11pbh.png"
+        },
+        {
+          "width": "624",
+          "height": "351",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png"
+        },
+        {
+          "width": "112",
+          "height": "63",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png"
+        },
+        {
+          "width": "224",
+          "height": "126",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png"
+        },
+        {
+          "width": "752",
+          "height": "423",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-4308958995b5f213eac85c7053e01a33.png"
+        }
+      ],
+      "caption": "Écran de jeu principal montrant le labyrinthe",
+      "default": true
+    },
+    {
+      "sizes": [
+        {
+          "width": "800",
+          "height": "500",
+          "scale": "1x",
+          "src": "https://i.imgur.com/RH1koq6.png"
+        },
+        {
+          "width": "624",
+          "height": "351",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/624x351/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png"
+        },
+        {
+          "width": "112",
+          "height": "63",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/112x63/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png"
+        },
+        {
+          "width": "224",
+          "height": "126",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/224x126/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png"
+        },
+        {
+          "width": "752",
+          "height": "423",
+          "scale": "1x",
+          "src": "https://dl.flathub.org/media/org.sugarlabs.Maze-stable/752x423/org.sugarlabs.Maze-5d288daae5069cde2ffe86ab4a9285a7.png"
+        }
+      ]
+    }
+  ],
+  "releases": [
+    {
+      "timestamp": "1582070400",
+      "version": "30",
+      "type": "stable"
+    }
+  ],
+  "content_rating_details": {
+    "fr_FR": {
+      "categories": [
+        {
+          "id": "social",
+          "level": "none",
+          "description": "Aucune possibilité de discuter avec les autres utilisateurs"
+        },
+        {
+          "id": "drugs",
+          "level": "none",
+          "description": "Aucune référence à l’alcool"
+        },
+        {
+          "id": "language",
+          "level": "none",
+          "description": "Dépourvu de toute obscénité"
+        },
+        {
+          "id": "money",
+          "level": "none",
+          "description": "Aucune possibilité de dépenser de l’argent"
+        },
+        {
+          "id": "sex",
+          "level": "none",
+          "description": "Dépourvu de toute nudité"
+        },
+        {
+          "id": "violence",
+          "level": "none",
+          "description": "Aucune violence de dessins animés"
+        }
+      ],
+      "minimumAge": 3,
+      "minimumAgeText": "3",
+      "contentRatingSystem": "PEGI"
+    }
+  },
+  "urls": {
+    "bugtracker": "https://github.com/sugarlabs/maze-activity",
+    "homepage": "https://github.com/sugarlabs/maze-activity"
+  },
+  "categories": [
+    "Game"
+  ],
+  "kudos": [
+    "HiDpiIcon"
+  ],
+  "keywords": [
+    "labyrinthe",
+    "casse-tête",
+    "jeu"
+  ],
+  "project_license": "GPL-3.0-or-later",
+  "launchable": {
+    "value": "org.sugarlabs.Maze.desktop",
+    "type": "desktop-id"
+  },
+  "bundle": {
+    "value": "app/org.sugarlabs.Maze/x86_64/stable",
+    "type": "flatpak",
+    "runtime": "org.gnome.Platform/x86_64/3.36",
+    "sdk": "org.gnome.Sdk/x86_64/3.36"
+  },
+  "translation": {
+    "value": "org.sugarlabs.Maze",
+    "type": "gettext"
+  },
+  "is_free_license": true,
+  "isMobileFriendly": false,
+  "requires": [
+    {
+      "type": "control",
+      "value": "keyboard"
+    },
+    {
+      "type": "memory",
+      "value": "6GB",
+      "compare": "ge"
+    },
+    {
+      "type": "display_length",
+      "value": "1024",
+      "compare": "ge"
+    }
+  ],
+  "recommends": [
+    {
+      "type": "control",
+      "value": "pointing"
+    },
+    {
+      "type": "control",
+      "value": "touch"
+    }
+  ],
+  "supports": [
+    {
+      "type": "control",
+      "value": "gamepad"
+    }
+  ],
+  "is_eol": false
+}

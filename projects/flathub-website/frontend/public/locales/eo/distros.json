@@ -1,0 +1,456 @@
+{
+  "manjaro": {
+    "step-2": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "Ŝalti Flatpak per la Programadministrilo",
+      "text": "<text>Flatpak estas apriore instalita ĉe Manjaro versio 20 aŭ pli nova.</text> <text>Por aktivigi ĝin, lanĉu <strong>Software Manager</strong> (Aldoni/Forigi Programojn)</text> <text>Alklaku la deksteran trioblalinian menuon [aŭ punktojn, depende de la labortabla medio], ĉe la menuo elektu «Preferoj»</text> <text>Navigu al la langeto «Flatpak», kaj baskuligu la opcion pri subteno de Flatpak (ankaŭ kontrolado pri ĝisdatigoj estas rekomendata).</text>"
+    }
+  },
+  "ubuntu": {
+    "step-3": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, elŝutu kaj instalu la <filelink>la deponejo-dosieron de Flathub</filelink>, aŭ rulu la jenon:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur <strong>Ubuntu versio 18.10 (Cosmic Cuttlefish) aŭ pli nova</strong>, malfermu Terminalon kaj rulu la jenon:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Instali Bazaar",
+      "text": "<text>Ŝaltinte Flathub, instalu Bazaar rekte el Flathub rulante la jenon:</text> <code></code> <text>Poste, lanĉu ĝin per via labortablo por grafike instali Flatpak-programojn.</text>"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>Versioj de Endless OS ne malpli novaj ol 3.0.0 subtenas Flatpak — neniu agordado necesas!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas bonega loko akiri Flatpak-programojn. Por ŝalti ĝin sur via Alt-sistemo, rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur mastrumaj sistemoj de la familio Alt, lanĉu la programon Terminalo, kaj rulu la jenon:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian aparaton. Nun vi pretas <link>instali programojn</link>!</text>"
+    }
+  },
+  "chrome_os": {
+    "step-1": {
+      "name": "Ŝalti subtenon por Linux",
+      "text": "<text>Navigu al <settingslink>chrome://os-settings</settingslink>, foliumu al <strong>Developers</strong>, kaj ŝaltu <em>Linux development environment</em>. Instalado de Linux iom daŭros.</text>"
+    },
+    "step-2": {
+      "name": "Lanĉi Linux-terminalon",
+      "text": "<text>Premu la klavon por Serĉi/Lanĉi, kaj lanĉu la Terminalon tajpante «Terminalo».</text>"
+    },
+    "step-4": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak, rulu la jenon en la terminalo:</text> <code></code>"
+    },
+    "distroName": "ChromeOS",
+    "step-5": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instaladon, restartigu Linux. Vi povas fari tion dekstre alklakante la terminalon kaj poste alklakante «Shut down Linux». Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "introduction": "<text>Flatpak-programoj estas instaleblaj sur ChromeOS per la kongruiga tavolo Crostini Linux. Tio ĉi ne estas havebla por ĉiuj aparatoj kun ChromeOS; tial certigu la kongruecon de via aparato antaŭ ol instalado. <link>Jen</link> la listo de kongruaj aparatoj.</text>"
+  },
+  "opensuse": {
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Flatpak estas disponebla ĉe la aprioraj deponejoj de ĉiuj aktuale subtenataj versioj de openSUSE Leap kaj openSUSE Tumbleweed.</text> <text>Se vi preferas grafikan instaladon, vi povas instali Flatpak per «unu-alklaka instalilo» ĉe <link>software.opensuse.org</link>. Se via mastrumasistema versio ne troviĝas, unue alklaku <em>Montri Flatpak</em> sub la kategorio de nesubtenataj distribuoj, kaj poste elektu el la listo.</text> <text>Alternative, instalu Flatpak per la terminalo uzante Zypper:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, elŝutu kaj instalu la <filelink>la deponejo-dosieron de Flathub</filelink>, aŭ rulu la jenon:</text> <code></code>"
+    },
+    "distroName": "openSUSE"
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur Arch, lanĉu la programon Terminalo, kaj rulu la jenon:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    }
+  },
+  "debian": {
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Pako por Flatpak pako estas disponebla en Debian versio 10 (Buster) aŭ pli nova. Por instali ĝin, rulu la jenon kiel la ĉefuzanto:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "step-3": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko akiri Flatpak-programojn. Por atingi ĝin, elŝutu kaj instalu <filelink>la Flathub-deponejodosieron</filelink>, aŭ rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "distroName": "Debiano",
+    "install-bazaar": {
+      "name": "Instali Bazaar",
+      "text": "<text>Ŝaltinte Flathub, instalu Bazaar rekte el Flathub rulante la jenon:</text> <code></code> <text>Poste, lanĉu ĝin per via labortablo por grafike instali Flatpak-programojn.</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Flatpak estas apriore instalita sur Rocky Linux versio 8 aŭ pli nova, kiam oni instalis ĝin elektinte GNOME (aŭ Servilon kun Grafika Fasado aŭ Laborkomputilon). Se vi uzas tian sistemo, vi povas preterpasi ĉi tiun paŝon. Por instali Flatpak sur Rocky Linux, rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko akiri Flatpak-programojn. Por atingi ĝin, elŝutu kaj instalu <filelink>la Flathub-deponejodosieron</filelink>, aŭ rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    }
+  },
+  "kubuntu": {
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur Kubuntu, lanĉu la Terminalon, kaj rulu la jenon:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "Kubuntu",
+    "step-3": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Instali Bazaar",
+      "text": "<text>Ŝaltinte Flathub, instalu Bazaar rekte el Flathub rulante la jenon:</text> <code></code> <text>Poste, lanĉu ĝin per via labortablo por grafike instali Flatpak-programojn.</text>"
+    }
+  },
+  "solus": {
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur Solus, lanĉu la programon Terminalo, kaj rulu la jenon:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "Solus",
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko akiri Flatpak-programojn. Por atingi ĝin, elŝutu kaj instalu <filelink>la Flathub-deponejodosieron</filelink>, aŭ rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "introduction": "<text>Versioj de Solus ne malpli novaj ol 4.7 subtenas Flatpak — neniu agordado necesas! Oni instalas Flatpak-programojn per Bazaar.</text> <text>Se Flatpak ne estas instalita, sekvu la jenajn instrukciojn por instali ĝin.</text>",
+    "install-bazaar": {
+      "name": "Instali Bazaar",
+      "text": "<text>Ŝaltinte Flathub, instalu Bazaar rekte el Flathub rulante la jenon:</text> <code></code> <text>Poste, lanĉu ĝin per via labortablo por grafike instali Flatpak-programojn.</text>"
+    }
+  },
+  "alpine": {
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Flatpak estas instalebla per la komunuma deponejo. Rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "distroName": "Alpine",
+    "step-4": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "step-3": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko akiri Flatpak-programojn. Por atingi ĝin, elŝutu kaj instalu <filelink>la Flathub-deponejodosieron</filelink>, aŭ rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "install-bazaar": {
+      "name": "Instali Bazaar",
+      "text": "<text>Ŝaltinte Flathub, instalu Bazaar rekte el Flathub rulante la jenon:</text> <code></code> <text>Poste, lanĉu ĝin per via labortablo por grafike instali Flatpak-programojn.</text>"
+    }
+  },
+  "gentoo": {
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur Gentoo, lanĉu la programon Terminalo, kaj rulu la jenon:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text> <text>Notu: grafika instalado de Flatpak-programoj ne eblas ĉe Gentoo.</text>"
+    },
+    "distroName": "Gentoo"
+  },
+  "mageia": {
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Pako por Flatpak estas instalebla sur Mageia, versio 6 aŭ pli nova. Por instali per DNF, rulu la jenon kiel la ĉefuzanto:</text> <code></code> <text>Alternative, por instali per <strong>urpmi</strong>, rulu la jenon:</text> <codeUrpmi></codeUrpmi>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text> <text>Notu: grafika instalado de Flatpak-programoj ne eblas ĉe Mageia.</text>"
+    },
+    "distroName": "Mageia",
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko akiri Flatpak-programojn. Por atingi ĝin, elŝutu kaj instalu <filelink>la Flathub-deponejodosieron</filelink>, aŭ rulu la jenon en terminalo:</text> <code></code>"
+    }
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>Subteno por Flatpak estas integrita en Pop!_OS versio 20.04 aŭ pli nova — neniu agordado necesas!</text>"
+  },
+  "raspberry_pi_os": {
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text> <text>Notu: grafika instalado de Flatpak-programoj ne eblas ĉe Raspberry Pi OS.</text>"
+    },
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code> <text><strong>Notu:</strong> Oni uzu la 64-bitan version de Raspberry Pi OS, ĉar pli novaj programoj estos pli probable disponeblaj nur por tiu platformo.</text>"
+    },
+    "distroName": "Raspberry Pi OS",
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Pako por Flatpak estas disponebla ĉe Raspberry Pi OS (eksnome Raspbian) versio Stretch aŭ pli nova. Por instali ĝin, rulu la jenon kiel la ĉefuzanto:</text> <code></code>"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx",
+    "introduction": "<header>Flatpak estas apriore instalita ĉe ĉiuj aktive subtenataj versioj de OpenMandriva, ekde de la stabila fiksita versio «Rock 5.0», tra la evoluata versio «Cooker», ĝis la daŭrigata versio «ROME».</header> <text>La deponejo Flathub estas antaŭagordita kun Flatpak.</text>"
+  },
+  "void_linux": {
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur Void Linux, rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "distroName": "Void Linux"
+  },
+  "nixos": {
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "NixOS",
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, elŝutu kaj instalu la <filelink>la deponejo-dosieron de Flathub</filelink>, aŭ rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak, agordu la NixOS-opcion <strong>services.flatpak.enable</strong> al <strong>true</strong> tajpante la jenon en la dosieron <strong>/etc/nixos/configuration.nix</strong>:</text> <code></code> <text>Poste, aktivigu la novajn agordojn ĉi-tiel:</text> <codeRebuild></codeRebuild> <text>Por pli da detaloj, legu la <doclink>dokumentaron de NixOS</doclink>.</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS",
+    "introduction": "<text>Flatpak estas apriore instalita sur PureOS. Por eki, vi devas ŝalti Flathub, kiu estas la plej bona maniero akiri Flatpak-programojn. Elŝutu kaj instalu la <filelink>Flathub-deponejodosiero</filelink>.</text> <text>Nun vi pretas <link>instali programojn</link>!</text>"
+  },
+  "deepin": {
+    "step-4": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "Deepin",
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Instali la Deepin-etosojn",
+      "text": "<text>Por instali la helan kaj la malhelan etosojn, rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur Deepin, lanĉu la programon Terminalo, kaj rulu la jenon:</text> <code></code>"
+    }
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-4": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Pako por Flatpak estas disponebla ĉe Pardus versio 2019 aŭ pli nova. Por instali ĝin, rulu la jenon kiel la ĉefuzanto:</text> <code></code>"
+    },
+    "step-3": {
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, elŝutu kaj instalu la <filelink>la deponejo-dosieron de Flathub</filelink>, aŭ rulu la jenon:</text> <code></code>",
+      "name": "Aldoni la deponejon Flathub"
+    },
+    "install-bazaar": {
+      "name": "Instali Bazaar",
+      "text": "<text>Ŝaltinte Flathub, instalu Bazaar rekte el Flathub rulante la jenon:</text> <code></code> <text>Poste, lanĉu ĝin per via labortablo por grafike instali Flatpak-programojn.</text>"
+    }
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS",
+    "introduction": "<header>Flatpak estas apriore agordita sur Zorin OS</header> <text>Vi povas uzi la programon Software Store por elŝuti Flatpak-programojn.</text>"
+  },
+  "mx_linux": {
+    "step-2": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "MX Linux",
+    "step-1": {
+      "name": "Ŝalti Flatpak per la Programadministrilo",
+      "text": "<text>Flatpak estas apriore instalita ĉe MX versioj 18 kaj pli novaj. Necesas nur aktivigi la deponejon Flathub per jenaj instrukcioj:</text> <text>Lanĉu <strong>MX Package Installer</strong> (malfermu la menuon kaj rigardu en «MX Tools») kaj elektu la langeton «Flatpaks». Por aktivigi la deponejon, oni devas tajpi la pasvorton de la ĉefuzanto.</text>"
+    }
+  },
+  "pisi_gnulinux": {
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text> <text>Notu: grafika instalado de Flatpak-programoj ne eblas ĉe Pisi GNU/Linux.</text>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Pako por Flatpak estas disponebla en Pisi versio 2.1 aŭ pli nova. Por instali ĝin, rulu la jenon kiel la ĉefuzanto:</text> <code></code>"
+    },
+    "distroName": "Pisi GNU/Linux"
+  },
+  "endeavouros": {
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text> <text>Notu: grafika instalado de Flatpak-programoj ne eblas ĉe EndeavourOS.</text>"
+    },
+    "distroName": "EndeavourOS",
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur EndeavorOS, vi unue devas certigi, ke via sistemo estas ĝisdata, rulante la jenon en terminalo:</text> <codeUpdate></codeUpdate> <text>Poste instalu Flatpak:</text> <code></code>"
+    }
+  },
+  "gnu_guix": {
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text> <text>Notu: grafika instalado de Flatpak-programoj ne eblas ĉe GNU Guix.</text>"
+    },
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur GNU Guix, rulu la jenon en terminalo:</text> <code></code>"
+    },
+    "distroName": "GNU Guix"
+  },
+  "kde_neon": {
+    "distroName": "KDE neon",
+    "introduction": "<text>Flatpak funkcias apriore en KDE neon, versio 19 aŭ pli nova — agordado ne necesas!</text>"
+  },
+  "salix": {
+    "distroName": "Salix",
+    "introduction": "<header>Flatpak estas apriore instalita sur Salix ekde versio 15.0 — neniu agordado necesas!</header> <text>Flatpak estas antaŭagordita por la deponejo Flathub, kaj ilaĵoj ebligas unu-alklakan instaladon ĉe Flathub.</text> <text>Nun vi pretas <link>instali programojn</link>!</text>"
+  },
+  "crystal_linux": {
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Por instali Flatpak sur Crystal Linukso, vi unue devas certigi, ke la pakoj estas ĝisdataj. Rulu la jenon en terminalo:</text> <codeUpdate></codeUpdate> <text>Poste instalu Flatpak:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text>"
+    },
+    "distroName": "Crystal Linux",
+    "introduction": "<header>Flatpak estas apriore instalita sur Crystal Linux.</header> <text>Se vi ne uzis jade_gui dum instalado de Crystal Linux, aŭ elektis ne instali ĝin, vi povas agordi Flatpak per la jenaj paŝoj.</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak estas apriore instalita sur AlmaLinux versio 8 aŭ pli nova, kiam oni uzas GNOME. Por eki, vi devas ŝalti Flathub, kiu estas la plej bona maniero akiri Flatpak-programojn. Elŝutu kaj instalu la <filelink>Flathub-deponejodosiero</filelink>.</text> <text>Nun vi pretas <link>instali programojn</link>!</text>"
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak estas apriore instalita sur Fedora Workstation, Fedora Silverblue kaj Fedora Kinoite. Por komenci, vi devas ŝalti Flathub, kiu estas la plej bona maniero akiri Flatpak-programojn. Flathub estas apriore agordita kiel unu el la <repolink>Triapartiaj Deponejoj</repolink>. Alternative, vi povas elŝuti kaj instali la <filelink>Flathub-deponejodosieron</filelink>. </text><text>Nun vi pretas <applink>instali programojn</applink>!</text> <text>La ĉi-supraj ligoj supozeble funkcios sur la aprioraj instalaĵoj de Fedora por GNOME aŭ KDE, sed se ili ial ne funkcias, vi povas malaŭtomate instali Flathub rulante la jenon:</text> <code> </code>"
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak estas apriore instalita sur Red Hat Enterprise Linux Workstation, versio 9 aŭ pli nova. Por eki, vi ŝaltu Flathub, kiu estas la plej bona maniero akiri Flatpak-programojn. Elŝutu kaj instalu la <filelink>Flathub-deponejan dosieron</filelink>.</text> <text>Por instali Flatpak sur Red Hat Enterprise Linux Workstation, versio 8 aŭ pli malnova, rulu la jenon en terminalo:</text>  <code></code> <text>Nun povas <link>instali programojn</link>!</text> <text>La ĉi-supraj ligoj supozeble funkcios sur la apriora instalaĵo de Red Hat Enterprise Linux Workstation 9, sed se tiuj ial ne funkcias, vi povas malaŭtomate agordi Flathub rulante la jenon:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Versioj de Linux Mint ne malpli novaj ol 18.3 subtenas Flatpak — neniu agordado necesas!</text>"
+  },
+  "centos": {
+    "distroName": "CentOS Stream",
+    "introduction": "<text>Flatpak estas apriore instalita sur CentOS versio 7 aŭ pli nova, kiam oni uzas GNOME. Por eki, vi devas ŝalti Flathub, kiu estas la plej bona maniero akiri Flatpak-programojn. Elŝutu kaj instalu la <filelink>Flathub-deponejodosiero</filelink>.</text> <text>Nun vi pretas <link>instali programojn</link>!</text>"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Install programojn",
+      "text": "<text>Flatpak estas apriore instalita sur elementary OS versio 5.1 aŭ pli nova. Por nereviziitaj programoj, vizitu <link>Flathub</link> por instali ajnan programon per la granda butono «Instali», kaj malfermu la elŝutitan `.flatpakref`-dosieron per Sideload.</text> <text>Notu: Post instalado de unu programo el fora deponejo kiel Flathub, ĉiuj aliaj programoj el la sama fora deponejo aŭtomate aperos ĉe AppCenter.</text>"
+    }
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS",
+    "introduction": "<header>Flatpak estas apriore instalita sur Vanilla OS.</header> <text>Vi povas uzi la sisteman programvendejon aŭ foliumi <link>Flathub</link> por instali programojn.</text> <text>Se ial Flathub ne estas instalita, vi povas malaŭtomate instali ĝin rulante la jenan komandon:</text> <code></code>"
+  },
+  "slackware": {
+    "distroName": "Slackware",
+    "step-1": {
+      "name": "Instali Flatpak",
+      "text": "<text>Pako por Flatpak estas disponebla ĉe SlackBuilds. Por instali ĝin (supozante, ke vi uzas Sbopkg/sqg), unue kreu la vico-dosieron, kaj rulu la jenon kiel la ĉefuzanto:</text> <codeQueue></codeQueue> <text>Poste traduku ĝin. Ŝargu la vico-dosieron, tajpu «Q», kaj atendu:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Aldoni la deponejon Flathub",
+      "text": "<text>Flathub estas la plej bona loko por akiri Flatpak-programojn. Por ŝalti ĝin, rulu la jenon:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Restartigi",
+      "text": "<text>Por fini la instalon, restartigu vian sistemon. Nun vi pretas <link>instali programojn</link>!</text> <text>Notu: grafika instalado de Flatpak-programoj ne eblas ĉe Slackware.</text>"
+    }
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE",
+    "introduction": "<header>Flatpak estas apriore instalita sur T2 SDE ekde versio 26.6 — neniu agordado necesas!</header> <text>Flatpak estas antaŭagordita por la deponejo Flathub, kaj ilaĵoj ebligas unu-alklakan instaladon ĉe Flathub.</text> <text>Nun vi pretas <link>instali programojn</link>!</text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>Flatpak estas apriore instalita sur Nura!</header> <text>Vi pretas <link>instali programojn</link>!</text>"
+  }
+}
