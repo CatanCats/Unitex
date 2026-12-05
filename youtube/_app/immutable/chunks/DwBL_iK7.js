@@ -1,0 +1,1 @@
+import{$t as e}from"./BPEu_UK1.js";e();

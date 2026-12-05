@@ -1,1 +1,6 @@
 __pycache__/
+projects/**/node_modules/
+projects/**/build/
+projects/**/.svelte-kit/
+projects/**/.next/
+projects/**/out/

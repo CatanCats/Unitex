@@ -1,0 +1,1 @@
+import{J as e,X as t}from"./CBLGisVM.js";import"./DwBL_iK7.js";var n=t(`<div class="svelte-1rke2dp"><progress class="circle large"></progress></div>`);function r(t){var r=n();e(t,r)}export{r as t};

@@ -1,0 +1,1 @@
+function e(){}async function t(){}async function n(){}function r(){}async function i(){}async function a(){}export{t as checkForUpdate,r as dismissUpdatePrompt,n as installUpdate,i as setAutomaticUpdates,a as setUpdateChecksDisabled,e as watchUpdates};

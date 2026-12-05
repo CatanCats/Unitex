@@ -2204,3 +2204,9 @@ body.landing-on .rnav { display: none; }
 .area-dialog { width: min(1100px, 100vw - 24px); max-height: calc(100vh - 24px); padding: 16px; border: 0; border-radius: 16px; background: var(--bg, #fff); color: var(--fg); overflow: auto; }
 .area-dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .area-close { position: sticky; top: 0; float: right; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border, #ccc); background: var(--bg, #fff); color: inherit; cursor: pointer; font-size: 16px; }
+
+/* Front ends copied into Unitex (projects/): the real project in a frame under the header and tabs. */
+body.frontend-on .rside, body.frontend-on footer, body.frontend-on .status-row { display: none; }
+body.frontend-on .rmain { max-width: none; display: block; padding-bottom: 0; }
+.frontend-li { list-style: none; }
+iframe.frontend { display: block; width: 100%; height: calc(100vh - 128px); min-height: 480px; border: 0; border-radius: 12px; background: var(--card, transparent); }

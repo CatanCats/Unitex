@@ -1,0 +1,1 @@
+import{n as e}from"./BLXQ4ufn.js";import{o as t}from"./BPEu_UK1.js";import{fn as n,un as r}from"./s-iSnU_6.js";var i=e({updateChecksDisabled:()=>o,updateState:()=>a}),a=t({status:`idle`}),o=n(t(!1),r(),`disableUpdateChecks`);export{a as n,i as r,o as t};

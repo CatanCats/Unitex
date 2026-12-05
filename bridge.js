@@ -1,0 +1,69 @@
+// Unitex bridge for the front ends copied into Unitex (projects/, built into youtube/, music/, …).
+// Those projects expect a server of their own. In Unitex, your browser plus Unitex Helper is that server:
+// this file gives each front end the helper's general request (any method, headers and a binary body), and
+// plugs it into the hook each project already has for this (Materialious: window.materialiousCompanionFetch).
+// Loaded first in each front end's index.html by scripts/build-projects.sh; the projects' code is unchanged.
+(() => {
+  "use strict";
+  const NEED = "1.19.0";
+  const helper = () => document.documentElement.dataset.unitexHelper || "";
+  const older = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
+  const ready = () => !!helper() && !older(helper(), NEED);
+  const originalFetch = window.fetch.bind(window);
+
+  let seq = 0;
+  const waiting = new Map();
+  window.addEventListener("message", e => {
+    if (e.source !== window || e.data?.type !== "unitex-helper-result" || !waiting.has(e.data.id)) return;
+    const done = waiting.get(e.data.id); waiting.delete(e.data.id); done(e.data);
+  });
+  const toB64 = bytes => { let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+  const fromB64 = b => Uint8Array.from(atob(b || ""), c => c.charCodeAt(0));
+
+  // fetch(), answered by Unitex Helper.
+  async function unitexFetch(input, init) {
+    const req = new Request(input, init);
+    const body = /^(GET|HEAD)$/.test(req.method) ? null : new Uint8Array(await req.arrayBuffer());
+    const id = "b" + (++seq) + Math.random().toString(36).slice(2);
+    const res = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { waiting.delete(id); reject(new TypeError("Unitex Helper didn't answer")); }, 35000);
+      waiting.set(id, r => { clearTimeout(timer); resolve(r); });
+      req.signal?.addEventListener("abort", () => { clearTimeout(timer); waiting.delete(id); reject(new DOMException("Aborted", "AbortError")); });
+      window.postMessage({ type: "unitex-helper-fetch", id, request: { url: req.url, method: req.method, headers: [...req.headers], body: body && body.length ? toB64(body) : null } }, location.origin);
+    });
+    if (res.error) throw new TypeError(`Unitex Helper: ${res.error}`);
+    const headers = new Headers();
+    for (const [k, v] of res.headers || []) { try { headers.append(k, v); } catch {} }
+    const noBody = [101, 204, 205, 304].includes(res.status) || req.method === "HEAD";
+    const out = new Response(noBody ? null : fromB64(res.body), { status: res.status, headers });
+    Object.defineProperty(out, "url", { value: res.url || req.url });
+    return out;
+  }
+
+  // Which hosts a front end sends through the helper; everything else is fetched as usual.
+  const viaHelper = hosts => (input, init) => {
+    let host = "";
+    try { host = new URL(input instanceof Request ? input.url : String(input), location.href).hostname; } catch {}
+    return hosts.some(d => host === d || host.endsWith("." + d)) ? unitexFetch(input, init) : originalFetch(input, init);
+  };
+
+  window.unitexHelper = { ready, need: NEED, installed: helper, fetch: unitexFetch, viaHelper, originalFetch };
+
+  const app = location.pathname.replace(/^\/Unitex\//, "").split("/")[0];
+  // Materialious: with this hook it runs YouTube itself (its "YouTube" backend, YouTube.js) instead of needing an Invidious server.
+  if (app === "youtube" && ready()) {
+    window.materialiousCompanionFetch = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);
+    // Materialious's own "backendInUse" setting, chosen before it starts so it skips its Invidious setup page.
+    try { if (localStorage.getItem("backendInUse") == null) localStorage.setItem("backendInUse", JSON.stringify("yt")); } catch {}
+  }
+
+  // Without the helper the front end can't reach its server: say so once, at the top.
+  if (!ready()) addEventListener("DOMContentLoaded", () => {
+    const bar = document.createElement("div");
+    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 14px;background:#fff3cd;color:#222;font:14px system-ui;text-align:center";
+    bar.innerHTML = helper()
+      ? `This part of Unitex needs Unitex Helper ${NEED} (you have ${helper()}). <a href="/Unitex/install.html" target="_top">Update it</a>.`
+      : `This part of Unitex needs Unitex Helper, the browser extension that acts as its server. <a href="/Unitex/install.html" target="_top">Install it</a>.`;
+    document.body.append(bar);
+  });
+})();

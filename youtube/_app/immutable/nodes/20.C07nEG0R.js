@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/BLXQ4ufn.js";import{t}from"../chunks/CdzNH7YG.js";import"../chunks/LohBoigb.js";import{n}from"../chunks/CdcCJqDy.js";var r=e({load:()=>i});async function i({params:e}){throw n(302,t(`/(app)/watch/[slug]`,{slug:e.slug}))}export{r as universal};

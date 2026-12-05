@@ -1,0 +1,385 @@
+<script lang="ts">
+	import { titleCase } from '#lib/letterCasing';
+	import { Capacitor } from '@capacitor/core';
+	import ISO6391 from 'iso-639-1';
+	import { _ } from '#lib/i18n/index';
+	import {
+		backendInUseStore,
+		playerAlwaysLoopStore,
+		playerAudioOnlyByDefault,
+		playerAndroidAutoFullscreen,
+		playerAndroidRotateOnTilt,
+		playerAndroidLockOrientation,
+		playerAndroidPauseOnNetworkChange,
+		playerAndroidAutoPip,
+		playerAutoPlayStore,
+		playerAutoplayNextByDefaultStore,
+		playerCCByDefault,
+		playerDefaultLanguage,
+		playerDefaultSubtitleLanguage,
+		playerDefaultPlaybackSpeed,
+		playerDefaultQualityStore,
+		playerMiniplayerEnabled,
+		playerProxyVideosStore,
+		playerSavePlaybackPositionStore,
+		playerTheatreModeByDefaultStore,
+		playerFitScreenByDefaultStore,
+		playerYouTubeEmbedFallback,
+		playerYouTubeJsAlways,
+		playerYouTubeJsFallback
+	} from '../../store';
+	import { playbackRates } from '#lib/player/index';
+	import { isUnrestrictedPlatform } from '#lib/backend';
+	import ComboBox from '../ComboBox.svelte';
+
+	const canChooseLocal = $derived($backendInUseStore === 'ivg' && isUnrestrictedPlatform());
+	const playbackFallback = $derived.by(() => {
+		if (!canChooseLocal) return $playerYouTubeEmbedFallback ? 'embed' : 'disabled';
+		if ($playerYouTubeJsAlways) {
+			return $playerYouTubeEmbedFallback ? 'alwaysEmbed' : 'always';
+		}
+		if ($playerYouTubeEmbedFallback) return 'localEmbed';
+		return $playerYouTubeJsFallback ? 'local' : 'disabled';
+	});
+
+	const languageNames = ISO6391.getAllCodes().map((code) =>
+		ISO6391.getName(code).toLocaleLowerCase()
+	);
+
+	languageNames.unshift('original');
+
+	function setPlaybackFallback(value: string) {
+		if (canChooseLocal) {
+			playerYouTubeJsFallback.set(value !== 'disabled');
+			playerYouTubeJsAlways.set(value === 'always' || value === 'alwaysEmbed');
+		}
+		playerYouTubeEmbedFallback.set(
+			value === 'embed' || value === 'localEmbed' || value === 'alwaysEmbed'
+		);
+	}
+</script>
+
+<div class="margin"></div>
+<ComboBox
+	label={$_('player.defaultLanguage')}
+	defaultValue={$playerDefaultLanguage}
+	options={languageNames.map((language) => {
+		return {
+			label: titleCase(language),
+			value: language
+		};
+	})}
+	onChange={(value) => playerDefaultLanguage.set(value)}
+/>
+
+<ComboBox
+	label={$_('player.defaultSubtitleLanguage')}
+	defaultValue={$playerDefaultSubtitleLanguage}
+	options={languageNames.map((language) => {
+		return {
+			label: titleCase(language),
+			value: language
+		};
+	})}
+	onChange={(value) => playerDefaultSubtitleLanguage.set(value)}
+/>
+
+<ComboBox
+	label={$_('player.preferredQuality')}
+	defaultValue={$playerDefaultQualityStore}
+	onChange={(value) => playerDefaultQualityStore.set(value)}
+	options={[
+		{ label: 'Auto (Recommended)', value: 'auto' },
+		{ label: '144p (Ultra low)', value: '144' },
+		{ label: '240p (Low)', value: '240' },
+		{ label: '360p (SD)', value: '360' },
+		{ label: '480p (SD+)', value: '480' },
+		{ label: '720p (HD)', value: '720' },
+		{ label: '1080p (Full HD)', value: '1080' },
+		{ label: '1440p (2K)', value: '1440' },
+		{ label: '2160p (4K UHD)', value: '2160' }
+	]}
+/>
+
+<ComboBox
+	label={$_('layout.player.defaultPlaybackSpeed')}
+	defaultValue={$playerDefaultPlaybackSpeed.toString()}
+	options={playbackRates.map((rate) => {
+		return {
+			label: `x${rate}`,
+			value: rate.toString()
+		};
+	})}
+	onChange={(value) => playerDefaultPlaybackSpeed.set(Number(value))}
+/>
+
+<ComboBox
+	label={$_('layout.player.playbackFallback')}
+	defaultValue={playbackFallback}
+	options={[
+		{ label: $_('disabled'), value: 'disabled' },
+		...(canChooseLocal
+			? [
+					{ label: $_('layout.player.localPlayback'), value: 'local' },
+					{ label: $_('layout.player.localPlaybackThenEmbed'), value: 'localEmbed' },
+					{ label: $_('layout.player.alwaysUseLocalPlayback'), value: 'always' },
+					{ label: $_('layout.player.alwaysUseLocalPlaybackThenEmbed'), value: 'alwaysEmbed' }
+				]
+			: [{ label: $_('layout.player.youtubeEmbedFallback'), value: 'embed' }])
+	]}
+	onChange={setPlaybackFallback}
+/>
+
+<div class="space"></div>
+
+<div class="field no-margin">
+	<nav class="no-padding">
+		<div class="max"><div>{$_('player.audioOnly')}</div></div>
+		<label class="switch" tabindex="0"
+			><input
+				type="checkbox"
+				bind:checked={$playerAudioOnlyByDefault}
+				role="switch"
+				aria-label={$_('player.audioOnly')}
+			/><span></span></label
+		>
+	</nav>
+</div>
+
+<div class="field no-margin">
+	<nav class="no-padding">
+		<div class="max">
+			<div>{$_('layout.player.ccByDefault')}</div>
+		</div>
+		<label class="switch">
+			<input
+				type="checkbox"
+				bind:checked={$playerCCByDefault}
+				onclick={() => playerCCByDefault.set(!$playerCCByDefault)}
+				role="switch"
+			/>
+			<span></span>
+		</label>
+	</nav>
+</div>
+
+<div class="field no-margin">
+	<nav class="no-padding">
+		<div class="max">
+			<div>{$_('layout.player.miniPlayer')}</div>
+		</div>
+		<label class="switch" tabindex="0">
+			<input
+				type="checkbox"
+				bind:checked={$playerMiniplayerEnabled}
+				onclick={() => playerMiniplayerEnabled.set(!$playerMiniplayerEnabled)}
+				role="switch"
+			/>
+			<span></span>
+		</label>
+	</nav>
+</div>
+
+<div class="field no-margin">
+	<nav class="no-padding">
+		<div class="max">
+			<div>{$_('layout.player.autoPlay')}</div>
+		</div>
+		<label class="switch" tabindex="0">
+			<input
+				type="checkbox"
+				bind:checked={$playerAutoPlayStore}
+				onclick={() => playerAutoPlayStore.set(!$playerAutoPlayStore)}
+				role="switch"
+			/>
+			<span></span>
+		</label>
+	</nav>
+</div>
+
+<div class="field no-margin">
+	<nav class="no-padding">
+		<div class="max">
+			<div>{$_('layout.player.alwaysLoopVideo')}</div>
+		</div>
+		<label class="switch" tabindex="0">
+			<input
+				type="checkbox"
+				bind:checked={$playerAlwaysLoopStore}
+				onclick={() => playerAlwaysLoopStore.set(!$playerAlwaysLoopStore)}
+				role="switch"
+			/>
+			<span></span>
+		</label>
+	</nav>
+</div>
+
+{#if Capacitor.getPlatform() === 'android'}
+	<div class="field no-margin">
+		<nav class="no-padding">
+			<div class="max" id="android-auto-fullscreen-label">{$_('layout.player.autoFullscreen')}</div>
+			<label class="switch">
+				<input
+					type="checkbox"
+					bind:checked={$playerAndroidAutoFullscreen}
+					role="switch"
+					aria-labelledby="android-auto-fullscreen-label"
+				/>
+				<span></span>
+			</label>
+		</nav>
+	</div>
+	<div class="field no-margin">
+		<nav class="no-padding">
+			<div class="max" id="android-rotate-on-tilt-label">{$_('layout.player.rotateOnTilt')}</div>
+			<label class="switch">
+				<input
+					type="checkbox"
+					bind:checked={$playerAndroidRotateOnTilt}
+					role="switch"
+					aria-labelledby="android-rotate-on-tilt-label"
+				/>
+				<span></span>
+			</label>
+		</nav>
+	</div>
+	<div class="field no-margin">
+		<nav class="no-padding">
+			<div class="max">
+				<div>{$_('layout.player.lockOrientation')}</div>
+			</div>
+			<label class="switch" tabindex="0">
+				<input
+					type="checkbox"
+					bind:checked={$playerAndroidLockOrientation}
+					onclick={() => playerAndroidLockOrientation.set(!$playerAndroidLockOrientation)}
+					role="switch"
+				/>
+				<span></span>
+			</label>
+		</nav>
+	</div>
+
+	<div class="field no-margin">
+		<nav class="no-padding">
+			<div class="max">
+				<div>{$_('layout.player.networkChangePause')}</div>
+			</div>
+			<label class="switch" tabindex="0">
+				<input
+					type="checkbox"
+					bind:checked={$playerAndroidPauseOnNetworkChange}
+					onclick={() => playerAndroidPauseOnNetworkChange.set(!$playerAndroidPauseOnNetworkChange)}
+					role="switch"
+				/>
+				<span></span>
+			</label>
+		</nav>
+	</div>
+
+	<div class="field no-margin">
+		<nav class="no-padding">
+			<div class="max">
+				<div>{$_('layout.player.androidAutoPip')}</div>
+			</div>
+			<label class="switch" tabindex="0">
+				<input
+					type="checkbox"
+					bind:checked={$playerAndroidAutoPip}
+					onclick={() => playerAndroidAutoPip.set(!$playerAndroidAutoPip)}
+					role="switch"
+				/>
+				<span></span>
+			</label>
+		</nav>
+	</div>
+{/if}
+
+{#if isUnrestrictedPlatform() && $backendInUseStore === 'ivg'}
+	<div class="field no-margin">
+		<nav class="no-padding">
+			<div class="max">
+				<div>{$_('layout.player.proxyVideos')}</div>
+			</div>
+			<label class="switch" tabindex="0">
+				<input
+					type="checkbox"
+					bind:checked={$playerProxyVideosStore}
+					onclick={() => playerProxyVideosStore.set(!$playerProxyVideosStore)}
+					role="switch"
+				/>
+				<span></span>
+			</label>
+		</nav>
+	</div>
+{/if}
+
+<div class="field no-margin">
+	<nav class="no-padding">
+		<div class="max">
+			<div>{$_('layout.player.savePlaybackPosition')}</div>
+		</div>
+		<label class="switch" tabindex="0">
+			<input
+				type="checkbox"
+				bind:checked={$playerSavePlaybackPositionStore}
+				onclick={() => playerSavePlaybackPositionStore.set(!$playerSavePlaybackPositionStore)}
+				role="switch"
+			/>
+			<span></span>
+		</label>
+	</nav>
+</div>
+
+{#if Capacitor.getPlatform() !== 'android'}
+	<div class="field no-margin">
+		<nav class="no-padding">
+			<div class="max">
+				<div>{$_('layout.player.fitScreenByDefault')}</div>
+			</div>
+			<label class="switch" tabindex="0">
+				<input
+					type="checkbox"
+					bind:checked={$playerFitScreenByDefaultStore}
+					onclick={() => playerFitScreenByDefaultStore.set(!$playerFitScreenByDefaultStore)}
+					role="switch"
+				/>
+				<span></span>
+			</label>
+		</nav>
+	</div>
+{/if}
+
+<div class="field no-margin m l">
+	<nav class="no-padding">
+		<div class="max">
+			<div>{$_('layout.player.theatreModeByDefault')}</div>
+		</div>
+		<label class="switch" tabindex="0">
+			<input
+				type="checkbox"
+				bind:checked={$playerTheatreModeByDefaultStore}
+				onclick={() => playerTheatreModeByDefaultStore.set(!$playerTheatreModeByDefaultStore)}
+				role="switch"
+			/>
+			<span></span>
+		</label>
+	</nav>
+</div>
+
+<div class="field no-margin">
+	<nav class="no-padding">
+		<div class="max">
+			<div>{$_('layout.player.autoPlayNextByDefault')}</div>
+		</div>
+		<label class="switch" tabindex="0">
+			<input
+				type="checkbox"
+				bind:checked={$playerAutoplayNextByDefaultStore}
+				onclick={() => playerAutoplayNextByDefaultStore.set(!$playerAutoplayNextByDefaultStore)}
+				role="switch"
+			/>
+			<span></span>
+		</label>
+	</nav>
+</div>

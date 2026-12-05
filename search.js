@@ -255,8 +255,6 @@ const tsOf = d => { const t = typeof d === "number" ? (d > 1e11 ? d / 1000 : d) 
 // PeerTube licence ids: 1 CC BY, 2 CC BY-SA, 3 CC BY-ND, 4 CC BY-NC, 5 CC BY-NC-SA, 6 CC BY-NC-ND, 7 public domain.
 const ptLicence = l => l?.id ? ["", "CC BY", "CC BY-SA", "CC BY-ND", "CC BY-NC", "CC BY-NC-SA", "CC BY-NC-ND", "Public domain"][l.id] || l.label : undefined;
 const VIDEO_SOURCES = {
-  // YouTube through Invidious, like Materialious (youtube.js); its cards open Unitex's own watch page.
-  ...(window.YT_SOURCE ? { youtube: window.YT_SOURCE } : {}),
   peertube: { paged: true, name: "PeerTube (Sepia Search)", async run(q, { page: P = 0 } = {}) {
     const d = await getJson(`https://sepiasearch.org/api/v1/search/videos?search=${encodeURIComponent(q)}&count=16&start=${P * 16}`);
     return (d.data || []).map(v => ({ title: v.name, url: v.url, thumb: v.thumbnailUrl, via: "PeerTube", secs: v.duration, license: ptLicence(v.licence), ts: tsOf(v.publishedAt), by: v.account?.displayName || v.channel?.displayName,
@@ -515,8 +513,8 @@ const TABS = [
     { id: "products", name: "🛍️ Products", topic: "shopping" }, { id: "houses", name: "🏠 Houses", topic: "houses" }, { id: "cars", name: "🚗 Cars", topic: "cars" },
     { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace" }, { id: "reviews", name: "★ Reviews", topic: "reviews" }] },
   { id: "images",   name: "Images",   kind: "images", sources: IMAGE_SOURCES, noun: "images" },
-  { id: "videos",   name: "Videos",   kind: "cards",  sources: VIDEO_SOURCES, noun: "videos", subs: [
-    { id: "all", name: "All videos" }, { id: "movies", name: "Movies & TV", topic: "movies", suffix: "trailer" }, { id: "learn", name: "Learn", suffix: "tutorial" }] },
+  // Videos is Materialious itself (projects/materialious, built into youtube/), shown inside the page.
+  { id: "videos",   name: "Videos",   kind: "frontend", app: "youtube" },
   // Music is a port of Beatbump (YouTube Music), Translate a port of Lingva: each draws its own page (music.js, translate.js).
   { id: "music",    name: "Music",    kind: "music" },
   { id: "news",     name: "News",     kind: "list",   sources: NEWS_SOURCES, noun: "news stories" },
@@ -1129,6 +1127,32 @@ function renderDepartment() {
 }
 
 let savedRegion = null;
+// ---------- front ends copied into Unitex (projects/, see scripts/build-projects.sh) ----------
+// Each is served from its own folder and shown in a frame under Unitex's header and tabs.
+// path(q) is the project's own address for a search; Unitex Helper is their server (bridge.js).
+const FRONTENDS = {
+  youtube: { name: "Materialious", path: q => q ? `search/${encodeURIComponent(q)}` : "" },
+};
+let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
+function showFrontend(app, q) {
+  const f = FRONTENDS[app];
+  $("status").textContent = "";
+  const path = frontendPath ?? f.path(q);
+  frontendPath = null;
+  const src = `${app}/${path}`;
+  let frame = $("results").querySelector(`iframe.frontend[data-app="${app}"]`);
+  if (!frame) {
+    frame = el("iframe", { className: "frontend", title: f.name, allow: "autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media" });
+    frame.dataset.app = app;
+    $("results").replaceChildren(el("li", { className: "frontend-li" }, frame));
+  }
+  if (frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
+}
+// Open a page of a front end (e.g. a YouTube video in Materialious) from anywhere in Unitex.
+function openFrontend(tabId, path) { frontendPath = path; tab = tabId; sub = ""; userPicked = true; go(); }
+window.openYtWatch = id => openFrontend("videos", `watch/${encodeURIComponent(id)}`);
+window.openYtChannel = id => openFrontend("videos", `channel/${encodeURIComponent(id)}`);
+
 async function go() {
   // A place in the search ("in Melbourne") picks the country for this search, without changing the setting.
   if (savedRegion === null) savedRegion = regionId;
@@ -1179,8 +1203,11 @@ async function go() {
   renderTopicSites();
   if (query) { rememberSearch(query); if (modeOn) rememberAreaSearch(topicId, query); }
   // Maps and Books open on their own front: a map of where you are, a book shop's shelves.
+  document.body.classList.toggle("frontend-on", c.kind === "frontend");
   document.body.classList.toggle("maps-start", !query && c.view === "maps");
   document.body.classList.toggle("store-start", !query && (c.view === "maps" || c.view === "books"));
+  // Areas that are whole front ends copied into Unitex (projects/): the real project, inside the page.
+  if (c.kind === "frontend") { showFrontend(c.app, query); return; }
   // Areas that are ports of whole front ends draw their own page, with or without a search.
   if (c.kind === "music" || c.kind === "translate") {
     $("status").textContent = "";
@@ -1188,13 +1215,6 @@ async function go() {
     $("results").replaceChildren(el("li", { className: "area-li" }, host));
     const draw = c.kind === "music" ? window.renderMusicTab : window.renderTranslateTab;
     if (draw) draw(query, host); else fill(host, el("p", { className: "hint", textContent: "This area didn't load. Reload the page." }));
-    return;
-  }
-  if (!query && c.view === "videos" && window.renderYtHome) {
-    $("status").textContent = "";
-    const host = el("div", { className: "area-host" });
-    $("results").replaceChildren(el("li", { className: "area-li" }, host));
-    renderYtHome(host);
     return;
   }
   if (!query && c.kind === "ai" && window.renderLibreChat) { $("status").textContent = ""; $("ai-chat").hidden = false; renderLibreChat("", $("ai-chat"), []); return; }

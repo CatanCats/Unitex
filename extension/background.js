@@ -62,6 +62,9 @@ const IMAGE_HOSTS = ["i.ebayimg.com", "m.media-amazon.com", "images-na.ssl-image
 
 api.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!ALLOWED_PAGES.some(p => (sender.url || "").startsWith(p))) return;
+  // Front ends copied into Unitex (projects/): the helper is their server. Any method, headers and a
+  // binary body (base64), answered with status, headers and the body (base64), for their own hosts only.
+  if (msg.request) { frontEndRequest(msg.request).then(reply, err => reply({ error: String(err) })); return true; }
   let url;
   try { url = new URL(msg.url); } catch { reply({ error: "bad url" }); return; }
   // Microsoft Rewards: the search you just made, opened on bing.com in a tab of its own, in front for a few
@@ -111,3 +114,33 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
     .finally(() => clearTimeout(timer));
   return true; // reply asynchronously
 });
+
+// ---------- copied-in front ends (projects/) ----------
+// Hosts each front end's own server would talk to. Matched as the host itself or any host under it.
+const FRONT_END_HOSTS = [
+  // Materialious (YouTube): YouTube.js talks to YouTube itself, video comes from googlevideo.com.
+  "youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com", "ytimg.com", "ggpht.com",
+];
+const frontEndHost = h => FRONT_END_HOSTS.some(d => h === d || h.endsWith("." + d));
+// Headers browsers keep for themselves; YouTube wants its own Origin/Referer, set by a rule below.
+const FORBIDDEN = /^(host|origin|referer|cookie|user-agent|content-length|connection|accept-encoding|sec-|proxy-)/i;
+api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [10], addRules: [
+  { id: 10, priority: 1, condition: { requestDomains: ["youtube.com", "youtubei.googleapis.com", "googlevideo.com"], initiatorDomains: [api.runtime.id], resourceTypes: ["xmlhttprequest", "other"] },
+    action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://www.youtube.com" }, { header: "Referer", operation: "set", value: "https://www.youtube.com/" }] } },
+] }).catch?.(() => {});
+const toB64 = bytes => { let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+const fromB64 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+async function frontEndRequest(req) {
+  const url = new URL(req.url);
+  if (url.protocol !== "https:" || !frontEndHost(url.hostname)) return { error: "not allowed" };
+  const headers = {};
+  for (const [k, v] of req.headers || []) if (!FORBIDDEN.test(k)) headers[k] = v;
+  const method = (req.method || "GET").toUpperCase();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const r = await fetch(url, { method, headers, credentials: "omit", signal: ctrl.signal, ...(req.body != null && !/^(GET|HEAD)$/.test(method) ? { body: fromB64(req.body) } : {}) });
+    const body = new Uint8Array(await r.arrayBuffer());
+    return { status: r.status, url: r.url, headers: [...r.headers], body: toB64(body) };
+  } finally { clearTimeout(timer); }
+}

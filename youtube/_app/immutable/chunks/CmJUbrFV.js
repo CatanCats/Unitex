@@ -1,0 +1,1 @@
+var e=`啟用`,t=`停用`,n={controls:{language:`語言`}},r={interface:`介面`,syncPartyWarning:`被邀請的使用者將會看到您的IP位址。`},i={enabled:e,disabled:t,player:n,layout:r};export{i as default,t as disabled,e as enabled,r as layout,n as player};

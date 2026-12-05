@@ -1,0 +1,1 @@
+async function e(){}async function t(){}export{e as checkForUpdate,t as installUpdate};

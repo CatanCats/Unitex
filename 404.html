@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unitex</title>
+<script>
+// GitHub Pages has no server to send every address of a front end (youtube/, music/, …) to its index.html,
+// so a deep link like /Unitex/youtube/watch/ID lands here: load that front end's page at the same address
+// and let its own router take it from there.
+(function () {
+  var apps = ["youtube", "music", "translate", "flathub", "librechat", "pricebuddy"];
+  var m = location.pathname.match(/^\/Unitex\/([^/]+)\//);
+  if (!m || apps.indexOf(m[1]) < 0) { location.replace("/Unitex/"); return; }
+  var x = new XMLHttpRequest();
+  x.open("GET", "/Unitex/" + m[1] + "/index.html", false);
+  x.send();
+  if (x.status !== 200) { location.replace("/Unitex/"); return; }
+  document.open(); document.write(x.responseText); document.close();
+})();
+</script>
+</head>
+<body></body>
+</html>
