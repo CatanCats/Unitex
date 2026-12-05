@@ -5,10 +5,10 @@
 # project's server. Run from anywhere: scripts/build-projects.sh [name ...]  (no names = all).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BRIDGE='<script src="/Unitex/bridge.js"></script>'
+BRIDGE='<script src="/Unitex/bridge.js?v=99"></script>'
 
 inject_bridge() { # $1 = built index.html
-  grep -q '/Unitex/bridge.js' "$1" || sed -i "0,/<head>/s||<head>\n\t\t$BRIDGE|" "$1"
+  grep -q '/Unitex/bridge.js?v=' "$1" || sed -i "0,/<head>/s||<head>\n\t\t$BRIDGE|" "$1"
 }
 publish() { # $1 = build dir, $2 = served folder
   rm -rf "${ROOT:?}/$2"
