@@ -8,7 +8,7 @@
 // so a deep link like /Unitex/youtube/watch/ID lands here: load that front end's page at the same address
 // and let its own router take it from there.
 (function () {
-  var apps = ["youtube", "music", "translate", "flathub", "librechat", "pricebuddy"];
+  var apps = ["youtube", "ai", "shop", "music", "translate", "flathub", "librechat", "pricebuddy"];
   var m = location.pathname.match(/^\/Unitex\/([^/]+)\//);
   if (!m || apps.indexOf(m[1]) < 0) { location.replace("/Unitex/"); return; }
   var x = new XMLHttpRequest();

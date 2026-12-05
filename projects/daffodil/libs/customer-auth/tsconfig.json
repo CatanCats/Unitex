@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/customer-auth": [
+        "./src"
+      ],
+      "@daffodil/customer-auth/state": [
+        "./state/src"
+      ],
+    }
+  }
+}

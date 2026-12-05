@@ -1,0 +1,29 @@
+{
+  "builders": {
+    "application": {
+      "implementation": "./versioning/application-builder",
+      "schema": "./versioning/daff.schema.json",
+      "description": "Wraps the angular application builder with driver conditions."
+    },
+    "dev-server": {
+      "implementation": "./versioning/dev-server-builder",
+      "schema": "./versioning/dev-server.schema.json",
+      "description": "Wraps the angular dev server builder with driver conditions from a @daffodil/commerce:application build target."
+    },
+    "unit-test": {
+      "implementation": "./versioning/unit-test-builder",
+      "schema": "./versioning/unit-test.schema.json",
+      "description": "Wraps the angular unit test builder with driver conditions from a @daffodil/commerce:application build target. Only the vitest runner is supported."
+    },
+    "extract-i18n": {
+      "implementation": "./versioning/extract-i18n-builder",
+      "schema": "./versioning/extract-i18n.schema.json",
+      "description": "Wraps the angular extract-i18n builder with driver conditions from a @daffodil/commerce:application build target."
+    },
+    "sync": {
+      "implementation": "./versioning/sync-builder",
+      "schema": "./versioning/sync.schema.json",
+      "description": "Writes the driver conditions for the specified driver versions, or those of the @daffodil/commerce:application build target, to the project's tsconfig files and, for other build target builders, to the build target."
+    }
+  }
+}

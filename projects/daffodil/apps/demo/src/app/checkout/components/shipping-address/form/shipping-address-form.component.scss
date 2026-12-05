@@ -1,0 +1,20 @@
+@use '@daffodil/design/scss/utilities' as *;
+
+.demo-checkout-shipping-address-form {
+	display: flex;
+	flex-direction: column;
+
+	&__title {
+		font-weight: bold;
+		margin-bottom: 15px;
+		text-transform: uppercase;
+	}
+
+	&__button {
+		width: 100%;
+
+		@include breakpoint(mobile) {
+			width: 50%;
+		}
+	}
+}

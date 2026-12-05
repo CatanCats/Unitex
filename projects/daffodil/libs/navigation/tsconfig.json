@@ -1,0 +1,42 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/navigation": [
+        "./src"
+      ],
+      "@daffodil/navigation/state": [
+        "./state/src"
+      ],
+      "@daffodil/navigation/state/testing": [
+        "./state/testing/src"
+      ],
+      "@daffodil/navigation/driver": [
+        "./driver/src"
+      ],
+      "@daffodil/navigation/driver/testing": [
+        "./driver/testing/src"
+      ],
+      "@daffodil/navigation/driver/in-memory": [
+        "./driver/in-memory/src"
+      ],
+      "@daffodil/navigation/driver/magento/2.4.7": [
+        "./driver/magento/2.4.7/src"
+      ],
+      "@daffodil/navigation/testing": [
+        "./testing/src"
+      ],
+    }
+  }
+}

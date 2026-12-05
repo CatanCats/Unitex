@@ -1,0 +1,110 @@
+@use 'demo-theme' as *;
+@use '@daffodil/design/scss/theme' as daff-theme;
+@use '@daffodil/design/scss/utilities' as *;
+
+.demo-cart-item {
+	display: grid;
+	font-size: var(--daff-font-size-sm);
+	column-gap: 20px;
+	row-gap: 15px;
+	grid-template-columns: 1fr 3fr;
+
+	&__image {
+		@include clickable();
+		display: block;
+		max-width: 100%;
+	}
+
+	&__description {
+		display: grid;
+	}
+
+	&__name {
+		@include clickable();
+		font-size: 1rem;
+		font-weight: bold;
+
+		@include breakpoint(big-tablet) {
+			margin-bottom: 15px;
+		}
+	}
+
+	&__price {
+		font-size: 1rem;
+		color: daff-theme.daff-color($secondary);
+		margin-bottom: 15px;
+
+		@include breakpoint(big-tablet) {
+			justify-self: end;
+		}
+	}
+
+	&__mobile-qty {
+		display: inline;
+		font-weight: bold;
+
+		@include breakpoint(big-tablet) {
+			display: none;
+		}
+	}
+
+	&__desktop-qty {
+		display: none;
+
+		@include breakpoint(big-tablet) {
+			display: inline-block;
+		}
+	}
+
+	&__change {
+		color: daff-theme.daff-color($neutral, 80);
+		margin-top: 15px;
+
+		> a {
+			text-decoration: underline;
+
+			&:last-child {
+				margin-left: 10px;
+			}
+		}
+	}
+
+	@include breakpoint(big-tablet) {
+		&__description {
+			grid-template-areas:
+				'name       qty price'
+				'attribute  qty price'
+				'size       qty price'
+				'change     qty price';
+			grid-template-rows: repeat(4, auto) 1fr;
+		}
+
+		&__name {
+			grid-area: name;
+		}
+
+		&__price {
+			grid-area: price;
+		}
+
+		&__attribute {
+			grid-area: attribute;
+		}
+
+		&__attribute-label {
+			font-weight: bold;
+		}
+
+		&__size {
+			grid-area: size;
+		}
+
+		&__qty-wrapper {
+			grid-area: qty;
+		}
+
+		&__change {
+			grid-area: change;
+		}
+	}
+}

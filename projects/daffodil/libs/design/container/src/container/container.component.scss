@@ -1,0 +1,50 @@
+:host-context(.daff-manage-container-layout) {
+	display: inherit;
+	flex: inherit;
+	flex-flow: inherit;
+	flex-direction: inherit;
+	flex-wrap: inherit;
+	place-items: inherit;
+	place-content: inherit;
+	justify-content: inherit;
+	justify-items: inherit;
+	align-items: inherit;
+	align-content: inherit;
+	gap: inherit;
+	grid: inherit;
+	grid-template: inherit;
+	grid-template-areas: inherit;
+	grid-template-columns: inherit;
+	grid-template-rows: inherit;
+	grid-auto-columns: inherit;
+	grid-auto-rows: inherit;
+	grid-auto-flow: inherit;
+}
+
+:host {
+	$root: '.daff-container';
+	display: block;
+	margin: 0 auto;
+	padding: 0;
+	width: 100%;
+
+	&.daff-xs {
+		max-width: 640px;
+	}
+
+	&.daff-sm {
+		max-width: 800px;
+	}
+
+	&.daff-md {
+		max-width: 1040px;
+	}
+
+	&.daff-lg {
+		max-width: 1340px;
+	}
+
+	&.daff-xl {
+		max-width: 1920px;
+	}
+}

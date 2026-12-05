@@ -1,0 +1,8 @@
+@use '../button-base' as base;
+
+.daff-stroked-button {
+	@include base.daff-button-base();
+	@include base.daff-button-background(0.25rem);
+	@include base.daff-button-sizes();
+	@include base.daff-button-elevated();
+}

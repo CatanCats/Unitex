@@ -1,0 +1,9 @@
+<daff-container size="lg">
+  @if ((loading$ | async) === false) {
+    <h1>{{(category$ | async).name}}</h1>
+    <demo-product-grid [products]="products$ | async"></demo-product-grid>
+  }
+  @if (loading$ | async) {
+    <daff-spinner></daff-spinner>
+  }
+<daff-container>

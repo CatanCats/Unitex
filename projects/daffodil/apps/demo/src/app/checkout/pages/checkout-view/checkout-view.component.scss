@@ -1,0 +1,58 @@
+@use '@daffodil/design/scss/utilities' as *;
+@use '@daffodil/design/scss/theme' as daff-theme;
+@use 'demo-theme' as *;
+
+.demo-checkout {
+	display: grid;
+	grid-template-columns: 1fr;
+	padding: 50px 25px;
+
+	@include breakpoint(big-tablet) {
+		grid-template-columns: 2fr 1fr;
+		column-gap: 50px;
+		padding: 75px 50px;
+	}
+
+	@include breakpoint(laptop) {
+		padding: 75px 0;
+	}
+
+	&__payment {
+		align-self: start;
+		padding-top: 30px;
+	}
+
+	&__review {
+		margin-top: 25px;
+
+		@include breakpoint(big-tablet) {
+			display: none;
+		}
+	}
+
+	&__shipping {
+		padding: 25px 0;
+		border-bottom: 1px solid daff-theme.daff-color($neutral, 20);
+
+		@include breakpoint(big-tablet) {
+			border-top: 1px solid daff-theme.daff-color($neutral, 20);
+		}
+	}
+
+	&__desktop-cart {
+		display: none;
+
+		@include breakpoint(big-tablet) {
+			display: block;
+		}
+	}
+
+	&__mobile-cart {
+		display: block;
+		border-top: 1px solid daff-theme.daff-color($neutral, 20);
+
+		@include breakpoint(big-tablet) {
+			display: none;
+		}
+	}
+}

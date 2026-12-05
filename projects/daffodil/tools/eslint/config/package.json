@@ -1,0 +1,44 @@
+{
+  "name": "@daffodil/eslint-config",
+  "version": "0.0.0-PLACEHOLDER",
+  "description": "Eslint shareable config for Angular projects using the Daffodil team's in-house style.",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "peerDependencies": {
+    "@eslint/compat": "0.0.0-PLACEHOLDER",
+    "@eslint/js": "0.0.0-PLACEHOLDER",
+    "@stylistic/eslint-plugin": "0.0.0-PLACEHOLDER",
+    "eslint": "0.0.0-PLACEHOLDER",
+    "eslint-plugin-import": "0.0.0-PLACEHOLDER",
+    "eslint-plugin-jasmine": "0.0.0-PLACEHOLDER",
+    "eslint-plugin-jest": "0.0.0-PLACEHOLDER",
+    "eslint-plugin-jsdoc": "0.0.0-PLACEHOLDER",
+    "eslint-plugin-modules-newlines": "0.0.0-PLACEHOLDER",
+    "eslint-plugin-unused-imports": "0.0.0-PLACEHOLDER"
+  },
+  "optionalDependencies": {
+    "angular-eslint": "0.0.0-PLACEHOLDER",
+    "typescript-eslint": "0.0.0-PLACEHOLDER"
+  },
+	"devDependencies": {
+    "eslint-plugin-daff-packages": "0.0.0-PLACEHOLDER"
+	},
+	"repository": {
+    "type": "git",
+    "url": "https://github.com/graycoreio/daffodil"
+  },
+  "keywords": [
+    "code checker",
+    "code linter",
+    "code standards",
+    "code style",
+    "eslint",
+    "eslintconfig",
+    "hint",
+    "lint",
+    "style",
+    "style checker",
+    "style linter"
+  ]
+}

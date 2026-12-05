@@ -1,0 +1,19 @@
+@use 'sass:map';
+@use '@daffodil/design/scss/theme' as *;
+
+@mixin daffio-sub-footer-theme($theme) {
+	$secondary: daff-get-palette($theme, secondary);
+
+	.daffio-sub-footer {
+		background: linear-gradient(
+			to bottom right,
+			daff-color($secondary, 80),
+			daff-color($secondary, 50)
+		);
+		color: $white;
+
+		&__content {
+			color: $white;
+		}
+	}
+}

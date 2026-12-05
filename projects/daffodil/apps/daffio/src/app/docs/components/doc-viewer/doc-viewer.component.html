@@ -1,0 +1,65 @@
+<daff-container size="lg">
+  <div class="daffio-doc-viewer__sidebar-activators">
+    <button class="daffio-doc-viewer__menu-button" (click)="open()">
+      <fa-icon [icon]="faBars"></fa-icon>
+      <div>Menu</div>
+    </button>
+
+    @if (toc.length > 0) {
+      <button class="daffio-doc-viewer__toc-button" [daffMenuActivator]="tocMenu" xPosition="before" #activator="daffMenuActivator">
+        <div>On this page</div>
+        <span class="daffio-doc-viewer__button-icon" [class.open]="activator.isOpen()"></span>
+      </button>
+      <ng-template #tocMenu>
+        <daff-menu aria-label="Table of Contents">
+          @for (entry of toc; track entry.slug) {
+            <a daff-menu-item
+              routerLink="./"
+              queryParamsHandling="merge"
+              [fragment]="entry.slug">
+              {{ entry.content }}</a>
+          }
+        </daff-menu>
+      </ng-template>
+    }
+  </div>
+  <div class="daffio-doc-viewer__grid">
+    <div class="daffio-doc-viewer__content">
+      @if (breadcrumbs.length > 0) {
+        <nav aria-label="Breadcrumb">
+          <ol daff-breadcrumb>
+            @for (breadcrumb of breadcrumbs; track $index) {
+              <li daffBreadcrumbItem>
+                @if ($last) {
+                  {{breadcrumb.label}}
+                } @else {
+                  <a [routerLink]="breadcrumb.path">{{breadcrumb.label}}</a>
+                }
+              </li>
+            }
+          </ol>
+        </nav>
+      }
+      <daff-article>
+        <ng-content></ng-content>
+      </daff-article>
+    </div>
+    @if (toc.length > 0) {
+      <aside class="daffio-doc-viewer__aside-wrapper">
+        <div class="daffio-doc-viewer__aside-title">
+          On this page
+        </div>
+        <daffio-docs-table-of-contents class="daffio-doc-viewer__toc" [tableOfContents]="toc"></daffio-docs-table-of-contents>
+        <div class="daffio-doc-viewer__toc-links">
+					@if (sourcePath()) {
+						<a class="daffio-doc-viewer__edit-button" [attr.href]="editLink()" target="_blank">
+							Edit this page on GitHub
+							<fa-icon [icon]="faArrowUpRightFromSquare" size="xs"></fa-icon>
+						</a>
+					}
+          <daffio-docs-scroll-to-top class="daffio-doc-viewer__scroll-to-top"></daffio-docs-scroll-to-top>
+        </div>
+      </aside>
+    }
+  </div>
+</daff-container>

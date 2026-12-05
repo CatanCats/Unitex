@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/search-product-composite": [
+        "./src"
+      ],
+      "@daffodil/search-product-composite/state": [
+        "./state/src"
+      ],
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/customer-payment-authorizenet": [
+        "./src"
+      ],
+      "@daffodil/customer-payment-authorizenet/testing": [
+        "./testing/src"
+      ],
+      "@daffodil/customer-payment-authorizenet/state": [
+        "./state/src"
+      ],
+      "@daffodil/customer-payment-authorizenet/driver": [
+        "./driver/src"
+      ],
+      "@daffodil/customer-payment-authorizenet/driver/magento/2.4.7": [
+        "./driver/magento/2.4.7/src"
+      ],
+      "@daffodil/customer-payment-authorizenet/driver/magento/2.4.7/testing": [
+        "./driver/magento/2.4.7/testing/src"
+      ],
+    }
+  }
+}

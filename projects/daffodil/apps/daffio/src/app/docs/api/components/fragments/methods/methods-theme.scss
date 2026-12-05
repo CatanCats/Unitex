@@ -1,0 +1,11 @@
+@use '@daffodil/design/scss/theme' as *;
+
+@mixin daffio-api-methods-fragment-theme($theme) {
+	$tertiary: daff-get-palette($theme, tertiary);
+
+	.daffio-docs-api-methods-fragment {
+		&__method-icon {
+			color: daff-color($tertiary);
+		}
+	}
+}

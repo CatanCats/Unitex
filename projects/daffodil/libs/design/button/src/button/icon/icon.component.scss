@@ -1,0 +1,29 @@
+@use '../button-base' as base;
+
+.daff-icon-button {
+	@include base.daff-button-base();
+	background: none;
+	border: 0;
+	padding: 0;
+
+	&.daff-sm {
+		font-size: var(--daff-font-size-sm);
+		line-height: 2rem;
+		height: 2rem;
+		width: 2rem;
+	}
+
+	&.daff-md {
+		font-size: var(--daff-font-size-base);
+		line-height: 3rem;
+		height: 3rem;
+		width: 3rem;
+	}
+
+	&.daff-lg {
+		font-size: var(--daff-font-size-md);
+		line-height: 3.5rem;
+		height: 3.5rem;
+		width: 3.5rem;
+	}
+}

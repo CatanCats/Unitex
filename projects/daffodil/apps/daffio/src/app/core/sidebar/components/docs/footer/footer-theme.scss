@@ -1,0 +1,25 @@
+@use 'sass:map';
+@use '@daffodil/design/scss/theme' as *;
+
+@mixin daffio-docs-sidebar-footer-theme($theme) {
+	$neutral: daff-get-palette($theme, neutral);
+	$mode: daff-get-theme-mode($theme);
+
+	.daffio-docs-sidebar-footer {
+		@include daff-light-mode($mode) {
+			border-top: 1px solid daff-color($neutral, 20);
+
+			&::after {
+				background: daff-color($neutral, 20);
+			}
+		}
+
+		@include daff-dark-mode($mode) {
+			border-top: 1px solid daff-color($neutral, 90);
+
+			&::after {
+				background: daff-color($neutral, 90);
+			}
+		}
+	}
+}

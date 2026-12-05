@@ -1,0 +1,26 @@
+@use '@daffodil/design/scss/utilities' as *;
+
+.demo-product-card {
+	@include clickable();
+	border: none;
+
+	&__details {
+		padding: 15px 15px 0;
+		font-size: var(--daff-font-size-sm);
+	}
+
+	&__brand {
+		font-weight: bold;
+		text-transform: uppercase;
+	}
+
+	&__brand, &__name, &__price {
+		margin: 0;
+		padding: 0;
+	}
+
+	&__image {
+		display: block;
+		max-width: 100%;
+	}
+}

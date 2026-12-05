@@ -1,0 +1,48 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/customer-store-credit": [
+        "./src"
+      ],
+      "@daffodil/customer-store-credit/testing": [
+        "./testing/src"
+      ],
+      "@daffodil/customer-store-credit/state": [
+        "./state/src"
+      ],
+      "@daffodil/customer-store-credit/state/testing": [
+        "./state/testing/src"
+      ],
+      "@daffodil/customer-store-credit/driver": [
+        "./driver/src"
+      ],
+      "@daffodil/customer-store-credit/driver/in-memory": [
+        "./driver/in-memory/src"
+      ],
+      "@daffodil/customer-store-credit/driver/testing": [
+        "./driver/testing/src"
+      ],
+      "@daffodil/customer-store-credit/driver/magento/2.4.7": [
+        "./driver/magento/2.4.7/src"
+      ],
+      "@daffodil/customer-store-credit/driver/magento/2.4.7/testing": [
+        "./driver/magento/2.4.7/testing/src"
+      ],
+      "@daffodil/customer-store-credit/routing": [
+        "./routing/src"
+      ],
+    }
+  }
+}

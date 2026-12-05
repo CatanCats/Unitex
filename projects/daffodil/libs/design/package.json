@@ -1,0 +1,53 @@
+{
+  "name": "@daffodil/design",
+  "version": "0.0.0-PLACEHOLDER",
+  "author": "Graycore LLC",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/graycoreio/daffodil/issues"
+  },
+  "homepage": "https://github.com/graycoreio/daffodil",
+  "description": "An Angular component library built to support ecommerce applications with accessible UI components and theming. Part of the Daffodil ecommerce framework.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/graycoreio/daffodil"
+  },
+  "peerDependencies": {
+    "@angular/animations": "0.0.0-PLACEHOLDER",
+    "@angular/common": "0.0.0-PLACEHOLDER",
+    "@angular/core": "0.0.0-PLACEHOLDER",
+    "@angular/forms": "0.0.0-PLACEHOLDER",
+    "@angular/cdk": "0.0.0-PLACEHOLDER",
+    "@daffodil/core": "0.0.0-PLACEHOLDER",
+    "@fortawesome/angular-fontawesome": "0.0.0-PLACEHOLDER",
+    "@fortawesome/fontawesome-svg-core": "0.0.0-PLACEHOLDER",
+    "@fortawesome/free-solid-svg-icons": "0.0.0-PLACEHOLDER",
+    "@fortawesome/free-brands-svg-icons": "0.0.0-PLACEHOLDER",
+    "@fortawesome/free-regular-svg-icons": "0.0.0-PLACEHOLDER",
+    "modern-normalize": "0.0.0-PLACEHOLDER",
+    "rxjs": "0.0.0-PLACEHOLDER"
+  },
+  "optionalDependencies": {
+    "@faker-js/faker": "0.0.0-PLACEHOLDER"
+  },
+  "devDependencies": {
+    "@daffodil/core": "0.0.0-PLACEHOLDER"
+  },
+  "exports": {
+    "./scss/global": {
+      "sass": "./scss/global.scss"
+    },
+    "./scss/theme/default": {
+      "sass": "./scss/theming/default/_index.scss"
+    },
+    "./scss/theme": {
+      "sass": "./scss/theme.scss"
+    },
+    "./scss/utilities": {
+      "sass": "./scss/utilities.scss"
+    },
+    "./scss/typography": {
+      "sass": "./scss/typography/_index.scss"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+@use '../../scss/theming' as *;
+
+@mixin daff-modal-theme($theme) {
+	$base: daff-get-base-color($theme, base);
+
+	.daff-modal {
+		background: $base;
+	}
+}

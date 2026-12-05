@@ -1,0 +1,22 @@
+{
+  "name": "@daffodil/branding",
+  "version": "0.0.0-PLACEHOLDER",
+  "private": true,
+  "peerDependencies": {
+    "@angular/common": "0.0.0-PLACEHOLDER",
+    "@angular/core": "0.0.0-PLACEHOLDER",
+    "@daffodil/design": "0.0.0-PLACEHOLDER"
+  },
+  "devDependencies": {
+    "@daffodil/design": "0.0.0-PLACEHOLDER"
+  },
+  "description": "Reusable branding components including copyright, logos, and theming assets. Part of the Daffodil ecommerce framework.",
+  "exports": {
+    "./scss/theme": {
+      "sass": "./scss/theme.scss"
+    },
+    "./scss/component-themes": {
+      "sass": "./scss/component-themes.scss"
+    }
+  }
+}

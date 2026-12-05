@@ -1,0 +1,31 @@
+@use 'sass:map';
+@use 'get-color';
+
+/// Configures a color palette by assigning a default hue.
+///
+/// This function takes a color palette and sets a specific hue
+/// as the palette’s default color. The palette can then be used
+/// to configure themes by setting them as primary, secondary, or tertiary colors.
+///
+/// The hue is recorded alongside the color as `default-hue`, so that colors can
+/// be selected relative to the default with `daff-color-shift`.
+///
+/// @group Theming
+///
+/// @param {Map} $color-palette — A color palette map (e.g., `$daff-blue`, `$daff-purple`).
+/// @param {Number} $hue [60] — The hue value from the palette to assign as the default.
+///
+/// @example scss
+/// 	@use '@daffodil/design/scss/theme' as daff-theme;
+///
+/// 	$primary: daff-theme.daff-configure-palette(daff-theme.$daff-blue, 50);
+///
+@function daff-configure-palette($color-palette, $hue: 60) {
+	@return map.merge(
+		$color-palette,
+		(
+			'default': get-color.daff-color($color-palette, $hue),
+			'default-hue': $hue
+		)
+	);
+}

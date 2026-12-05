@@ -1,0 +1,130 @@
+@use '../../scss/typography' as t;
+@use '../../scss/layout';
+
+$card-border-radius: 0.5rem;
+
+@mixin daff-card-base {
+	display: flex;
+	border-radius: $card-border-radius;
+	position: relative;
+
+	.daff-card__image {
+		display: inline-block;
+		height: 100%;
+		width: 100%;
+	}
+
+	.daff-card__wrapper {
+		position: relative;
+		height: 100%;
+		flex: 1 1 auto;
+		min-width: 0;
+
+		&::after {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			height: 100%;
+			border-radius: $card-border-radius;
+			opacity: 0;
+			width: 100%;
+			transition: opacity 300ms;
+			z-index: 1;
+		}
+	}
+
+	&.daff-vertical {
+		flex-direction: column;
+
+		.daff-card__image {
+			border-top-left-radius: inherit;
+			border-top-right-radius: inherit;
+			border-bottom-right-radius: 0;
+			border-bottom-left-radius: 0;
+		}
+	}
+
+	&.daff-horizontal {
+		flex-wrap: wrap;
+
+		@include layout.breakpoint(mobile) {
+			flex-direction: row;
+			flex-wrap: nowrap;
+		}
+
+		.daff-card__image {
+			border-top-left-radius: inherit;
+			border-top-right-radius: 0;
+			border-bottom-right-radius: 0;
+			border-bottom-left-radius: inherit;
+		}
+	}
+
+	.daff-card__body {
+		padding: 1.5rem;
+		position: relative;
+		z-index: 2;
+	}
+
+	.daff-card__icon {
+		display: block;
+		margin: 0 0 0.5rem;
+	}
+
+	.daff-card__tagline {
+		@include t.subheading;
+		padding: 0;
+		margin: 0 0 0.25rem;
+	}
+
+	.daff-card__title {
+		font-size: 1.25rem;
+		font-weight: 600;
+		line-height: 1.5rem;
+
+		+ .daff-card__content {
+			margin: 1rem 0 0;
+		}
+	}
+
+	.daff-card__content {
+		p {
+			&:first-of-type {
+				margin-top: 0;
+			}
+
+			&:last-of-type {
+				margin-bottom: 0;
+			}
+		}
+	}
+
+	.daff-card__actions {
+		padding: 0 1.5rem 1.5rem;
+		position: relative;
+		z-index: 2;
+	}
+}
+
+@mixin daff-linked-card-base {
+	text-decoration: none;
+
+	.daff-card__image {
+		+ .daff-card__wrapper {
+			&::after {
+				border-radius: 0 0 $card-border-radius $card-border-radius;
+			}
+		}
+	}
+
+	&.horizontal {
+		.daff-card__image {
+			+ .daff-card__wrapper {
+				&::after {
+					border-radius: 0 $card-border-radius $card-border-radius 0;
+				}
+			}
+		}
+	}
+}

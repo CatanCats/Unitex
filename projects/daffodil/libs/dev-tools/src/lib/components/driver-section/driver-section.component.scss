@@ -1,0 +1,295 @@
+:host {
+  display: block;
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+h3 {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #424242;
+}
+
+.driver-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.driver-select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.driver-select label {
+  color: #757575;
+  font-weight: 500;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.driver-select select {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  color: #424242;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.driver-select select:focus {
+  outline: none;
+  border-color: #dd0031;
+  box-shadow: 0 0 0 2px rgba(221, 0, 49, 0.1);
+}
+
+.quick-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.quick-btn {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  color: #424242;
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-btn:hover {
+  background: #f5f5f5;
+  border-color: #bdbdbd;
+}
+
+.quick-btn.primary {
+  background: #dd0031;
+  border-color: #dd0031;
+  color: #ffffff;
+}
+
+.quick-btn.primary:hover {
+  background: #b71c1c;
+  border-color: #b71c1c;
+}
+
+.performance-info {
+  font-size: 11px;
+  color: #9e9e9e;
+  margin-top: 8px;
+  display: flex;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0f0;
+}
+
+@media (max-width: 768px) {
+  :host {
+    flex: 1;
+    max-width: none;
+  }
+}
+
+.driver-properties {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.driver-properties h4 {
+  margin: 0 0 12px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #424242;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.property-field {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.property-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #757575;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.property-field input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #424242;
+  font-size: 13px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.property-field input:focus {
+  outline: none;
+  border-color: #dd0031;
+  box-shadow: 0 0 0 2px rgba(221, 0, 49, 0.1);
+  background: #fafafa;
+}
+
+.property-field input:hover:not(:focus) {
+  border-color: #bdbdbd;
+}
+
+.property-field input::placeholder {
+  color: #9e9e9e;
+  font-style: italic;
+}
+
+.driver-properties.disabled {
+  opacity: 0.6;
+}
+
+.property-field input:disabled {
+  background: #f5f5f5;
+  color: #9e9e9e;
+  cursor: not-allowed;
+}
+
+.quick-btn:disabled {
+  background: #f5f5f5;
+  color: #9e9e9e;
+  border-color: #e0e0e0;
+  cursor: not-allowed;
+}
+
+.quick-btn.primary:disabled {
+  background: #f5f5f5;
+  color: #9e9e9e;
+  border-color: #e0e0e0;
+}
+
+.driver-select option:disabled {
+  color: #9e9e9e;
+}
+
+.driver-message {
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 12px;
+  margin-bottom: 8px;
+  border: 1px solid;
+}
+
+.message-info {
+  background: #e7f3ff;
+  border-color: #b3d7ff;
+}
+
+.message-warning {
+  background: #fff3cd;
+  border-color: #ffecb3;
+}
+
+.message-error {
+  background: #fde2e2;
+  border-color: #ffc0c0;
+}
+
+.message-success {
+  background: #d4f4dd;
+  border-color: #a8e6cf;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.message-icon {
+  font-size: 14px;
+}
+
+.message-header h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.message-info h4 {
+  color: #004085;
+}
+
+.message-warning h4 {
+  color: #856404;
+}
+
+.message-error h4 {
+  color: #721c24;
+}
+
+.message-success h4 {
+  color: #155724;
+}
+
+.driver-message p {
+  margin: 0 0 8px 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.message-info p {
+  color: #004085;
+}
+
+.message-warning p {
+  color: #664d03;
+}
+
+.message-error p {
+  color: #721c24;
+}
+
+.message-success p {
+  color: #155724;
+}
+
+.message-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #0d6efd;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.message-link:hover {
+  color: #0a58ca;
+  text-decoration: underline;
+}
+
+.link-icon {
+  font-size: 10px;
+}
+

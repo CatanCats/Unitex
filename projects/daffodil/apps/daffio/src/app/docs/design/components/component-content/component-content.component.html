@@ -1,0 +1,43 @@
+<daffio-doc-viewer [breadcrumbs]="doc().breadcrumbs" [toc]="toc()" [sourcePath]="sourcePath()">
+	<h1>{{doc().title}}</h1>
+	<p daffioInterceptNavigation [innerHtml]="doc().longDescription | safe"></p>
+	<daff-tabs
+		[initiallySelected]="USAGE_TAB_ID"
+		[linkMode]="true"
+		[url]="doc().id"
+		(tabChange)="setTab($event)"
+		aria-label="Documentation sections"
+	>
+		<daff-tab [id]="USAGE_TAB_ID">
+			<daff-tab-label>
+				Usage
+			</daff-tab-label>
+			<daff-tab-panel>
+				<daff-docs-doc-renderer [contents]="doc().contents"></daff-docs-doc-renderer>
+			</daff-tab-panel>
+		</daff-tab>
+
+		<daff-tab [id]="API_TAB_ID">
+			<daff-tab-label>
+				API
+			</daff-tab-label>
+			<daff-tab-panel>
+				@for (kv of sections(); track kv.key) {
+					@let header = kv.key;
+					@let label = header | daffDocsApiRoleSectionLabel;
+					<h2 daffioDocsTocHeader [id]="header" [content]="label" level="2">{{label}}</h2>
+					@for (apiDoc of kv.value; track $index; let docIndex = $index) {
+						@for (component of getApiComponent(apiDoc)?.components || []; track $index; let fragmentIndex = $index) {
+							<ng-template [ngComponentOutlet]="component" [ngComponentOutletInputs]="{
+								doc: apiDoc,
+								child: true,
+								toc: fragmentTocs()[header][docIndex][fragmentIndex]
+							}"></ng-template>
+						}
+						<hr>
+					}
+				}
+			</daff-tab-panel>
+		</daff-tab>
+	</daff-tabs>
+</daffio-doc-viewer>

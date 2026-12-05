@@ -1,0 +1,37 @@
+@use '../../../scss/interactions';
+@use '../helper/variables';
+
+$bg-color: rgba(0, 0, 0, 0.3);
+$highlight-color: rgba(0, 0, 0, 0);
+
+:host {
+	display: block;
+	background: $bg-color;
+	-webkit-tap-highlight-color: $highlight-color;
+	position: absolute;
+	pointer-events: auto;
+	height: 100%;
+	width: 100%;
+	visibility: hidden;
+	z-index: variables.$daff-sidebar-backdrop-z-index;
+
+	&.interactable { /* stylelint-disable-line selector-class-pattern */
+		visibility: visible;
+		pointer-events: all;
+		@include interactions.clickable;
+	}
+
+	&.transparent { /* stylelint-disable-line selector-class-pattern */
+		background: none;
+	}
+
+	&:focus,
+	&:active,
+	&:visited {
+		outline: 0;
+	}
+
+	&.fullscreen { /* stylelint-disable-line selector-class-pattern */
+		position: absolute;
+	}
+}

@@ -1,0 +1,9 @@
+<div class="demo-checkout-billing-summary">
+  <div class="demo-checkout-billing-summary__title">Billing Address</div>
+  @if (billingAddress && !billingAddressIsShippingAddress) {
+    <demo-geography-address-summary [address]="billingAddress"></demo-geography-address-summary>
+  }
+  @if (billingAddressIsShippingAddress) {
+    <div class="demo-checkout-billing-summary__note">Billing address is shipping address</div>
+  }
+</div>

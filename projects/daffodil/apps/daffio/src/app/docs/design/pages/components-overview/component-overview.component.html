@@ -1,0 +1,21 @@
+<daff-hero>
+	<daff-container size="md">
+		<h1 daffHeroTitle>{{ title$ | async }}</h1>
+		<p daffHeroSubtitle>{{ subtitle$ | async }}</p>
+	</daff-container>
+</daff-hero>
+
+<daff-container size="md">
+	<div class="daffio-docs-design-component-overview__body">
+		<div class="daffio-docs-design-component-overview__card-grid">
+      @for (component of components$ | async; track component.id) {
+        <a daff-card [routerLink]="component.path">
+          <h3 daffCardTitle>{{component.title}}</h3>
+          <div daffCardContent>
+            <p daffioInterceptNavigation [innerHTML]="component.description"></p>
+          </div>
+        </a>
+      }
+		</div>
+	</div>
+</daff-container>

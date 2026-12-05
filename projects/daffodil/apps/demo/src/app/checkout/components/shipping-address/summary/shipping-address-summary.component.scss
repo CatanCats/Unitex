@@ -1,0 +1,58 @@
+@use '@daffodil/design/scss/utilities' as *;
+
+.demo-checkout-shipping-address-summary {
+	font-size: var(--daff-font-size-sm);
+	display: grid;
+	grid-template-columns: 4fr 1fr;
+	grid-template-areas:
+		'   title  edit'
+		' address     .'
+		'subtitle     .'
+		'  option     .';
+
+	@include breakpoint(big-tablet) {
+		grid-template-columns: 1fr;
+		grid-template-areas:
+			'title'
+			'address'
+			'subtitle'
+			'option'
+			'edit';
+	}
+
+	&__title {
+		font-size: var(--daff-font-size-base);
+		font-weight: bold;
+		margin-bottom: 15px;
+		text-transform: uppercase;
+		grid-area: title;
+	}
+
+	&__address {
+		grid-area: address;
+	}
+
+	&__edit {
+		grid-area: edit;
+		display: block;
+		font-size: var(--daff-font-size-sm);
+		text-decoration: underline;
+		justify-self: end;
+		@include clickable();
+
+		@include breakpoint(big-tablet) {
+			justify-self: start;
+			margin-top: 15px;
+		}
+	}
+
+	&__subtitle {
+		grid-area: subtitle;
+		font-weight: bold;
+		margin: 15px 0 5px;
+	}
+
+	&__shipping-option {
+		grid-area: option;
+	}
+}

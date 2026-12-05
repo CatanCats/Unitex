@@ -1,0 +1,42 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/customer-payment": [
+        "./src"
+      ],
+      "@daffodil/customer-payment/testing": [
+        "./testing/src"
+      ],
+      "@daffodil/customer-payment/state": [
+        "./state/src"
+      ],
+      "@daffodil/customer-payment/state/testing": [
+        "./state/testing/src"
+      ],
+      "@daffodil/customer-payment/driver": [
+        "./driver/src"
+      ],
+      "@daffodil/customer-payment/driver/in-memory": [
+        "./driver/in-memory/src"
+      ],
+      "@daffodil/customer-payment/driver/testing": [
+        "./driver/testing/src"
+      ],
+      "@daffodil/customer-payment/routing": [
+        "./routing/src"
+      ],
+    }
+  }
+}

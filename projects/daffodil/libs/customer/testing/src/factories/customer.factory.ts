@@ -1,0 +1,44 @@
+import { Injectable } from '@angular/core';
+import { faker } from '@faker-js/faker/locale/en_US';
+
+import { DaffModelFactory } from '@daffodil/core/testing';
+import {
+  DaffCustomer,
+  DaffCustomerAddress,
+} from '@daffodil/customer';
+
+import { DaffCustomerAddressFactory } from './customer-address.factory';
+
+/**
+ * Mock class for {@link DaffCustomer}.
+ */
+export class MockDaffCustomer implements DaffCustomer {
+  id = faker.string.uuid();
+  email = faker.internet.email();
+  firstName = faker.person.firstName();
+  lastName = faker.person.lastName();
+  isSubscribed = faker.datatype.boolean();
+  addresses = this.createAddresses();
+
+  constructor(
+    private addressFactory: DaffCustomerAddressFactory,
+  ) {}
+
+  private createAddresses(): DaffCustomerAddress[] {
+    return this.addressFactory.createMany(faker.number.int({ min: 1, max: 4 }));
+  }
+};
+
+/**
+ * Model factory for {@link DaffCustomer}.
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class DaffCustomerFactory extends DaffModelFactory<DaffCustomer>{
+  constructor(
+    addressFactory: DaffCustomerAddressFactory,
+  ) {
+    super(MockDaffCustomer, addressFactory);
+  }
+}

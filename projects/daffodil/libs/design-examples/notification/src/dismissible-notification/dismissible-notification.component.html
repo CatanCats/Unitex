@@ -1,0 +1,7 @@
+@if (!hidden) {
+<daff-notification [dismissible]="true" (closeNotification)="hideNotification()">
+  <fa-icon daffPrefix [icon]="faTruck"></fa-icon>
+  <div daffNotificationTitle>Free shipping unlocked</div>
+  <div daffNotificationMessage>Your order qualifies for free standard shipping.</div>
+</daff-notification>
+}

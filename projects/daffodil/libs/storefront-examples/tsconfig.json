@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.json",
+  "files": [],
+  "include": [],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": ["../../dist/*"],
+      "@daffodil/storefront-examples": ["./src"],
+      "@daffodil/storefront-examples/carousel": [
+        "./carousel/src"
+      ],
+      "@daffodil/storefront-examples/theme-toggle": [
+        "./theme-toggle/src"
+      ],
+    }
+  },
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

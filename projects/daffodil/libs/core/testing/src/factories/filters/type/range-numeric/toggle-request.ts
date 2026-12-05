@@ -1,0 +1,37 @@
+import { Injectable } from '@angular/core';
+import { faker } from '@faker-js/faker/locale/en_US';
+
+import {
+  DaffFilterRangeNumericToggleRequest,
+  DaffFilterRangeRequestOption,
+  DaffFilterType,
+} from '@daffodil/core';
+
+import { DaffFilterRangeNumericRequestOptionFactory } from './request-option';
+import { DaffModelFactory } from '../../../factory';
+
+export class MockDaffFilterToggleRangeNumericRequest implements DaffFilterRangeNumericToggleRequest {
+  type: DaffFilterType.RangeNumeric = DaffFilterType.RangeNumeric;
+  name = faker.lorem.word();
+  value: DaffFilterRangeRequestOption<number>;
+}
+
+/**
+ * A factory for creating a {@link DaffFilterRangeNumericToggleRequest}.
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class DaffFilterToggleRequestRangeNumericFactory extends DaffModelFactory<DaffFilterRangeNumericToggleRequest>{
+  constructor(private option: DaffFilterRangeNumericRequestOptionFactory) {
+    super(MockDaffFilterToggleRangeNumericRequest);
+  }
+
+  create(partial: Partial<DaffFilterRangeNumericToggleRequest> = {}): DaffFilterRangeNumericToggleRequest {
+    return {
+      ...new this.type(),
+      value: this.option.create(),
+      ...partial,
+    };
+  }
+}

@@ -1,0 +1,57 @@
+@use '../../scss/theming' as *;
+
+@mixin daff-menu-theme($theme) {
+	$black: daff-get-base-color($theme, 'black');
+	$neutral: daff-get-palette($theme, neutral);
+	$base: daff-get-base-color($theme, base);
+	$base-contrast: daff-get-base-color($theme, base-contrast);
+	$mode: daff-get-theme-mode($theme);
+
+	@include daff-light-mode($mode) {
+		.daff-menu {
+			background: $base;
+			box-shadow: 0 0 1.5rem rgb($black, 0.12);
+		}
+
+		.daff-menu-item {
+			background: $base;
+			color: $base-contrast;
+
+			@media (hover: hover) {
+				&:hover {
+					background: rgba(daff-color($neutral, 20), 0.5);
+				}
+			}
+
+			&:focus-visible {
+				background: rgba(daff-color($neutral, 20), 0.5);
+				outline: 0.125rem solid daff-color($neutral, 20);
+				outline-offset: 0.125rem;
+			}
+		}
+	}
+
+	@include daff-dark-mode($mode) {
+		.daff-menu {
+			background: $base;
+			box-shadow: 0 0 1.5rem rgb($black, 0.12);
+		}
+
+		.daff-menu-item {
+			background: $base;
+			color: $base-contrast;
+
+			@media (hover: hover) {
+				&:hover {
+					background: rgba(daff-color($neutral, 20), 0.08);
+				}
+			}
+
+			&:focus-visible {
+				background: rgba(daff-color($neutral, 20), 0.08);
+				outline: 0.125rem solid daff-color($neutral, 20);
+				outline-offset: 0.125rem;
+			}
+		}
+	}
+}

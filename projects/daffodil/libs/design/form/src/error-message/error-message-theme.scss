@@ -1,0 +1,9 @@
+@use '../../../scss/theming' as *;
+
+@mixin daff-error-message-theme($theme) {
+	$critical: daff-get-palette($theme, critical);
+
+	.daff-error-message {
+		color: daff-color($critical);
+	}
+}

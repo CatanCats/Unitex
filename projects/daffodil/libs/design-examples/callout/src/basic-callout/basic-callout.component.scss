@@ -1,0 +1,13 @@
+.daff-basic-callout {
+	&__icon {
+		display: flex;
+		background: var(--daff-theme-primary);
+		border-radius: 50%;
+		color: var(--daff-theme);
+		width: 3rem;
+		height: 3rem;
+		justify-content: center;
+		align-items: center;
+		padding: 0.75rem 0;
+	}
+}

@@ -1,0 +1,103 @@
+@use '../../../scss/typography' as t;
+@use '../../../scss/layout';
+
+.daff-callout {
+	$root: &;
+	display: block;
+	padding: 4rem 1.5rem;
+
+	@include layout.breakpoint(mobile) {
+		padding: 6rem 3rem;
+	}
+
+	&__icon {
+		margin: 0 0 1rem;
+	}
+
+	&__tagline {
+		@include t.subheading;
+		margin: 0 0 0.5rem;
+		padding: 0;
+	}
+
+	&__title {
+		font-size: 1.75rem;
+		font-weight: bold;
+		line-height: 2rem;
+		margin: 0;
+		max-width: 65rem;
+		overflow-wrap: break-word;
+		padding: 0;
+		width: 100%;
+
+		@include layout.breakpoint(mobile) {
+			@include t.headline-lg;
+		}
+	}
+
+	&__subtitle {
+		font-size: var(--daff-font-size-md);
+		margin: 1rem 0 0;
+		max-width: 37rem;
+		padding: 0;
+		width: 100%;
+	}
+
+	&__body {
+		&:not(:last-child) {
+			margin-bottom: 3rem;
+		}
+
+		&:not(:first-child) {
+			margin-top: 3rem;
+		}
+
+		> p {
+			&:first-of-type {
+				margin-top: 0;
+			}
+
+			&:last-of-type {
+				margin-bottom: 0;
+			}
+		}
+	}
+
+	&.daff-compact {
+		padding: 3rem 1.5rem;
+
+		@include layout.breakpoint(mobile) {
+			padding: 3rem;
+		}
+	}
+
+	&.daff-left {
+		#{$root}__icon,
+		#{$root}__tagline,
+		#{$root}__title,
+		#{$root}__subtitle {
+			text-align: left;
+		}
+	}
+
+	&.daff-center {
+		#{$root}__icon,
+		#{$root}__tagline,
+		#{$root}__title,
+		#{$root}__subtitle {
+			margin-left: auto;
+			margin-right: auto;
+			text-align: center;
+		}
+	}
+
+	&.daff-right {
+		#{$root}__icon,
+		#{$root}__tagline,
+		#{$root}__title,
+		#{$root}__subtitle {
+			margin-left: auto;
+			text-align: right;
+		}
+	}
+}

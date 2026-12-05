@@ -1,0 +1,132 @@
+@use '../../../../scss/theming' as *;
+
+@mixin stroked-card-theme-variant($color) {
+	border: thin solid $color;
+	color: $color;
+}
+
+@mixin linkable-stroked-card-theme-variant($hover-color, $opacity: 0.08) {
+	.daff-card__wrapper {
+		&::after {
+			background: rgba($hover-color, $opacity);
+		}
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			.daff-card__wrapper {
+				&::after {
+					opacity: 1;
+				}
+			}
+		}
+	}
+
+	&:focus {
+		.daff-card__wrapper {
+			&::after {
+				opacity: 1;
+			}
+		}
+	}
+}
+
+@mixin daff-stroked-card-theme($theme) {
+	$primary: daff-get-palette($theme, primary);
+	$secondary: daff-get-palette($theme, secondary);
+	$tertiary: daff-get-palette($theme, tertiary);
+	$base: daff-get-base-color($theme, base);
+	$base-contrast: daff-get-base-color($theme, base-contrast);
+	$white: daff-get-base-color($theme, 'white');
+	$black: daff-get-base-color($theme, 'black');
+	$neutral: daff-get-palette($theme, neutral);
+	$mode: daff-get-theme-mode($theme);
+
+	.daff-stroked-card {
+		&.daff-primary {
+			@include stroked-card-theme-variant(daff-color($primary));
+		}
+
+		&.daff-secondary {
+			@include stroked-card-theme-variant(daff-color($secondary));
+		}
+
+		&.daff-tertiary {
+			@include stroked-card-theme-variant(daff-color($tertiary));
+		}
+
+		&.daff-dark {
+			@include stroked-card-theme-variant(daff-color($neutral, 90));
+		}
+
+		&.daff-light {
+			@include stroked-card-theme-variant(daff-color($neutral, 20));
+		}
+
+		@include daff-light-mode($mode) {
+			@include stroked-card-theme-variant(daff-color($neutral, 20));
+			color: $base-contrast;
+
+			&.daff-theme {
+				@include stroked-card-theme-variant(daff-color($neutral, 20));
+				color: $base-contrast;
+			}
+
+			&.daff-theme-contrast {
+				@include stroked-card-theme-variant(daff-color($neutral, 90));
+			}
+		}
+
+		@include daff-dark-mode($mode) {
+			@include stroked-card-theme-variant(daff-color($neutral, 90));
+			color: $base-contrast;
+
+			&.daff-theme {
+				@include stroked-card-theme-variant(daff-color($neutral, 90));
+				color: $base-contrast;
+			}
+
+			&.daff-theme-contrast {
+				@include stroked-card-theme-variant(daff-color($neutral, 20));
+			}
+		}
+	}
+
+	a {
+		&.daff-stroked-card {
+			@include daff-light-mode($mode) {
+				@include linkable-stroked-card-theme-variant(
+					daff-color($neutral, 20),
+					0.2
+				);
+			}
+
+			@include daff-dark-mode($mode) {
+				@include linkable-stroked-card-theme-variant(
+					daff-color($neutral, 90),
+					0.2
+				);
+			}
+
+			&.daff-primary {
+				@include linkable-stroked-card-theme-variant(daff-color($primary));
+			}
+
+			&.daff-secondary {
+				@include linkable-stroked-card-theme-variant(daff-color($secondary));
+			}
+
+			&.daff-tertiary {
+				@include linkable-stroked-card-theme-variant(daff-color($tertiary));
+			}
+
+			&.daff-dark {
+				@include linkable-stroked-card-theme-variant(daff-color($neutral, 90));
+			}
+
+			&.daff-light {
+				@include linkable-stroked-card-theme-variant(daff-color($neutral, 20));
+			}
+		}
+	}
+}

@@ -1,0 +1,39 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/contact": [
+        "./src"
+      ],
+      "@daffodil/contact/driver": [
+        "./driver/src"
+      ],
+      "@daffodil/contact/driver/in-memory": [
+        "./driver/in-memory/src"
+      ],
+      "@daffodil/contact/driver/hubspot": [
+        "./driver/hubspot/src"
+      ],
+      "@daffodil/contact/driver/testing": [
+        "./driver/testing/src"
+      ],
+      "@daffodil/contact/state": [
+        "./state/src"
+      ],
+      "@daffodil/contact/state/testing": [
+        "./state/testing/src"
+      ]
+    }
+  }
+}

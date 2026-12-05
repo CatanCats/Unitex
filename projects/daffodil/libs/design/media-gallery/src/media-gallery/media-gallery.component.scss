@@ -1,0 +1,128 @@
+@use '../../../scss/interactions';
+@use '../../../scss/layout';
+@use '../../../scss/state';
+
+:host(.daff-media-gallery) {
+	$root: '.daff-media-gallery';
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+
+	@include layout.breakpoint(big-tablet) {
+		flex-direction: row;
+	}
+
+	::ng-deep {
+		.daff-thumbnail {
+			@include interactions.clickable();
+			display: flex;
+			flex-direction: row;
+			justify-content: center;
+			align-items: center;
+			height: 4rem;
+			width: 4rem;
+			max-width: 100%;
+			overflow: hidden;
+			user-select: none;
+			padding: 0;
+			position: relative;
+			flex-shrink: 0;
+
+			@include layout.breakpoint(mobile) {
+				height: 4.5rem;
+				width: 4.5rem;
+			}
+
+			@include layout.breakpoint(big-tablet) {
+				flex-direction: column;
+				height: 5rem;
+				width: 5rem;
+			}
+
+			img {
+				display: block;
+				width: 100%;
+			}
+		}
+	}
+
+	&.daff-skeleton {
+		::ng-deep {
+			.daff-thumbnail {
+				@include state.skeleton-screen(4rem, 4rem);
+
+				@include layout.breakpoint(mobile) {
+					@include state.skeleton-screen(4.5rem, 4.5rem);
+				}
+
+				@include layout.breakpoint(big-tablet) {
+					@include state.skeleton-screen(5rem, 5rem);
+				}
+			}
+
+			img {
+				opacity: 0;
+			}
+		}
+
+		#{$root}__selected-thumbnail {
+			flex-grow: 1;
+			@include state.skeleton-screen(100%, 100%);
+		}
+
+		#{$root}__skeleton-placeholder {
+			height: 16rem;
+
+			@include layout.breakpoint(big-tablet) {
+				height: 30rem;
+			}
+		}
+	}
+}
+
+.daff-media-gallery {
+	&__thumbnails {
+		display: flex;
+		flex-direction: row;
+		flex-shrink: 0;
+		gap: 0.25rem;
+		order: 2;
+		max-width: 100%;
+		overflow-x: auto;
+
+		@include layout.breakpoint(big-tablet) {
+			max-height: 29.5rem;
+			flex-direction: column;
+			overflow-y: auto;
+			order: 1;
+		}
+	}
+
+	&__selected-thumbnail {
+		order: 1;
+		width: 100%;
+
+		@include layout.breakpoint(big-tablet) {
+			order: 2;
+		}
+	}
+
+	&__video-button {
+		width: 2rem;
+		height: 2rem;
+		border-radius: 100%;
+		position: absolute;
+
+		&::after {
+			content: '';
+			position: absolute;
+			width: 0.75rem;
+			height: 0.75rem;
+			left: 60%;
+			top: 50%;
+			transform: translate(-60%, -50%) rotate(90deg);
+			clip-path: polygon(50% 15%, 0% 100%, 100% 100%);
+			transition: all 400ms ease-in-out;
+		}
+	}
+}

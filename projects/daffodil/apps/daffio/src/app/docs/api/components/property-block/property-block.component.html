@@ -1,0 +1,23 @@
+<daffio-docs-member-heading type="property">
+	<div daffioDocsMemberHeadingName>{{ prop.name }}</div>
+	<code daffioInterceptNavigation [innerHTML]="prop.type | safe"></code>
+</daffio-docs-member-heading>
+
+<table>
+	<tbody>
+		<tr>
+			<th>Default</th>
+			<td>
+				@if('default' in prop) {
+					<code>{{prop.default}}</code>
+				} @else {
+					–
+				}
+			</td>
+		</tr>
+		<tr>
+			<th>Description</th>
+			<td daffioInterceptNavigation [innerHTML]="prop.description | safe"></td>
+		</tr>
+	</tbody>
+</table>

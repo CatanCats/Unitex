@@ -1,0 +1,11 @@
+@use '@daffodil/design/scss/utilities' as *;
+
+.demo-add-to-cart {
+	display: inline-block;
+	width: 100%;
+
+	button {
+		font-size: var(--daff-font-size-md);
+		width: 100%;
+	}
+}

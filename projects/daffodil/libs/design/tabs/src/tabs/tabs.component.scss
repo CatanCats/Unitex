@@ -1,0 +1,24 @@
+:host(.daff-tabs) {
+	$root: '.daff-tabs';
+	max-width: 100%;
+}
+
+.daff-tabs {
+	$root: &;
+	display: block;
+
+	#{$root}__tab-list {
+		display: flex;
+		overflow-x: auto;
+		scrollbar-width: thin;
+		position: relative;
+
+		&::after {
+			content: '';
+			position: absolute;
+			height: 0.125rem;
+			width: 100%;
+			bottom: 0;
+		}
+	}
+}

@@ -1,0 +1,18 @@
+@use '../../../scss/typography' as t;
+
+:host {
+	@include t.text-truncate();
+	appearance: none;
+	background: transparent;
+	background-clip: padding-box;
+	border: 0;
+	box-shadow: none;
+	margin: 0;
+	width: 100%;
+
+	&:focus {
+		border: 0;
+		box-shadow: none;
+		outline: none;
+	}
+}

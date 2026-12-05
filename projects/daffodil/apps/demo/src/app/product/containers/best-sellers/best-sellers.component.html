@@ -1,0 +1,12 @@
+@if ((loading$ | async) === false) {
+  <div class="demo-best-sellers">
+    <div class="demo-best-sellers__title">best sellers</div>
+    <demo-product-grid [products]="bestSellers$ | async"></demo-product-grid>
+  </div>
+}
+
+@if ((loading$ | async)) {
+  <div class="demo-best-sellers__loading-icon">
+    <daff-spinner></daff-spinner>
+  </div>
+}

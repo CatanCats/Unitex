@@ -1,0 +1,25 @@
+:host {
+	display: block;
+	background-image: url('https://images.unsplash.com/photo-1700107650924-d42d35552841?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+	background-position: center;
+	background-size: cover;
+}
+
+.daff-blurred-navbar {
+	justify-content: space-between;
+
+	&__links {
+		> * {
+			font-size: 1.125rem;
+			font-weight: bold;
+			padding: 0 1rem;
+			text-decoration: none;
+			text-transform: uppercase;
+		}
+	}
+
+	&__body {
+		color: var(--daff-theme);
+		padding: 8rem;
+	}
+}

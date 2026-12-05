@@ -1,0 +1,31 @@
+@use '@daffodil/design/scss/utilities' as *;
+@use '@daffodil/design/scss/theme' as daff-theme;
+@use 'demo-theme' as *;
+
+.demo-thank-you-view {
+	padding: 24px 15px;
+	display: grid;
+
+	@include breakpoint(big-tablet) {
+		padding: 50px 0;
+		grid-template-columns: 2fr 1fr;
+		column-gap: 50px;
+	}
+
+	&__desktop-cart {
+		display: none;
+
+		@include breakpoint(big-tablet) {
+			display: block;
+		}
+	}
+
+	&__mobile-cart {
+		display: block;
+		border-top: 1px solid daff-theme.daff-color($neutral, 20);
+
+		@include breakpoint(big-tablet) {
+			display: none;
+		}
+	}
+}

@@ -1,0 +1,48 @@
+@use 'sass:map';
+@use '@daffodil/design/scss/theme' as *;
+
+// stylelint-disable selector-class-pattern
+@mixin daffio-header-theme($theme) {
+	$primary: daff-get-palette($theme, primary);
+	$neutral: daff-get-palette($theme, neutral);
+	$base: daff-get-base-color($theme, base);
+	$mode: daff-get-theme-mode($theme);
+
+	.daffio-header {
+		&__navbar {
+			background: $base;
+		}
+	}
+
+	@include daff-light-mode($mode) {
+		.daffio-header {
+			&.bordered {
+				.daffio-header__navbar {
+					border-bottom: 1px solid daff-color($neutral, 20);
+				}
+			}
+		}
+
+		.daffio-header-item {
+			&.active {
+				color: daff-color($primary);
+			}
+		}
+	}
+
+	@include daff-dark-mode($mode) {
+		.daffio-header {
+			&.bordered {
+				.daffio-header__navbar {
+					border-bottom: 1px solid daff-color($neutral, 90);
+				}
+			}
+		}
+
+		.daffio-header-item {
+			&.active {
+				color: daff-color($primary, 40);
+			}
+		}
+	}
+}

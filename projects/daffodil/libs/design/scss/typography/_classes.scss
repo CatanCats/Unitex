@@ -1,0 +1,10 @@
+@use './mixins/text-transform' as *;
+@use './mixins/text-truncate' as *;
+
+.uppercase { /* stylelint-disable-line selector-class-pattern */
+	text-transform: uppercase;
+}
+
+.text-truncate { /* stylelint-disable-line selector-class-pattern */
+	@include text-truncate();
+}

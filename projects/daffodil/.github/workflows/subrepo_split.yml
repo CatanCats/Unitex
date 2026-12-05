@@ -1,0 +1,46 @@
+name: Subrepo Split
+
+on:
+  push:
+    branches:
+      - develop
+    # Path filters are not evaluated for tag pushes, so every release tag triggers a run.
+    tags:
+      - 'v*'
+    paths:
+      - "plugins/magento/cms-ai-builder/**"
+      - ".github/workflows/subrepo_split.yml"
+
+concurrency:
+  group: subrepo-split
+  cancel-in-progress: false
+
+jobs:
+  split:
+    name: Split cms-ai-builder
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GRAYCORE_SUBREPO_SPLIT_TOKEN }}
+
+      - name: Install git-filter-repo
+        run: pip install git-filter-repo
+
+      - name: Rewrite history
+        run: |
+          git filter-repo --subdirectory-filter plugins/magento/cms-ai-builder --force
+
+      - name: Add target remote
+        run: |
+          git remote add subrepo https://github.com/graycoreio/magento2-cms-ai-builder.git
+
+      - name: Push main
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          git push subrepo HEAD:main --force
+
+      - name: Push tags
+        run: |
+          git push subrepo --tags --force

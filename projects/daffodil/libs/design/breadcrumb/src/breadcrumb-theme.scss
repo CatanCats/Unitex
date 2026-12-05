@@ -1,0 +1,20 @@
+@use '../../scss/theming' as *;
+
+@mixin daff-breadcrumb-theme($theme) {
+	$neutral: daff-get-palette($theme, neutral);
+	$mode: daff-get-theme-mode($theme);
+
+	.daff-breadcrumb__item {
+		a, .daff-breadcrumb__menu-activator {
+			@include daff-light-mode($mode) {
+				color: daff-color($neutral, 80);
+				text-decoration-color: daff-color($neutral, 80);
+			}
+
+			@include daff-dark-mode($mode) {
+				color: daff-color($neutral, 30);
+				text-decoration-color: daff-color($neutral, 30);
+			}
+		}
+	}
+}

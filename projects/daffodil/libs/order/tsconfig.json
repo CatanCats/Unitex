@@ -1,0 +1,48 @@
+{
+  "extends": "../../tsconfig.json",
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@daffodil/*": [
+        "../../dist/*"
+      ],
+      "@daffodil/order": [
+        "./src"
+      ],
+      "@daffodil/order/testing": [
+        "./testing/src"
+      ],
+      "@daffodil/order/state": [
+        "./state/src"
+      ],
+      "@daffodil/order/state/testing": [
+        "./state/testing/src"
+      ],
+      "@daffodil/order/driver": [
+        "./driver/src"
+      ],
+      "@daffodil/order/driver/in-memory": [
+        "./driver/in-memory/src"
+      ],
+      "@daffodil/order/driver/testing": [
+        "./driver/testing/src"
+      ],
+      "@daffodil/order/driver/magento/2.4.0": [
+        "./driver/magento/2.4.0/src"
+      ],
+      "@daffodil/order/driver/magento/2.4.1": [
+        "./driver/magento/2.4.1/src"
+      ],
+      "@daffodil/order/driver/magento/2.4.1/testing": [
+        "./driver/magento/2.4.1/testing/src"
+      ],
+    }
+  }
+}

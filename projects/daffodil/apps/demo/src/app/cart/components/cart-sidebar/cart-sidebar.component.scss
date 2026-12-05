@@ -1,0 +1,41 @@
+@use '@daffodil/design/scss/utilities' as *;
+@use 'demo-theme' as *;
+@use '../../../../scss/mixins/dividers' as *;
+
+.demo-cart-sidebar {
+	&__summary {
+		margin: 0 0 50px;
+
+		@include breakpoint(big-tablet) {
+			margin: 0 0 50px;
+		}
+	}
+
+	&__title {
+		font-weight: bold;
+		display: none;
+		text-transform: uppercase;
+
+		@include breakpoint(big-tablet) {
+			display: block;
+			padding-bottom: 15px;
+			margin-bottom: 25px;
+			@include section-divider();
+		}
+	}
+
+	&__button {
+		margin: 25px 0 0;
+		justify-content: center;
+		width: 100%;
+		font-size: var(--daff-font-size-md);
+	}
+
+	&__cart-totals {
+		margin: 15px 0;
+
+		@include breakpoint(big-tablet) {
+			margin: 0;
+		}
+	}
+}

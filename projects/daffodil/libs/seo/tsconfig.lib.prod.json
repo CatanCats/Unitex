@@ -1,0 +1,15 @@
+{
+	"extends": "./tsconfig.lib.json",
+	"angularCompilerOptions": {
+		"compilationMode": "partial",
+		"extendedDiagnostics": {
+			"checks": {
+				"nullishCoalescingNotNullable": "suppress",
+				"optionalChainNotNullable": "suppress"
+			}
+		}
+	},
+	"compilerOptions": {
+		"declarationMap": false
+	}
+}

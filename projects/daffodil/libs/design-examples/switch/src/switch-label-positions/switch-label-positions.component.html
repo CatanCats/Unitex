@@ -1,0 +1,16 @@
+<daff-form-field>
+  <daff-form-label>Label position</daff-form-label>
+  <daff-select [options]="options" [formControl]="labelPositionControl">
+    <ng-template daffSelectOption let-option="option">
+      {{ option.label }}
+    </ng-template>
+  </daff-select>
+</daff-form-field>
+
+<daff-switch
+  [labelPosition]="$safeNavigationMigration(labelPositionControl.value?.value)"
+  [formControl]="labelSwitchExample"
+  ngDefaultControl
+>
+  Label
+</daff-switch>

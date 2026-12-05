@@ -1,0 +1,39 @@
+<div class="daff-card-theming__example-wrapper">
+  <daff-form-field>
+    <daff-form-label>Color</daff-form-label>
+    <daff-select [options]="options" [formControl]="cardControl">
+      <ng-template daffSelectOption let-option="option">
+        {{ option.label }}
+      </ng-template>
+    </daff-select>
+  </daff-form-field>
+
+  <daff-card [color]="$safeNavigationMigration(cardControl.value?.value)">
+    <div daffCardTagline>Card Tagline</div>
+    <div daffCardTitle>Title</div>
+    <div daffCardContent>
+      <p>Cards are themable.</p>
+    </div>
+  </daff-card>
+</div>
+
+<div class="daff-card-theming__example-wrapper">
+  <daff-form-field>
+    <daff-form-label>Color</daff-form-label>
+    <daff-select [options]="options" [formControl]="strokedCardControl">
+      <ng-template daffSelectOption let-option="option">
+        {{ option.label }}
+      </ng-template>
+    </daff-select>
+  </daff-form-field>
+
+  <daff-stroked-card
+    [color]="$safeNavigationMigration(strokedCardControl.value?.value)"
+  >
+    <div daffCardTagline>Card Tagline</div>
+    <div daffCardTitle>Title</div>
+    <div daffCardContent>
+      <p>Cards are themable.</p>
+    </div>
+  </daff-stroked-card>
+</div>

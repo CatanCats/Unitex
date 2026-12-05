@@ -1,0 +1,27 @@
+@use '@daffodil/design/scss/utilities' as *;
+@use '../../../../scss/mixins/dividers' as *;
+
+.demo-cart-summary-wrapper {
+	display: grid;
+	row-gap: 15px;
+
+	&__content {
+		@include section-divider();
+	}
+
+	&__help-box {
+		display: none;
+
+		@include breakpoint(big-tablet) {
+			display: block;
+		}
+	}
+
+	&__loading-icon {
+		margin: 20px 44%;
+
+		@include breakpoint(big-tablet) {
+			grid-column: span 3;
+		}
+	}
+}

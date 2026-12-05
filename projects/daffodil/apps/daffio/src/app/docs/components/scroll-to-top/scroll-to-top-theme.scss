@@ -1,0 +1,26 @@
+@use '@daffodil/design/scss/theme' as *;
+
+@mixin daffio-docs-scroll-to-top-theme($theme) {
+	$neutral: daff-get-palette($theme, neutral);
+	$mode: daff-get-theme-mode($theme);
+
+	.daffio-docs-scroll-to-top {
+		&__button {
+			@include daff-light-mode($mode) {
+				color: daff-color($neutral, 80);
+
+				&:hover {
+					color: daff-color($neutral, 90);
+				}
+			}
+
+			@include daff-dark-mode($mode) {
+				color: daff-color($neutral, 40);
+
+				&:hover {
+					color: daff-color($neutral, 30);
+				}
+			}
+		}
+	}
+}
