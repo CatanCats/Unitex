@@ -6,7 +6,7 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 |---|---|---|---|---|
 | Videos | [Materialious](https://github.com/Materialious/Materialious) | AGPL-3.0 | `fc245b1` | Built as static files into `youtube/`. Unitex Helper is its "companion" (`window.materialiousCompanionFetch`, set by `bridge.js`), so it runs YouTube itself with its "YouTube" backend. |
 | Music | [Beatbump](https://github.com/giwty/Beatbump) | AGPL-3.0 | `e0090ab` | Copied in. Its Go server is compiled for Unitex Helper in `beatbump-helper/` (not wired in yet). |
-| Translate | [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate) | AGPL-3.0 | see folder | Copied in, not wired in yet. |
+| Translate | [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate) | AGPL-3.0 | `0190ea5` | Its server (the API routes in `pages/api/v1`) is bundled into Unitex Helper by `lingva-helper/` (axios 1.x so it runs on fetch). |
 | AI | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
 | Shopping | [PriceBuddy](https://github.com/jez500/pricebuddy) | see its LICENSE | see folder | Copied in, not wired in yet. |
 | Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Copied in, not wired in yet. |

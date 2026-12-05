@@ -6,6 +6,8 @@
 const api = globalThis.chrome || globalThis.browser;
 // Go's WebAssembly runtime, for Beatbump's server (beatbump.wasm). Firefox loads it from the manifest's "scripts".
 if (typeof importScripts === "function" && typeof Go === "undefined") importScripts("wasm_exec.js");
+// Lingva Translate's server (its API routes, bundled by projects/lingva-helper): lingvaServe(method, path).
+if (typeof importScripts === "function" && typeof lingvaServe === "undefined") try { importScripts("lingva.js"); } catch (e) { globalThis.lingvaLoadError = String(e); }
 // Only engines with their own index (no resellers of Google's or Bing's results).
 const ALLOWED_HOSTS = ["www.google.com", "www.bing.com", "search.brave.com", "www.mojeek.com",
   // Yandex (its own index, for images)
@@ -66,6 +68,7 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!ALLOWED_PAGES.some(p => (sender.url || "").startsWith(p))) return;
   // Front ends copied into Unitex (projects/): the helper is their server. Any method, headers and a
   // binary body (base64), answered with status, headers and the body (base64), for their own hosts only.
+  if (msg.lingva) { (/^\/api\/v1\//.test(msg.lingva.path || "") ? lingvaServe(msg.lingva.method || "GET", msg.lingva.path) : Promise.resolve({ error: "not allowed" })).then(reply, err => reply({ error: String(err) })); return true; }
   if (msg.beatbump) { beatbumpRequest(msg.beatbump).then(reply, err => reply({ error: String(err) })); return true; }
   if (msg.request) { frontEndRequest(msg.request).then(reply, err => reply({ error: String(err) })); return true; }
   let url;

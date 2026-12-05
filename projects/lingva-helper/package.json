@@ -1,0 +1,7 @@
+{
+  "name": "unitex-lingva-helper",
+  "private": true,
+  "description": "Lingva Translate's server (its Next.js API routes) bundled to run inside Unitex Helper.",
+  "scripts": { "build": "esbuild entry.js --bundle --minify --format=iife --platform=browser --alias:axios=axios --define:global=globalThis --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../../extension/lingva.js" },
+  "devDependencies": { "esbuild": "^0.24.0", "axios": "^1.7.9" }
+}

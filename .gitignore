@@ -4,3 +4,9 @@ projects/**/build/
 projects/**/.svelte-kit/
 projects/**/.next/
 projects/**/out/
+projects/**/package-lock.json
+!projects/materialious/**/package-lock.json
+!projects/beatbump/**/package-lock.json
+!projects/librechat/**/package-lock.json
+!projects/pricebuddy/**/package-lock.json
+!projects/flathub-website/**/package-lock.json
