@@ -1,0 +1,6 @@
+{
+  "extends": "./src/tsconfig.app.json",
+  "compilerOptions": {
+    "paths": { "apollo-angular/http": ["src/unitex/http-link.ts"] }
+  }
+}

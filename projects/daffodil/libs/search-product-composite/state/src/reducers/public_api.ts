@@ -1,1 +1,0 @@
-export { daffSearchProductCompositeReducers } from './reducers';

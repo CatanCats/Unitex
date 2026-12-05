@@ -1,7 +1,0 @@
-{
-  "name": "eslint-plugin-daff-tsconfig",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "tools/eslint/daff-tsconfig",
-  "projectType": "library",
-  "targets": {}
-}

@@ -1,8 +1,0 @@
-@use '@daffodil/design/scss/utilities' as *;
-@use 'demo-theme' as *;
-@use '@daffodil/design/scss/theme' as daff-theme;
-
-.demo-cart-item-count {
-	color: daff-theme.daff-color($neutral, 80);
-	font-size: var(--daff-font-size-sm);
-}

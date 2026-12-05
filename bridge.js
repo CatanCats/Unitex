@@ -55,6 +55,9 @@
   // (whatever helper version is installed).
   if (app === "youtube" && window.top !== window)
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "#top-content{display:none!important}" }));
+  // The shop (Vendure's storefront): Unitex's search bar searches the stores, so its own is hidden too.
+  if (app === "shop" && window.top !== window)
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "vsf-product-search-bar{display:none!important}" }));
   if (app === "youtube" && ready()) {
     window.materialiousCompanionFetch = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);
     // Materialious's own "backendInUse" setting, chosen before it starts so it skips its Invidious setup page.
@@ -62,7 +65,8 @@
   }
 
   // Without the helper the front end can't reach its server: say so once, at the top.
-  if (!ready()) addEventListener("DOMContentLoaded", () => {
+  // (The shop needs no helper of its own: Unitex's page reads the stores before opening it.)
+  if (!ready() && app !== "shop") addEventListener("DOMContentLoaded", () => {
     const bar = document.createElement("div");
     bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 14px;background:#fff3cd;color:#222;font:14px system-ui;text-align:center";
     bar.innerHTML = helper()

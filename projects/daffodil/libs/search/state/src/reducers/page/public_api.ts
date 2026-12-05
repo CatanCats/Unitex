@@ -1,1 +1,0 @@
-export { daffSearchPageReducer } from './reducer';

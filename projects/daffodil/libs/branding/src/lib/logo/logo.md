@@ -1,5 +1,0 @@
-# Daff Logo
-
-
-
-## Usage

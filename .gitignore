@@ -10,3 +10,6 @@ projects/**/package-lock.json
 !projects/librechat/**/package-lock.json
 !projects/pricebuddy/**/package-lock.json
 !projects/flathub-website/**/package-lock.json
+projects/**/dist/
+projects/vendure-storefront/src/unitex/schema.generated.ts
+!projects/vendure-storefront/package-lock.json

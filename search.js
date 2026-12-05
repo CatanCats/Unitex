@@ -1136,13 +1136,13 @@ const FRONTENDS = {
   youtube: { name: "Materialious", path: q => q ? `search/${encodeURIComponent(q)}` : "" },
   // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
   ai: { name: "NextChat", path: () => "" },
-  // Shopping › Products is Daffodil's demo shop (projects/daffodil, built into shop/); its product backend
-  // reads the results Unitex's product finder leaves in sessionStorage (see prepare).
-  shop: { name: "Daffodil", path: q => `product-grid${q ? "?q=" + encodeURIComponent(q) : ""}`, prepare: shopResults },
+  // Shopping › Products is Vendure's Angular storefront (projects/vendure-storefront, built into shop/); its
+  // Shop API is answered in the browser from the results Unitex's product finder leaves in sessionStorage (see prepare).
+  shop: { name: "Vendure Storefront", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults },
   music: { name: "Beatbump", inHelper: "1.22.0", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
-// Unitex's product finder (the same stores as before) for Daffodil's shop.
+// Unitex's product finder (the same stores as before) for the shop.
 async function shopResults(q) {
   const settled = await settle(cardSourcesFor("shopping"), q);
   const items = [];

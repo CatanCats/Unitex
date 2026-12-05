@@ -8,7 +8,7 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 | Music | [Beatbump](https://github.com/giwty/Beatbump) | AGPL-3.0 | `e0090ab` | Inside Unitex Helper: its published front end (copied from its official image `ghcr.io/giwty/beatbump`, `app/build`) at the extension's root, and its Go server compiled to WebAssembly by `beatbump-helper/`. `extension/unitex-music.js` sends its `/api/v1` calls to that server; its two inline scripts are moved word for word into `beatbump-theme.js` and `beatbump-start.js`. |
 | Translate | [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate) | AGPL-3.0 | `0190ea5` | Its server (the API routes in `pages/api/v1`) is bundled into Unitex Helper by `lingva-helper/` (axios 1.x so it runs on fetch). |
 | AI | [NextChat](https://github.com/ChatGPTNextWeb/NextChat) | MIT | `1d3dc33` | Its own static export (`yarn export`) in `ai/`; it calls AI providers straight from the browser with your own key. |
-| Shopping › Products | [Daffodil](https://github.com/graycoreio/daffodil) | MIT | `d8e29b7` | Its demo shop, built with a `unitex` configuration into `shop/` (plain browser files). Its product backend is answered from Unitex's product finder. |
+| Shopping › Products | [Vendure Angular Storefront](https://github.com/vendurehq/storefront-angular-starter) | MIT | `45b2f4e` | Built with a `unitex` configuration into `shop/` (plain browser files). Vendure's Shop API (its own `schema.graphql`) is answered in the browser from Unitex's product finder: stores are its collections, Store/Condition are its filters, the cart is kept in the browser, and each product links to its store. |
 | (not used) | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
 | Shopping | [PriceBuddy](https://github.com/jez500/pricebuddy) | see its LICENSE | see folder | Copied in, not wired in yet. |
 | Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Copied in, not wired in yet. |
@@ -36,12 +36,13 @@ That's the only change. `scripts/build-projects.sh` builds it with Materialious'
 - `scripts/build-projects.sh nextchat` adds the `/Unitex/ai` prefix to the few addresses NextChat writes from the
   site root (`/masks.json`, `/audio-processor.js`, `/serviceWorker*.js`, `/site.webmanifest`) in the built files.
 
-## Changes made to Daffodil (all additions; no Daffodil code edited)
+## Changes made to the Vendure Angular Storefront (all additions; no storefront code edited)
 
-- `apps/demo/project.json`: a `unitex` build configuration (production settings, `/Unitex/shop/`, no server rendering,
-  drivers from `unitex.providers.ts`).
-- `apps/demo/src/app/drivers/unitex.providers.ts`: the demo's own in-memory drivers (cart, checkout…), with
-  `DaffInMemoryBackendProductService` provided by `unitex/product.backend.ts`, which turns the results Unitex's
-  product finder leaves in `sessionStorage["unitex.shop.results"]` into Daffodil products (the store link is in the
-  product's details).
-- Known upstream issue: Daffodil's sidebar logs "e.open is not a function"; the shop works regardless.
+- `angular.json`: a `unitex` build configuration (production settings, `/Unitex/shop/`, `environment.unitex.ts`,
+  `tsconfig.unitex.json`, no service worker).
+- `tsconfig.unitex.json`: points `apollo-angular/http` at `src/unitex/http-link.ts`, so the storefront's own Apollo
+  setup runs its queries against `src/unitex/shop-api.ts` (Vendure's schema with resolvers that read the results
+  Unitex's product finder leaves in `sessionStorage["unitex.shop.results"]`) instead of a Vendure server.
+- `src/environments/environment.unitex.ts`: base href; the home page's hero picture still comes from Vendure's demo.
+- Inside Unitex, `bridge.js` hides the storefront's own search bar (Unitex's search bar searches the stores).
+- Accounts and checkout need a real Vendure server and aren't answered; buying happens at each store.

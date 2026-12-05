@@ -1,8 +1,0 @@
-<daff-container size="lg">
-  @if ((loading$ | async) === false) {
-    <demo-product-grid [products]="products$ | async"></demo-product-grid>
-  }
-  @if (loading$ | async) {
-    <daff-spinner></daff-spinner>
-  }
-  <daff-container>

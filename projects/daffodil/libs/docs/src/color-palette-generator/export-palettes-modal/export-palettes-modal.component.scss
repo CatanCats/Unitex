@@ -1,7 +1,0 @@
-@use '@daffodil/design/scss/utilities' as *;
-
-:host {
-	@include breakpoint(tablet) {
-		width: 40vw;
-	}
-}
