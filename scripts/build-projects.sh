@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the front ends copied into projects/ and puts each one where GitHub Pages serves it.
 #   projects/materialious  ->  youtube/
+#   projects/daffodil      ->  shop/    (its demo shop, "unitex" configuration: Unitex's product finder as backend)
 #   projects/nextchat      ->  ai/      (its own static export, `yarn export`)
 # Each built index.html gets <script src="/Unitex/bridge.js"> first, which makes Unitex Helper the
 # project's server. Run from anywhere: scripts/build-projects.sh [name ...]  (no names = all).
@@ -40,5 +41,14 @@ build_nextchat() {
   sed -i "s#register('/serviceWorker.js')#register('/Unitex/ai/serviceWorker.js')#" "$ROOT/ai/serviceWorkerRegister.js"
 }
 
-names=("$@"); [ ${#names[@]} -eq 0 ] && names=(materialious nextchat)
+build_daffodil() {
+  cd "$ROOT/projects/daffodil"
+  cp package-lock.json /tmp/daffodil-lock.json
+  npm install --no-audit --no-fund --engine-strict=false --ignore-scripts
+  cp /tmp/daffodil-lock.json package-lock.json
+  NX_DAEMON=false npx nx run demo:build:unitex
+  rm -rf "${ROOT:?}/shop"; cp -r dist/apps/demo/browser "$ROOT/shop"
+}
+
+names=("$@"); [ ${#names[@]} -eq 0 ] && names=(materialious nextchat daffodil)
 for n in "${names[@]}"; do echo "== $n"; "build_$n"; done

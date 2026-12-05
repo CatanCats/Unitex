@@ -2211,3 +2211,4 @@ body.frontend-on .rmain { max-width: none; display: block; margin: 0; padding: 0
 body.frontend-on #notice { margin: 8px 16px; }
 .frontend-li { list-style: none; }
 iframe.frontend { display: block; width: 100%; height: calc(100vh - 118px); min-height: 480px; border: 0; border-radius: 0; }
+.frontend-wait { padding: 24px 16px; }

@@ -511,7 +511,7 @@ const TABS = [
   // AI is NextChat itself (projects/nextchat, its own static export in ai/), shown inside the page.
   { id: "ai",       name: "AI",       kind: "frontend", app: "ai" },
   { id: "shopping", name: "Shopping", kind: "web", shop: true, subs: [
-    { id: "products", name: "🛍️ Products", topic: "shopping" }, { id: "houses", name: "🏠 Houses", topic: "houses" }, { id: "cars", name: "🚗 Cars", topic: "cars" },
+    { id: "products", name: "🛍️ Products", topic: "shopping", kind: "frontend", app: "shop" }, { id: "houses", name: "🏠 Houses", topic: "houses" }, { id: "cars", name: "🚗 Cars", topic: "cars" },
     { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace" }, { id: "reviews", name: "★ Reviews", topic: "reviews" }] },
   { id: "images",   name: "Images",   kind: "images", sources: IMAGE_SOURCES, noun: "images" },
   // Videos is Materialious itself (projects/materialious, built into youtube/), shown inside the page.
@@ -1136,12 +1136,31 @@ const FRONTENDS = {
   youtube: { name: "Materialious", path: q => q ? `search/${encodeURIComponent(q)}` : "" },
   // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
   ai: { name: "NextChat", path: () => "" },
+  // Shopping › Products is Daffodil's demo shop (projects/daffodil, built into shop/); its product backend
+  // reads the results Unitex's product finder leaves in sessionStorage (see prepare).
+  shop: { name: "Daffodil", path: q => `product-grid${q ? "?q=" + encodeURIComponent(q) : ""}`, prepare: shopResults },
   music: { name: "Beatbump", inHelper: "1.22.0", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
-function showFrontend(app, q) {
+// Unitex's product finder (the same stores as before) for Daffodil's shop.
+async function shopResults(q) {
+  const settled = await settle(cardSourcesFor("shopping"), q);
+  const items = [];
+  for (const { r } of settled) for (const x of r || []) if (x?.url && (x.card?.name || x.title))
+    items.push({ title: x.card?.name || x.title, url: x.url, image: x.image, price: x.card?.price, site: x.card?.site || x.domain, rating: x.card?.rating, reviews: x.card?.reviews, condition: x.card?.condition });
+  try { sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); } catch {}
+  return items.length;
+}
+async function showFrontend(app, q) {
   const f = FRONTENDS[app];
   $("status").textContent = "";
+  if (f.prepare && q) {
+    const id = ++runId;
+    $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: "Searching the stores…" })));
+    const n = await f.prepare(q);
+    if (id !== runId) return;
+    if (!n) { $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: helperVersion() ? "No products found." : "Shopping needs Unitex Helper to read the stores." }))); return; }
+  }
   const path = frontendPath ?? f.path(q);
   frontendPath = null;
   let src = `${app}/${path}`;
