@@ -2207,6 +2207,7 @@ body.landing-on .rnav { display: none; }
 
 /* Front ends copied into Unitex (projects/): the real project in a frame under the header and tabs. */
 body.frontend-on .rside, body.frontend-on footer, body.frontend-on .status-row { display: none; }
-body.frontend-on .rmain { max-width: none; display: block; padding-bottom: 0; }
+body.frontend-on .rmain { max-width: none; display: block; margin: 0; padding: 0; }
+body.frontend-on #notice { margin: 8px 16px; }
 .frontend-li { list-style: none; }
-iframe.frontend { display: block; width: 100%; height: calc(100vh - 128px); min-height: 480px; border: 0; border-radius: 12px; background: var(--card, transparent); }
+iframe.frontend { display: block; width: 100%; height: calc(100vh - 118px); min-height: 480px; border: 0; border-radius: 0; }
