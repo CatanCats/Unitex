@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the front ends copied into projects/ and puts each one where GitHub Pages serves it.
 #   projects/materialious  ->  youtube/
+#   projects/nextchat      ->  ai/      (its own static export, `yarn export`)
 # Each built index.html gets <script src="/Unitex/bridge.js"> first, which makes Unitex Helper the
 # project's server. Run from anywhere: scripts/build-projects.sh [name ...]  (no names = all).
 set -euo pipefail
@@ -24,5 +25,20 @@ build_materialious() {
   publish build youtube
 }
 
-names=("$@"); [ ${#names[@]} -eq 0 ] && names=(materialious)
+build_nextchat() {
+  cd "$ROOT/projects/nextchat"
+  # Its lock file points some packages at mirrors (npmmirror, huaweicloud); install the same versions from npm.
+  cp yarn.lock /tmp/nextchat-yarn.lock
+  sed -i 's|https://registry.npmmirror.com/|https://registry.npmjs.org/|g; s|https://mirrors.huaweicloud.com/repository/npm/|https://registry.npmjs.org/|g' yarn.lock
+  yarn install --frozen-lockfile --ignore-engines || true
+  cp /tmp/nextchat-yarn.lock yarn.lock
+  BASE_PATH=/Unitex/ai yarn export
+  rm -rf "${ROOT:?}/ai"; cp -r out "$ROOT/ai"
+  # A few addresses in NextChat are written from the site root; give them the /Unitex/ai prefix.
+  grep -rlE '"/(masks\.json|audio-processor\.js|serviceWorkerRegister\.js|serviceWorker\.js|site\.webmanifest)"' "$ROOT/ai" |
+    xargs -r sed -i -E 's#"/(masks\.json|audio-processor\.js|serviceWorkerRegister\.js|serviceWorker\.js|site\.webmanifest)"#"/Unitex/ai/\1"#g'
+  sed -i "s#register('/serviceWorker.js')#register('/Unitex/ai/serviceWorker.js')#" "$ROOT/ai/serviceWorkerRegister.js"
+}
+
+names=("$@"); [ ${#names[@]} -eq 0 ] && names=(materialious nextchat)
 for n in "${names[@]}"; do echo "== $n"; "build_$n"; done

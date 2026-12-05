@@ -1,4 +1,5 @@
 import webpack from "webpack";
+import path from "path";
 
 const mode = process.env.BUILD_MODE ?? "standalone";
 console.log("[Next] build mode", mode);
@@ -20,6 +21,12 @@ const nextConfig = {
       );
     }
 
+    // Unitex: MCP's server actions can't be exported as static files; the export uses a stub that reports MCP as off.
+    if (mode === "export") {
+      config.resolve.alias = { ...config.resolve.alias, [path.resolve("app/mcp/actions.ts")]: path.resolve("app/mcp/actions.export.ts") };
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(/[\\/]mcp[\\/]actions$/, path.resolve("app/mcp/actions.export.ts")));
+    }
+
     config.resolve.fallback = {
       child_process: false,
     };
@@ -27,6 +34,8 @@ const nextConfig = {
     return config;
   },
   output: mode,
+  // Unitex: served under /Unitex/ai on GitHub Pages.
+  basePath: process.env.BASE_PATH || undefined,
   images: {
     unoptimized: mode === "export",
   },

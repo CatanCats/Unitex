@@ -508,7 +508,8 @@ const TABS = [
   { id: "all",      name: "All",      kind: "web", subs: [
     { id: "all", name: "Everything" }, { id: "recipes", name: "Recipes", topic: "recipes" }, { id: "events", name: "Events", topic: "events" },
     { id: "movies", name: "Movies & TV", topic: "movies" }, { id: "learn", name: "Learn", topic: "learn" }, { id: "opensource", name: "Open source", topic: "opensource" }, { id: "reviews", name: "Reviews", topic: "reviews" }] },
-  { id: "ai",       name: "AI",       kind: "ai" },
+  // AI is NextChat itself (projects/nextchat, its own static export in ai/), shown inside the page.
+  { id: "ai",       name: "AI",       kind: "frontend", app: "ai" },
   { id: "shopping", name: "Shopping", kind: "web", shop: true, subs: [
     { id: "products", name: "🛍️ Products", topic: "shopping" }, { id: "houses", name: "🏠 Houses", topic: "houses" }, { id: "cars", name: "🚗 Cars", topic: "cars" },
     { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace" }, { id: "reviews", name: "★ Reviews", topic: "reviews" }] },
@@ -1134,6 +1135,7 @@ let savedRegion = null;
 const FRONTENDS = {
   youtube: { name: "Materialious", path: q => q ? `search/${encodeURIComponent(q)}` : "" },
   // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
+  ai: { name: "NextChat", path: () => "" },
   music: { name: "Beatbump", inHelper: "1.22.0", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
@@ -1236,7 +1238,6 @@ async function go() {
     if (draw) draw(query, host); else fill(host, el("p", { className: "hint", textContent: "This area didn't load. Reload the page." }));
     return;
   }
-  if (!query && c.kind === "ai" && window.renderLibreChat) { $("status").textContent = ""; $("ai-chat").hidden = false; renderLibreChat("", $("ai-chat"), []); return; }
   if (!query && c.view === "maps") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "places-li" }, mapsHome())); return; }
   if (!query && c.view === "books") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "store-li" }, bookStore())); return; }
   if (!query) { $("status").textContent = modeOn ? "" : TOPIC_FORMS[topicId] && c.kind === "web" ? "Fill in the form above, or type a search." : c.shop ? "Type what you want to buy: Unitex searches every store at once." : "Type something to search."; return; }
@@ -1248,9 +1249,7 @@ async function go() {
     if (id !== runId) return;
     renderSources(settled, MAIN_SOURCES, LOCKED_ENGINES());
     $("status").textContent = "";
-    // The AI area is a port of LibreChat (chat.js); ai.js's own chat stays as the fallback.
-    if (window.renderLibreChat) { $("ai-chat").hidden = false; renderLibreChat(query, $("ai-chat"), mergeMain(settled).main); }
-    else renderAiTab(query, mergeMain(settled).main);
+    renderAiTab(query, mergeMain(settled).main);
     return;
   }
 

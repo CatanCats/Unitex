@@ -7,7 +7,8 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 | Videos | [Materialious](https://github.com/Materialious/Materialious) | AGPL-3.0 | `fc245b1` | Built as static files into `youtube/`. Unitex Helper is its "companion" (`window.materialiousCompanionFetch`, set by `bridge.js`), so it runs YouTube itself with its "YouTube" backend. |
 | Music | [Beatbump](https://github.com/giwty/Beatbump) | AGPL-3.0 | `e0090ab` | Inside Unitex Helper: its published front end (copied from its official image `ghcr.io/giwty/beatbump`, `app/build`) at the extension's root, and its Go server compiled to WebAssembly by `beatbump-helper/`. `extension/unitex-music.js` sends its `/api/v1` calls to that server; its two inline scripts are moved word for word into `beatbump-theme.js` and `beatbump-start.js`. |
 | Translate | [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate) | AGPL-3.0 | `0190ea5` | Its server (the API routes in `pages/api/v1`) is bundled into Unitex Helper by `lingva-helper/` (axios 1.x so it runs on fetch). |
-| AI | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
+| AI | [NextChat](https://github.com/ChatGPTNextWeb/NextChat) | MIT | `1d3dc33` | Its own static export (`yarn export`) in `ai/`; it calls AI providers straight from the browser with your own key. |
+| (not used) | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
 | Shopping | [PriceBuddy](https://github.com/jez500/pricebuddy) | see its LICENSE | see folder | Copied in, not wired in yet. |
 | Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Copied in, not wired in yet. |
 
@@ -25,3 +26,11 @@ That's the only change. `scripts/build-projects.sh` builds it with Materialious'
 - `backend/utils/disk_unix.go`: build tag now also excludes `js`; `disk_js.go` answers "no disk".
 - `beatbump-helper/`: Unitex's entry point with Beatbump's own route table from `main.go`, and a stand-in for
   `github.com/glebarez/sqlite` that uses ncruces's pure-Go SQLite in memory. Nothing in Beatbump's go.mod changes.
+
+## Changes made to NextChat
+
+- `next.config.mjs`: `basePath: process.env.BASE_PATH`, so it can be served under `/Unitex/ai`; and, for the static
+  export only, `app/mcp/actions.ts` is swapped for `app/mcp/actions.export.ts`. MCP is a server feature written as
+  Next.js server actions, which Next.js can't export, so the export reports MCP as off. Normal server builds are unchanged.
+- `scripts/build-projects.sh nextchat` adds the `/Unitex/ai` prefix to the few addresses NextChat writes from the
+  site root (`/masks.json`, `/audio-processor.js`, `/serviceWorker*.js`, `/site.webmanifest`) in the built files.
