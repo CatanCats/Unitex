@@ -65,6 +65,9 @@ const ALLOWED_PAGES = ["https://catancats.github.io/Unitex/", "http://localhost/
 const IMAGE_HOSTS = ["i.ebayimg.com", "m.media-amazon.com", "images-na.ssl-images-amazon.com", "i5.walmartimages.com", "pisces.bbystatic.com"];
 
 api.runtime.onMessage.addListener((msg, sender, reply) => {
+  // Unitex pages, and Beatbump's page inside this extension (index.html), which may only ask its own server.
+  const ownPage = (sender.url || "").startsWith(api.runtime.getURL(""));
+  if (ownPage) { if (msg.beatbump) { beatbumpRequest(msg.beatbump).then(reply, err => reply({ error: String(err) })); return true; } return; }
   if (!ALLOWED_PAGES.some(p => (sender.url || "").startsWith(p))) return;
   // Front ends copied into Unitex (projects/): the helper is their server. Any method, headers and a
   // binary body (base64), answered with status, headers and the body (base64), for their own hosts only.

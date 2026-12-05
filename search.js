@@ -515,8 +515,9 @@ const TABS = [
   { id: "images",   name: "Images",   kind: "images", sources: IMAGE_SOURCES, noun: "images" },
   // Videos is Materialious itself (projects/materialious, built into youtube/), shown inside the page.
   { id: "videos",   name: "Videos",   kind: "frontend", app: "youtube" },
-  // Music is a port of Beatbump (YouTube Music), Translate a port of Lingva: each draws its own page (music.js, translate.js).
-  { id: "music",    name: "Music",    kind: "music" },
+  // Music is Beatbump itself (its published front end and its Go server, both inside Unitex Helper).
+  // Translate is still a port of Lingva (translate.js).
+  { id: "music",    name: "Music",    kind: "frontend", app: "music" },
   { id: "news",     name: "News",     kind: "list",   sources: NEWS_SOURCES, noun: "news stories" },
   { id: "maps",     name: "Maps",     kind: "list",   sources: PLACE_SOURCES, noun: "places" },
   { id: "books",    name: "Books",    kind: "covers", sources: BOOK_SOURCES, noun: "books", subs: [
@@ -1132,6 +1133,8 @@ let savedRegion = null;
 // path(q) is the project's own address for a search; Unitex Helper is their server (bridge.js).
 const FRONTENDS = {
   youtube: { name: "Materialious", path: q => q ? `search/${encodeURIComponent(q)}` : "" },
+  // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
+  music: { name: "Beatbump", inHelper: "1.22.0", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
 function showFrontend(app, q) {
@@ -1139,7 +1142,15 @@ function showFrontend(app, q) {
   $("status").textContent = "";
   const path = frontendPath ?? f.path(q);
   frontendPath = null;
-  const src = `${app}/${path}`;
+  let src = `${app}/${path}`;
+  if (f.inHelper) {
+    const base = document.documentElement.dataset.unitexHelperBase;
+    if (!base || versionLess(helperVersion() || "0.0.0", f.inHelper)) {
+      $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "notice", innerHTML: `${f.name} runs inside Unitex Helper ${f.inHelper} or newer. <a href="install.html">${base ? "Update" : "Install"} Unitex Helper</a>.` })));
+      return;
+    }
+    src = base + path;
+  }
   let frame = $("results").querySelector(`iframe.frontend[data-app="${app}"]`);
   if (!frame) {
     frame = el("iframe", { className: "frontend", title: f.name, allow: "autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media" });
@@ -1217,11 +1228,11 @@ async function go() {
   // Areas that are whole front ends copied into Unitex (projects/): the real project, inside the page.
   if (c.kind === "frontend") { showFrontend(c.app, query); return; }
   // Areas that are ports of whole front ends draw their own page, with or without a search.
-  if (c.kind === "music" || c.kind === "translate") {
+  if (c.kind === "translate") {
     $("status").textContent = "";
     const host = el("div", { className: "area-host" });
     $("results").replaceChildren(el("li", { className: "area-li" }, host));
-    const draw = c.kind === "music" ? window.renderMusicTab : window.renderTranslateTab;
+    const draw = window.renderTranslateTab;
     if (draw) draw(query, host); else fill(host, el("p", { className: "hint", textContent: "This area didn't load. Reload the page." }));
     return;
   }

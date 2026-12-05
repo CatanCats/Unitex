@@ -4,6 +4,8 @@
 // (Firefox's browser.* API is promise-based and rejects the callback style used here).
 const api = globalThis.chrome || globalThis.browser;
 document.documentElement.dataset.unitexHelper = api.runtime.getManifest().version;
+// Where the helper's own pages are (Beatbump's front end for the Music tab).
+document.documentElement.dataset.unitexHelperBase = api.runtime.getURL("");
 
 window.addEventListener("message", e => {
   if (e.source !== window || e.data?.type !== "unitex-helper-fetch") return;

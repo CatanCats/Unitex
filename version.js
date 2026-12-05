@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.21.0";
+const HELPER_LATEST = "1.22.0";
 const HELPER_CHANGES = {
+  "1.22.0": "Carries Beatbump's own front end for the Music area.",
   "1.21.0": "Carries Lingva Translate's own server for the Translate area.",
   "1.20.0": "Carries Beatbump's own server (compiled to WebAssembly) for the Music area.",
   "1.19.0": "Acts as the server for the real front ends inside Unitex, starting with Materialious for Videos (YouTube).",
