@@ -4,6 +4,8 @@
 // Use the chrome.* API: Chrome only has this one, and Firefox supports it with callbacks too
 // (Firefox's browser.* API is promise-based and rejects the callback style used here).
 const api = globalThis.chrome || globalThis.browser;
+// Go's WebAssembly runtime, for Beatbump's server (beatbump.wasm). Firefox loads it from the manifest's "scripts".
+if (typeof importScripts === "function" && typeof Go === "undefined") importScripts("wasm_exec.js");
 // Only engines with their own index (no resellers of Google's or Bing's results).
 const ALLOWED_HOSTS = ["www.google.com", "www.bing.com", "search.brave.com", "www.mojeek.com",
   // Yandex (its own index, for images)
@@ -64,6 +66,7 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!ALLOWED_PAGES.some(p => (sender.url || "").startsWith(p))) return;
   // Front ends copied into Unitex (projects/): the helper is their server. Any method, headers and a
   // binary body (base64), answered with status, headers and the body (base64), for their own hosts only.
+  if (msg.beatbump) { beatbumpRequest(msg.beatbump).then(reply, err => reply({ error: String(err) })); return true; }
   if (msg.request) { frontEndRequest(msg.request).then(reply, err => reply({ error: String(err) })); return true; }
   let url;
   try { url = new URL(msg.url); } catch { reply({ error: "bad url" }); return; }
@@ -143,4 +146,23 @@ async function frontEndRequest(req) {
     const body = new Uint8Array(await r.arrayBuffer());
     return { status: r.status, url: r.url, headers: [...r.headers], body: toB64(body) };
   } finally { clearTimeout(timer); }
+}
+
+// ---------- Beatbump's server (projects/beatbump, compiled to WebAssembly by projects/beatbump-helper) ----------
+// Started on first use; answers Beatbump's own /api/v1/… routes. Its requests to YouTube Music use the helper's fetch.
+let beatbumpReady = null;
+function startBeatbump() {
+  beatbumpReady ??= (async () => {
+    const go = new Go();
+    const { instance } = await WebAssembly.instantiateStreaming(fetch(api.runtime.getURL("beatbump.wasm")), go.importObject);
+    go.run(instance);
+    for (let i = 0; i < 100 && !globalThis.beatbumpServe; i++) await new Promise(r => setTimeout(r, 50));
+    if (!globalThis.beatbumpServe) throw new Error("Beatbump's server didn't start");
+  })();
+  return beatbumpReady;
+}
+async function beatbumpRequest(req) {
+  if (!/^\/api\/v1\//.test(req.path || "")) return { error: "not allowed" };
+  await startBeatbump();
+  return beatbumpServe(req.method || "GET", req.path, req.headers || [], req.body ?? null);
 }

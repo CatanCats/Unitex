@@ -1150,6 +1150,14 @@ function showFrontend(app, q) {
 }
 // Open a page of a front end (e.g. a YouTube video in Materialious) from anywhere in Unitex.
 function openFrontend(tabId, path) { frontendPath = path; tab = tabId; sub = ""; userPicked = true; go(); }
+// One set of buttons: inside a front end, Unitex's ⚙ opens that project's own settings page.
+document.addEventListener("click", e => {
+  const frame = document.body.classList.contains("frontend-on") && $("results").querySelector("iframe.frontend");
+  if (!frame || !e.target.closest?.("#settings-btn")) return;
+  e.stopImmediatePropagation();
+  frame.dataset.src = `${frame.dataset.app}/settings`;
+  frame.src = frame.dataset.src;
+}, true);
 window.openYtWatch = id => openFrontend("videos", `watch/${encodeURIComponent(id)}`);
 window.openYtChannel = id => openFrontend("videos", `channel/${encodeURIComponent(id)}`);
 

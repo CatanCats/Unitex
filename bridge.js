@@ -54,6 +54,8 @@
   if (app === "youtube" && ready()) {
     window.materialiousCompanionFetch = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);
     // Materialious's own "backendInUse" setting, chosen before it starts so it skips its Invidious setup page.
+    // Inside Unitex there's one search bar and one set of buttons: Unitex's. Materialious's own top bar is hidden.
+    if (window.top !== window) document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "#top-content{display:none!important}" }));
     try { if (localStorage.getItem("backendInUse") == null) localStorage.setItem("backendInUse", JSON.stringify("yt")); } catch {}
   }
 

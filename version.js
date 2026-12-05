@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.19.0";
+const HELPER_LATEST = "1.20.0";
 const HELPER_CHANGES = {
+  "1.20.0": "Carries Beatbump's own server (compiled to WebAssembly) for the Music area.",
   "1.19.0": "Acts as the server for the real front ends inside Unitex, starting with Materialious for Videos (YouTube).",
   "1.18.0": "Music (YouTube Music), Google Translate for the Translate tab, and more stores for price tracking.",
   "1.17.0": "Reads DuckDuckGo's own results page and instant answers.",
