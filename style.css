@@ -2237,3 +2237,13 @@ iframe.frontend { display: block; width: 100vw; margin-left: calc(50% - 50vw); h
 .rnav .area-name { font-size: 0.74rem; }
 .area-card.on .area-art { outline: 3px solid var(--accent); outline-offset: 2px; }
 .area-card.on .area-name { color: var(--accent); }
+
+/* Houses, Cars, Shopping, Recipes… before a search: the area's own start (headline, its sections, big search) with the
+   area tiles under it, then the shop as part of the page (as tall as its content; the page scrolls). */
+body.start-hero-on { overflow: auto; }
+body.start-hero-on .rtop .searchbar { visibility: hidden; }
+.frontend-li .start { margin-bottom: 4px; }
+.frontend-li > .area-tiles { justify-content: flex-start; margin: 6px 0 14px; padding: 6px 2px 8px; }
+.frontend-li > .area-tiles > :first-child { margin-left: auto; }
+.frontend-li > .area-tiles > :last-child { margin-right: auto; }
+.rnav .area-tiles { padding-top: 6px; }

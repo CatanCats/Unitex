@@ -52,14 +52,14 @@ function collections() {
         c.breadcrumbs = [ROOT, topLink, { id: c.id, name: c.name, slug: c.slug }];
         groups.set(g, c); top.children.push(c);
     }
-    if (groups.size) { top.featuredAsset = [...groups.values()][0].featuredAsset; out.push(top, ...groups.values()); }
+    // (The menus themselves aren't tiles: only their stores or shelves are.)
+    if (groups.size) out.push(...groups.values());
     // The area's categories, in one "Categories" menu (each opens that search in Unitex, see bridge.js).
     const list = cats();
     if (list.length) {
         const cat = menu('cats', 'Categories', 'categories', asset('cats', emojiImage('🗂️'), 'Categories'));
         const link = { id: cat.id, name: cat.name, slug: cat.slug };
         cat.breadcrumbs = [ROOT, link];
-        out.push(cat);
         for (const c of list) {
             const col = menu('k' + hash(c.name), c.name, 'find-' + slugify(c.name), asset('k' + hash(c.name), emojiImage(c.emoji), c.name), link);
             col.breadcrumbs = [ROOT, link, { id: col.id, name: col.name, slug: col.slug }];
@@ -116,7 +116,7 @@ const Query: Record<string, (args: any) => any> = {
     product: ({ id, slug }) => products().find(p => (id && p.id === id) || (slug && p.slug === slug)) || null,
     search: ({ input }) => {
         let list = products();
-        const col = input.collectionId || input.collectionSlug ? collections().find(c => c.id === input.collectionId || c.slug === input.collectionSlug) : null;
+        const col = input.collectionId || input.collectionSlug ? [...collections(), { id: 'groups', name: '', slug: 'all' }].find(c => c.id === input.collectionId || c.slug === input.collectionSlug) : null;
         if (col && col.id !== 'groups') list = list.filter(p => p.group === col.name);
         const facetValues = new Map<string, any>();
         for (const it of items()) {

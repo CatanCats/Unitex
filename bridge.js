@@ -68,6 +68,14 @@
   if (app === "shop" && window.top !== window)
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
       "vsf-layout-header,vsf-collections-menu-mobile,vsf-layout-footer{display:none!important}" }));
+  // The shop wears the area's colour (Houses red, Cars blue, Shopping amber… Unitex's accent for the area).
+  if (app === "shop" && window.top !== window) {
+    try {
+      const accent = getComputedStyle(window.parent.document.body).getPropertyValue("--accent").trim();
+      if (accent) document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
+        `[class*="bg-primary-"]{background-color:${accent}!important}[class*="text-primary-"]{color:${accent}!important}[class*="border-primary-"]{border-color:${accent}!important}[class*="ring-primary-"]{--tw-ring-color:${accent}!important}` }));
+    } catch {}
+  }
   // The cart is Unitex's Saved list (the shop's Shop API saves what's added): the cart button opens Saved, and
   // "Add to cart" reads "♡ Save".
   if (app === "shop" && window.top !== window) {

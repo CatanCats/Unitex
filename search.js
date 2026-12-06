@@ -852,7 +852,7 @@ function renderTabs() {
   if (topicOn) tabsRow[0].setAttribute("aria-selected", "false");
   fill($("tabs"), ...tabsRow, topicOn && topicButton(topicOn), active && tabButton(active), el("div", { className: "more-wrap" }, moreBtn, menu));
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
-  const start = !query;
+  const start = !query && cur().view !== "maps"; // Maps' start is the map, filling the page
   let tiles = $("area-tiles");
   if (!tiles) { tiles = el("div", { id: "area-tiles", className: "quick area-tiles", ariaLabel: "Areas" }); $("tabs").before(tiles); }
   $("tabs").hidden = start; tiles.hidden = !start;
@@ -1210,7 +1210,8 @@ async function shopFind(a, c, q, limit, use) {
 // The area's sections, shown as the first links of the shop's menu (bridge.js opens them in Unitex).
 const shopNav = c => {
   const t = TABS.find(x => x.id === c.id);
-  if (c.id === "all") return [];
+  // Areas with their own start (Houses, Cars…) have their sections there and in the area tiles; Books' are here.
+  if (c.id !== "books") return [];
   return (t?.subs || []).map(s => { const [emoji, ...name] = s.name.split(" "); return { name: name.join(" ") || s.name, emoji, tab: t.id, sub: s.id }; });
 };
 window.unitexGo = (t, s) => { tab = t; sub = s; userPicked = true; go(); };
@@ -1239,19 +1240,39 @@ window.unitexFrontendSearch = q => searchFor(q);
 // A front end is the page: from under Unitex's bar to the bottom of the window, edge to edge.
 function sizeFrontend() {
   const frame = $("results").querySelector("iframe.frontend");
-  if (frame) frame.style.height = Math.max(320, innerHeight - frame.getBoundingClientRect().top - scrollY) + "px";
+  if (frame && !frame.dataset.fit) frame.style.height = Math.max(320, innerHeight - frame.getBoundingClientRect().top - scrollY) + "px";
 }
 addEventListener("resize", sizeFrontend);
+function fitFrame(frame) {
+  if (frame.fitting) return;
+  frame.fitting = true;
+  const fit = () => {
+    if (!frame.dataset.fit) return;
+    const d = frame.contentDocument, main = d?.querySelector("vsf-layout") || d?.body;
+    if (main) frame.style.height = Math.max(400, Math.ceil(main.getBoundingClientRect().height) + 24) + "px";
+  };
+  frame.addEventListener("load", () => {
+    fit();
+    try { new ResizeObserver(fit).observe(frame.contentDocument.querySelector("vsf-layout") || frame.contentDocument.body); } catch {}
+  });
+}
+// Before a search, Houses, Cars, Shopping, Recipes… keep their own start (startpage.js: the headline, the site's own
+// sections such as Buy / Rent / Sold / Find agents, one big search with Filters, in the area's colours) above the
+// shop, with the area tiles under it like the home page; the shop then shows the shelves and categories.
+const shopHero = (app, q, c) => app === "shop" && !q && c.id !== "books" && START[c.topic] ? startPage(topicById(c.topic), []) : null;
 async function showFrontend(app, q) {
   const f = FRONTENDS[app];
   $("status").textContent = "";
   let reload = false;
+  const hero = shopHero(app, q, cur()), tiles = $("area-tiles");
+  document.body.classList.toggle("start-hero-on", !!hero);
+  const li = (...kids) => { const l = el("li", { className: "frontend-li" }, hero, ...kids); if (hero && tiles) hero.after(tiles); return l; };
   if (f.prepare) {
     const id = ++runId, c = cur();
-    $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : c.id === "shopping" && c.sub === "products" ? "Searching the stores…" : `Finding ${c.noun || (c.subName || c.name).replace(/^\S+ /, "").toLowerCase()}…` })));
+    $("results").replaceChildren(li(el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : c.id === "shopping" && c.sub === "products" ? "Searching the stores…" : `Finding ${c.noun || (c.subName || c.name).replace(/^\S+ /, "").toLowerCase()}…` })));
     const n = await f.prepare(q, c);
     if (id !== runId) return;
-    if (!n) { $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: f.none(c) }))); return; }
+    if (!n) { $("results").replaceChildren(li(el("p", { className: "hint frontend-wait", textContent: f.none(c) }))); return; }
     reload = true; // new products for the shop: load it afresh
   }
   const path = frontendPath ?? f.path(q);
@@ -1269,20 +1290,22 @@ async function showFrontend(app, q) {
   if (!frame) {
     frame = el("iframe", { className: "frontend", title: f.name, allow: "autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media" });
     frame.dataset.app = app;
-    $("results").replaceChildren(el("li", { className: "frontend-li" }, frame));
+    $("results").replaceChildren(li(frame));
   }
+  // Under a start the shop is part of the page: as tall as what it shows, and the page scrolls.
+  frame.dataset.fit = hero ? "1" : "";
+  if (hero) fitFrame(frame);
   if (reload || frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
   sizeFrontend();
 }
 // Open a page of a front end (e.g. a YouTube video in Materialious) from anywhere in Unitex.
 function openFrontend(tabId, path) { frontendPath = path; tab = tabId; sub = ""; userPicked = true; go(); }
-// One set of buttons: inside a front end, Unitex's ⚙ opens that project's own settings page.
+// One settings button: in an area it opens the Settings page at that area's own settings.
 document.addEventListener("click", e => {
-  const frame = document.body.classList.contains("frontend-on") && $("results").querySelector("iframe.frontend");
-  if (!frame || !e.target.closest?.("#settings-btn")) return;
-  e.stopImmediatePropagation();
-  frame.dataset.src = `${frame.dataset.app}/settings`;
-  frame.src = frame.dataset.src;
+  const a = e.target.closest?.("#settings-btn");
+  if (!a) return;
+  const c = cur(), section = { videos: "videos", ai: "chat", maps: "maps", shopping: "shopping", books: "shopping" }[c.id] || (c.id === "all" && c.sub !== "all" ? "shopping" : "");
+  if (section) a.href = "settings.html#" + section;
 }, true);
 window.openYtWatch = id => openFrontend("videos", `watch/${encodeURIComponent(id)}`);
 window.openYtChannel = id => openFrontend("videos", `channel/${encodeURIComponent(id)}`);
@@ -1319,7 +1342,7 @@ async function go() {
   if (topicId !== lastTopic) { filters = {}; lastTopic = topicId; }
   document.body.classList.toggle("mode-on", modeOn);
   // Each area looks like the company people know it from: Shopping like Amazon, Houses like realestate.com.au, Jobs like SEEK… (style.css).
-  document.body.dataset.look = modeOn ? topicId : "";
+  document.body.dataset.look = modeOn || (c.app === "shop" && c.id !== "books") ? topicId : "";
   document.body.classList.toggle("topic-travel", topicId === "travel");
   document.body.classList.toggle("shop-area", !!c.shop);
   document.body.classList.toggle("web-tab", c.kind === "web");
