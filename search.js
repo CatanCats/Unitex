@@ -855,7 +855,7 @@ function renderTabs() {
   if (topicOn) tabsRow[0].setAttribute("aria-selected", "false");
   fill($("tabs"), ...tabsRow, topicOn && topicButton(topicOn), active && tabButton(active), el("div", { className: "more-wrap" }, moreBtn, menu));
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
-  const start = !query && cur().view !== "maps"; // Maps' start is the map, filling the page
+  const start = !query && cur().view !== "maps" && cur().app !== "appstore"; // Maps' start is the map, filling the page; Apps is plain Flathub
   let tiles = $("area-tiles");
   if (!tiles) { tiles = el("div", { id: "area-tiles", className: "quick area-tiles", ariaLabel: "Areas" }); const w = viewAll(tiles); w.id = "area-tiles-wrap"; $("tabs").before(w); }
   $("tabs").hidden = start; $("area-tiles-wrap").hidden = !start;
@@ -1263,12 +1263,16 @@ function fitFrame(frame) {
   frame.fitting = true;
   const fit = () => {
     if (!frame.dataset.fit) return;
-    const d = frame.contentDocument, main = d?.querySelector("vsf-layout") || d?.body;
-    if (main) frame.style.height = Math.max(400, Math.ceil(main.getBoundingClientRect().height) + 24) + "px";
+    // The shop's layout, or what Flathub's <main> holds (<main> itself stretches to fill the frame, so measuring it
+    // would only ever grow).
+    const d = frame.contentDocument, main = d?.querySelector("vsf-layout") || d?.querySelector("main > :last-child") || d?.body;
+    if (main) frame.style.height = Math.max(400, Math.ceil(main.getBoundingClientRect().bottom + (d.defaultView?.scrollY || 0)) + 24) + "px";
   };
   frame.addEventListener("load", () => {
     fit();
-    try { new ResizeObserver(fit).observe(frame.contentDocument.querySelector("vsf-layout") || frame.contentDocument.body); } catch {}
+    try { const d = frame.contentDocument; new ResizeObserver(fit).observe(d.querySelector("vsf-layout") || d.querySelector("main > :last-child") || d.body); } catch {}
+    // Flathub changes pages without reloading the frame, so check again now and then.
+    if (!frame.fitTimer) frame.fitTimer = setInterval(() => frame.isConnected ? fit() : clearInterval(frame.fitTimer), 1000);
   });
 }
 // Before a search, Houses, Cars, Shopping, Recipes… keep their own start (startpage.js: the headline, the site's own

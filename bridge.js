@@ -114,9 +114,6 @@
     e.preventDefault(); e.stopPropagation();
     window.open(card.url, "_blank", "noopener");
   }, true);
-  // Inside Unitex, Flathub's own header (its search, Publish, About, Log In) goes: Unitex's search is above it.
-  if (app === "appstore" && window.top !== window)
-    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "body>div>header,header.fixed{display:none!important}main.pt-\\[68px\\]{padding-top:0!important}" }));
   // One page, not a page in a page: the shop and the games site take Unitex's background (light theme; in the
   // dark theme they keep their own, since their text is dark).
   if ((app === "shop" || app === "arcade" || app === "appstore") && window.top !== window) {
