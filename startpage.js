@@ -18,7 +18,7 @@ const sp = (...p) => p.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 // wait for you to type (Buy, Rent, Sold, Find agents, Address…). tile colours: [background, accent].
 const START = {
   houses: { h1: "Find your next home.", h2: "Buy, rent, sold, agents and addresses.", colour: ["#fff", "#e4002b"],
-    modes: [["buy", "Buy", "🏠"], ["rent", "Rent", "🔑"], ["sold", "Sold", "🏷️"], ["share", "Share", "🛏️"], ["new", "New homes", "🏗️"], ["agents", "Find agents", "🤝"], ["address", "Address", "📍"]],
+    modes: [["buy", "Buy", "🏠"], ["rent", "Rent", "🔑"], ["new", "Build", "🏗️"], ["sold", "Sold", "🏷️"], ["address", "Address", "📍"], ["agents", "Agents", "🤝"]],
     inputs: m => m === "address" ? [["address", "Street address, e.g. 12 Smith Street, Brunswick"]] : [["where", m === "agents" ? "Suburb or postcode to find agents in" : "Suburb, postcode or street address"]],
     go(m, v) {
       const where = looksLikeAddress(v.where) ? "" : v.where, address = v.address || (looksLikeAddress(v.where) ? v.where : "");
@@ -125,9 +125,9 @@ function startPage(topic, tiles) {
       if (key === "where" || key === "address") placeSuggest(inp, place => { inp.value = place; values[key] = place; });
       return key === "where" || key === "address" ? el("span", { className: "hero-where-wrap start-where" }, inp) : inp;
     });
-    const go = el("button", { className: "go", type: "submit", ariaLabel: "Search" });
-    go.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
-    form.replaceChildren(...inputs, filterButton(topic.id, "start-filters"), go);
+    const icon = el("span", { className: "start-icon", ariaHidden: "true" });
+    icon.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
+    form.replaceChildren(icon, ...inputs, filterButton(topic.id, "start-filters"), el("button", { className: "start-go", type: "submit", textContent: "Search" }));
   };
   const drawNav = () => navEl.replaceChildren(...cfg.modes.map(([id, label, icon, instant]) => el("button", { type: "button", className: "start-mode" + (id === mode ? " on" : ""), ariaPressed: String(id === mode), onclick() {
     mode = id; store.set("unitex.startmode." + topic.id, mode); drawNav(); drawForm();
@@ -141,7 +141,36 @@ function startPage(topic, tiles) {
     a.style.cssText = `--area-bg:${bg};--area-fg:#fff;--area-accent:${accent}`;
     return a;
   });
-  return el("section", { className: "start" },
-    el("div", { className: "hero start-hero" }, el("h1", {}, cfg.h1, el("br"), el("span", { textContent: cfg.h2 })), navEl, form),
-    tileEls.length > 0 && el("div", { className: "quick start-tiles", ariaLabel: "Categories" }, ...tileEls));
+  // Laid out like the area's own site: a wide picture banner with the title, and on it a white search card with
+  // the site's sections as tabs (realestate.com.au's Buy / Rent / Sold / Address / Agents), the search box,
+  // Filters and a Search button in the site's colour. The categories are the first row under it.
+  const banner = el("div", { className: "start-banner", style: `--banner:${START_BANNERS[topic.id] || START_BANNERS.default}` },
+    el("h1", { textContent: cfg.h1.replace(/\.$/, "") }), el("p", { className: "start-sub", textContent: cfg.h2 }),
+    el("div", { className: "start-card" }, navEl, form));
+  const pic = startPicture(topic.id);
+  if (pic) banner.style.backgroundImage = `linear-gradient(rgb(0 0 0 / .25), rgb(0 0 0 / .35)), url("${pic.replace(/"/g, "%22")}")`;
+  const row = tileEls.length > 0 && el("div", { className: "quick start-tiles", ariaLabel: "Categories" }, ...tileEls);
+  // Just below the search: the area tiles (Shopping, Houses, Jobs…: the way to the other areas; search.js makes
+  // them), then this area's categories.
+  const areas = document.getElementById("area-tiles-wrap");
+  return el("section", { className: `start start-site site-${topic.id}`, style: `--site:${accent}` }, banner, areas, row && viewAll(row, "Categories"));
+}
+// Each area's banner: its own colours (a photo from its shelves replaces it once one has been read).
+const START_BANNERS = {
+  houses: "linear-gradient(120deg, #23402f, #4f7a55 55%, #2c5d73)", cars: "linear-gradient(120deg, #0b2341, #2368c4)", shopping: "linear-gradient(120deg, #131921, #232f3e 60%, #37475a)",
+  marketplace: "linear-gradient(120deg, #3c3241, #5a4a63)", recipes: "linear-gradient(120deg, #7a1020, #c8102e)", movies: "linear-gradient(120deg, #000, #2b2b2b)",
+  events: "linear-gradient(120deg, #1e0a3c, #d1410c)", jobs: "linear-gradient(120deg, #0d3880, #1c4fb0 60%, #e60278)", apps: "linear-gradient(120deg, #01875f, #34a853)",
+  opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
+};
+// A picture from the area's shelves (left by the shop's start page in this tab) for the banner.
+function startPicture(id) {
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (!k.startsWith(`unitex.shop.home.${id}.`)) continue;
+      const it = (JSON.parse(sessionStorage.getItem(k)).items || []).find(x => x.image && /^https:/.test(x.image));
+      if (it) return it.image;
+    }
+  } catch {}
+  return "";
 }

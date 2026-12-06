@@ -854,8 +854,8 @@ function renderTabs() {
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
   const start = !query && cur().view !== "maps"; // Maps' start is the map, filling the page
   let tiles = $("area-tiles");
-  if (!tiles) { tiles = el("div", { id: "area-tiles", className: "quick area-tiles", ariaLabel: "Areas" }); $("tabs").before(tiles); }
-  $("tabs").hidden = start; tiles.hidden = !start;
+  if (!tiles) { tiles = el("div", { id: "area-tiles", className: "quick area-tiles", ariaLabel: "Areas" }); const w = viewAll(tiles); w.id = "area-tiles-wrap"; $("tabs").before(w); }
+  $("tabs").hidden = start; $("area-tiles-wrap").hidden = !start;
   if (start) tiles.replaceChildren(...areaChips(([t]) => TABS.some(x => x.id === t), (t, s) => t === tab && (!s || s === sub || (!sub && s === TABS.find(x => x.id === t)?.subs?.[0]?.id))).map(a => {
     a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const u = new URL(a.href); tab = u.searchParams.get("tab"); sub = u.searchParams.get("sub") || ""; userPicked = true; go(); };
     return a;
@@ -1230,7 +1230,7 @@ async function shopResults(q, c) {
       items = (await Promise.all(shelves.map(([name, sq, use]) => shopFind(a, c, sq, 8, use || a.use).then(l => l.map(it => ({ ...it, group: name })), () => [])))).flat();
       try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), shelves: JSON.stringify(shelves), items })); } catch {}
     }
-    cats = a.cats(c).map(([emoji, name, cq]) => ({ name, q: cq, emoji }));
+    cats = START[c.topic] && c.id !== "books" ? [] : a.cats(c).map(([emoji, name, cq]) => ({ name, q: cq, emoji }));
   }
   try { sessionStorage.setItem("unitex.shop.meta", JSON.stringify({ area: area === "books" ? "books" : area, nav: shopNav(c), home: !q })); sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); sessionStorage.setItem("unitex.shop.cats", JSON.stringify(cats)); } catch {}
   return items.length || cats.length ? items.length || 1 : 0;
@@ -1259,14 +1259,15 @@ function fitFrame(frame) {
 // Before a search, Houses, Cars, Shopping, Recipes… keep their own start (startpage.js: the headline, the site's own
 // sections such as Buy / Rent / Sold / Find agents, one big search with Filters, in the area's colours) above the
 // shop, with the area tiles under it like the home page; the shop then shows the shelves and categories.
-const shopHero = (app, q, c) => app === "shop" && !q && c.id !== "books" && START[c.topic] ? startPage(topicById(c.topic), []) : null;
+const heroCats = c => { const L = LANDINGS[c.topic]; return L ? (typeof L.cats === "function" ? L.cats() : L.cats) : []; };
+const shopHero = (app, q, c) => app === "shop" && !q && c.id !== "books" && START[c.topic] ? startPage(topicById(c.topic), heroCats(c)) : null;
 async function showFrontend(app, q) {
   const f = FRONTENDS[app];
   $("status").textContent = "";
   let reload = false;
-  const hero = shopHero(app, q, cur()), tiles = $("area-tiles");
+  const hero = shopHero(app, q, cur());
   document.body.classList.toggle("start-hero-on", !!hero);
-  const li = (...kids) => { const l = el("li", { className: "frontend-li" }, hero, ...kids); if (hero && tiles) hero.after(tiles); return l; };
+  const li = (...kids) => { return el("li", { className: "frontend-li" }, hero, ...kids); };
   if (f.prepare) {
     const id = ++runId, c = cur();
     $("results").replaceChildren(li(el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : c.id === "shopping" && c.sub === "products" ? "Searching the stores…" : `Finding ${c.noun || (c.subName || c.name).replace(/^\S+ /, "").toLowerCase()}…` })));

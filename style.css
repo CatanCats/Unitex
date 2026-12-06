@@ -2247,3 +2247,55 @@ body.start-hero-on .rtop .searchbar { visibility: hidden; }
 .frontend-li > .area-tiles > :first-child { margin-left: auto; }
 .frontend-li > .area-tiles > :last-child { margin-right: auto; }
 .rnav .area-tiles { padding-top: 6px; }
+
+/* ---------- Tile rows: full size, one line that scrolls sideways, "View all" opens them out ---------- */
+.tiles-wrap { position: relative; min-width: 0; }
+.tiles-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; }
+.tiles-head h3 { margin: 0; font-size: 1.15rem; }
+.tiles-head:not(:has(h3)) { justify-content: flex-end; }
+.view-all { border: 0; background: none; color: var(--accent); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+.view-all:hover { text-decoration: underline; }
+#topics.quick, .start-tiles.quick, .area-tiles.quick, .rnav .area-tiles.quick {
+  flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto !important; overflow-y: visible; scroll-snap-type: x proximity;
+  width: auto !important; left: auto !important; transform: none !important; gap: 14px !important; padding: 8px 4px 10px !important; margin: 4px 0 6px !important; row-gap: 18px !important; }
+#topics.quick > :first-child, .start-tiles.quick > :first-child, .area-tiles.quick > :first-child { margin-left: auto !important; }
+#topics.quick > :last-child, .start-tiles.quick > :last-child, .area-tiles.quick > :last-child { margin-right: auto !important; }
+#topics .area-card, .start-tiles .area-card, .area-tiles .area-card, .rnav .area-card { flex: none !important; width: 118px !important; max-width: none !important; min-width: 0; gap: 8px; }
+#topics .area-art, .start-tiles .area-card .area-art, .area-tiles .area-art, .rnav .area-art { width: 118px !important; height: 136px !important; aspect-ratio: auto !important; border-radius: 22px; }
+#topics .area-emoji, .start-tiles .area-emoji, .area-tiles .area-emoji, .rnav .area-emoji { font-size: 3.6rem !important; }
+#topics .area-name, .start-tiles .area-name, .area-tiles .area-name, .rnav .area-name { font-size: .8rem !important; white-space: nowrap; text-align: center; }
+.tiles-wrap.all > .quick { flex-wrap: wrap !important; justify-content: center !important; overflow: visible !important; }
+.tiles-wrap.all > .quick > * { margin-left: 0 !important; margin-right: 0 !important; }
+#area-tiles-wrap { margin-top: 4px; }
+
+/* ---------- An area's start, laid out like its own site: picture banner, white search card, categories under it ---------- */
+.start-site { margin: 6px 0 10px; }
+.start-banner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 46px 20px 54px; border-radius: 18px;
+  background: var(--banner); background-size: cover; background-position: center; color: #fff; text-align: center; overflow: hidden; }
+.start-banner h1 { margin: 0; font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 700; letter-spacing: -.01em; text-shadow: 0 2px 12px rgb(0 0 0 / .35); }
+.start-banner .start-sub { margin: 0 0 8px; font-size: .95rem; opacity: .92; text-shadow: 0 1px 8px rgb(0 0 0 / .4); }
+.start-card { width: min(760px, 100%); padding: 6px 12px 14px; border-radius: 14px; background: #fff; color: #222; box-shadow: 0 10px 40px rgb(0 0 0 / .25); text-align: left; }
+.start-card .start-modes { display: flex; flex-wrap: nowrap; justify-content: stretch; gap: 0; max-width: none; margin: 0 0 12px; border-bottom: 1px solid #e5e5e5; overflow-x: auto; scrollbar-width: none; }
+.start-card .start-mode { flex: 1 0 auto; justify-content: center; padding: 14px 14px 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: #555; font-weight: 500; font-size: .98rem; margin-bottom: -1px; }
+.start-card .start-mode > span[aria-hidden] { display: none; }
+.start-card .start-mode:hover { border-color: transparent; color: #111; background: none; }
+.start-card .start-mode.on { border-bottom-color: var(--site); background: none; color: #111; font-weight: 600; }
+.start-card .start-search { max-width: none; margin: 0; padding: 0; gap: 10px; border: 0; background: none; box-shadow: none; }
+.start-card .start-icon { display: grid; place-items: center; color: #666; padding-left: 6px; }
+.start-card .start-search .start-input { color: #222; padding: 12px 4px; }
+.start-card .start-search .start-input::placeholder { color: #777; }
+.start-card .start-search .start-where { border-left-color: #e5e5e5; }
+.start-card .start-search .filters-btn { height: 46px; padding: 0 20px; border: 1px solid #333; border-radius: 999px; background: #fff; color: #222; font-weight: 600; }
+.start-go { flex: none; height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--site); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.start-go:hover { filter: brightness(1.08); }
+.site-shopping .start-go, .site-movies .start-go { color: #111; }
+.start-site .tiles-wrap { margin-top: 18px; }
+.start-site .start-tiles .area-card .area-art { height: 118px !important; }
+:root[data-theme="dark"] .start-card { background: var(--card); color: var(--fg); }
+:root[data-theme="dark"] .start-card .start-mode.on, :root[data-theme="dark"] .start-card .start-search .start-input { color: var(--fg); }
+@media (max-width: 640px) { .start-banner { padding: 26px 10px 30px; border-radius: 0; margin: 0 -16px; } .start-card .start-search { flex-wrap: wrap; } .start-go { flex: 1; } }
+/* Home: the area tiles go wider than the page column, across the screen (as before). */
+.hero > .tiles-wrap { width: min(1640px, calc(100vw - 48px)); position: relative; left: 50%; transform: translateX(-50%); margin-top: 14px; }
+/* Grids and the start: a row that scrolls sideways must not widen the page. */
+.landing > *, .start-site, .tiles-wrap, .frontend-li { min-width: 0; }
+.start-site > #area-tiles-wrap { margin-top: 14px; }

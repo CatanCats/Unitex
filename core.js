@@ -303,6 +303,16 @@ function areaChips(keep = () => true, on) {
   });
 }
 
+// A row of tiles is one line at full size that scrolls sideways; "View all" opens it out to show every tile.
+function viewAll(row, label = "") {
+  const btn = el("button", { type: "button", className: "view-all", textContent: "View all", onclick() {
+    const all = wrap.classList.toggle("all"); btn.textContent = all ? "Show less" : "View all"; check();
+  } });
+  const wrap = el("div", { className: "tiles-wrap" }, el("div", { className: "tiles-head" }, label && el("h3", { textContent: label }), btn), row);
+  const check = () => { btn.hidden = !wrap.classList.contains("all") && row.scrollWidth <= row.clientWidth + 4; };
+  requestAnimationFrame(check); addEventListener("resize", check);
+  return wrap;
+}
 // ---------- settings ----------
 // Stored only in this browser. Keys are sent only to the company they belong to, straight from the browser.
 

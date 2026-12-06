@@ -34,7 +34,11 @@ function renderEngine() {
 
 // One row: what kind of results (All, Images, News…), then the areas with their own pages (Shopping, Houses, Jobs…).
 const AREA_TABS = new Set(["shopping", "jobs", "apps", "travel"]); // these are areas below, not result kinds
-function renderTopics() { $("topics").replaceChildren(...areaChips()); }
+function renderTopics() {
+  const row = $("topics");
+  row.replaceChildren(...areaChips());
+  if (!row.parentElement.classList.contains("tiles-wrap")) { const ph = el("span"); row.replaceWith(ph); ph.replaceWith(viewAll(row)); }
+}
 
 // ---------- areas: Shopping, Houses, Jobs… each in the colours of the site people know it from ----------
 
