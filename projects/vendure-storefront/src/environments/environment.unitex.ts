@@ -1,8 +1,9 @@
 // Unitex build (angular.json "unitex" configuration). The Shop API is answered in the browser
-// (src/unitex/), so apiHost is only used for the home page's hero picture, from Vendure's demo.
+// (src/unitex/). apiHost is only used for the home page's hero picture (Vendure's demo server): left empty, so
+// nothing is fetched from another site; Unitex hides that hero (bridge.js).
 export const environment = {
     production: true,
-    apiHost: 'https://readonlydemo.vendure.io',
+    apiHost: '',
     apiPort: 443,
     shopApiPath: 'shop-api',
     baseHref: '/Unitex/shop/',

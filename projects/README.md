@@ -9,6 +9,7 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 | Translate | [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate) | AGPL-3.0 | `0190ea5` | Its server (the API routes in `pages/api/v1`) is bundled into Unitex Helper by `lingva-helper/` (axios 1.x so it runs on fetch). |
 | AI | [NextChat](https://github.com/ChatGPTNextWeb/NextChat) | MIT | `1d3dc33` | Its own static export (`yarn export`) in `ai/`; it calls AI providers straight from the browser with your own key. |
 | Shopping › Products | [Vendure Angular Storefront](https://github.com/vendurehq/storefront-angular-starter) | MIT | `45b2f4e` | Built with a `unitex` configuration into `shop/` (plain browser files). Vendure's Shop API (its own `schema.graphql`) is answered in the browser from Unitex's product finder: stores are its collections, Store/Condition are its filters, the cart is kept in the browser, and each product links to its store. |
+| Browser games | [Bite Arcade](https://github.com/bite-arcade/bite-arcade) | MIT | `c4bab8c` + live site | Its GitHub copy (here) has no games, so `scripts/build-arcade.py` copies its live site (bite-arcade.com: pages, 483 games, thumbnails) into `arcade/` and takes out its branding, links to its other sites, social/SEO metadata and its Playgama partner ID. The games are Playgama's (and a few other publishers'), loaded in a frame as on the original site. |
 | (not used) | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
 | Shopping | [PriceBuddy](https://github.com/jez500/pricebuddy) | see its LICENSE | see folder | Copied in, not wired in yet. |
 | Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Copied in, not wired in yet. |
@@ -29,6 +30,8 @@ That's the only change. `scripts/build-projects.sh` builds it with Materialious'
   `github.com/glebarez/sqlite` that uses ncruces's pure-Go SQLite in memory. Nothing in Beatbump's go.mod changes.
 
 ## Changes made to NextChat
+- No tracking: NextChat always adds Google Analytics with its own ID (`DEFAULT_GA_ID`); `scripts/build-projects.sh`
+  takes it out of the exported pages.
 
 - `next.config.mjs`: `basePath: process.env.BASE_PATH`, so it can be served under `/Unitex/ai`; and, for the static
   export only, `app/mcp/actions.ts` is swapped for `app/mcp/actions.export.ts`. MCP is a server feature written as
@@ -44,5 +47,7 @@ That's the only change. `scripts/build-projects.sh` builds it with Materialious'
   setup runs its queries against `src/unitex/shop-api.ts` (Vendure's schema with resolvers that read the results
   Unitex's product finder leaves in `sessionStorage["unitex.shop.results"]`) instead of a Vendure server.
 - `src/environments/environment.unitex.ts`: base href; the home page's hero picture still comes from Vendure's demo.
-- Inside Unitex, `bridge.js` hides the storefront's own search bar (Unitex's search bar searches the stores).
+- Inside Unitex, `bridge.js` hides the storefront's own search bar (Unitex's search bar searches the stores), and its
+  Vendure branding: the "FREE storefront starter kit" line, the "Vendure Angular Starter" home banner (whose picture
+  came from Vendure's demo server; `apiHost` is now empty, so nothing is fetched from it), the logo and the GitHub link.
 - Accounts and checkout need a real Vendure server and aren't answered; buying happens at each store.

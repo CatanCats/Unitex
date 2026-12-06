@@ -7,7 +7,7 @@
 # project's server. Run from anywhere: scripts/build-projects.sh [name ...]  (no names = all).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BRIDGE='<script src="/Unitex/bridge.js?v=104"></script>'
+BRIDGE='<script src="/Unitex/bridge.js?v=106"></script>'
 
 inject_bridge() { # $1 = built index.html
   grep -q '/Unitex/bridge.js?v=' "$1" || sed -i "0,/<head>/s||<head>\n\t\t$BRIDGE|" "$1"
@@ -39,6 +39,10 @@ build_nextchat() {
   grep -rlE '"/(masks\.json|audio-processor\.js|serviceWorkerRegister\.js|serviceWorker\.js|site\.webmanifest)"' "$ROOT/ai" |
     xargs -r sed -i -E 's#"/(masks\.json|audio-processor\.js|serviceWorkerRegister\.js|serviceWorker\.js|site\.webmanifest)"#"/Unitex/ai/\1"#g'
   sed -i "s#register('/serviceWorker.js')#register('/Unitex/ai/serviceWorker.js')#" "$ROOT/ai/serviceWorkerRegister.js"
+  # No tracking: NextChat always adds Google Analytics with its own ID (DEFAULT_GA_ID; GA_ID can only change it).
+  # Its <GoogleAnalytics> element in the exported pages becomes null, and its preload link goes.
+  grep -rlE 'gaId|googletagmanager' "$ROOT/ai" --include=*.html --include=*.txt |
+    xargs -r perl -pi -e 's/\[(\\?)"\$\1",\1"\$L\w+\1",null,\{\1"gaId\1":\1"G-\w+\1"\}\]/null/g; s#<link rel="preload" href="https://www\.googletagmanager\.com/[^"]*" as="script"/>##g'
 }
 
 build_vendure() {

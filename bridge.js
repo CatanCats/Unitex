@@ -58,6 +58,11 @@
   // The shop (Vendure's storefront): Unitex's search bar searches the stores, so its own is hidden too.
   if (app === "shop" && window.top !== window)
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "vsf-product-search-bar{display:none!important}" }));
+  // No branding: the storefront's "Get your own FREE storefront starter kit" line and its "Vendure Angular
+  // Starter" home banner (with its picture from Vendure's demo server) are hidden.
+  if (app === "shop")
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
+      "vsf-layout-header p:has(a[href*='storefront-angular-starter']),vsf-home-page>div.relative:first-child,img[alt='Vendure Storefront'],vsf-layout-footer a[href*='github.com/vendure']{display:none!important}" }));
   if (app === "youtube" && ready()) {
     window.materialiousCompanionFetch = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);
     // Materialious's own "backendInUse" setting, chosen before it starts so it skips its Invidious setup page.
