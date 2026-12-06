@@ -466,6 +466,8 @@ Object.assign(PLACE_SOURCES, {
 });
 
 // With the helper, each tab also searches the engines' own sections (Bing News, Google News, …).
+// Blocked news websites (core.js newsBlocked) are left out of every news source's results.
+for (const src of Object.values(NEWS_SOURCES)) { const run = src.run; src.run = async (...a) => (await run.apply(src, a)).filter(x => !newsBlocked(x)); }
 for (const [tabId, sources] of Object.entries({ news: NEWS_SOURCES, images: IMAGE_SOURCES, videos: VIDEO_SOURCES, books: BOOK_SOURCES })) {
   for (const [id, src] of Object.entries(HELPER_VERTICALS[tabId])) sources["helper_" + id] = { ...src, enabled: () => !!helperVersion() };
 }

@@ -265,6 +265,25 @@ const START_MAPS = {
   osm: { name: "OpenStreetMap", kinds: [["mapnik", "Standard"], ["cyclosm", "Cycling"], ["transportmap", "Public transport"], ["hot", "Humanitarian"]],
     url: (at, k) => { const d = 180 / 2 ** at[2]; return `https://www.openstreetmap.org/export/embed.html?bbox=${at[1] - d * 1.6},${at[0] - d * 0.8},${at[1] + d * 1.6},${at[0] + d * 0.8}&layer=${k}`; } },
 };
+// ---------- blocked news websites ----------
+// Websites whose stories never appear in Unitex's news (home feed, News tab): sites known for publishing conspiracy
+// theories, vaccine misinformation and racist content. You can add or remove sites in Settings › News.
+const NEWS_BLOCK_DEFAULT = ["theblaze.com", "breitbart.com", "infowars.com", "naturalnews.com", "thegatewaypundit.com", "zerohedge.com",
+  "childrenshealthdefense.org", "theepochtimes.com", "oann.com", "newsmax.com", "lifesitenews.com", "americanthinker.com", "vdare.com",
+  "amren.com", "stormfront.org", "dailystormer.in", "nationalfile.com", "westernjournal.com", "globalresearch.ca", "mercola.com", "sott.net",
+  "thenewamerican.com", "rumble.com", "bitchute.com", "naturalnews.tv", "humansarefree.com", "thetruthaboutcancer.com", "greatgameindia.com",
+  "summit.news", "rairfoundation.com", "thepeoplesvoice.tv", "newspunch.com", "beforeitsnews.com", "dailyexpose.uk", "expose-news.com"];
+// Names the news feeds give these sites ("TheBlaze", "Breitbart"…), for stories that come without the site's address.
+const NEWS_BLOCK_NAMES = /^(the ?blaze|breitbart( news)?|infowars|natural ?news|the gateway pundit|gateway pundit|zero ?hedge|children'?s health defense|the epoch times|epoch times|one america news( network)?|oann|newsmax|lifesitenews|american thinker|vdare|american renaissance|national file|the western journal|western journal|global research|mercola|the new american|the people'?s voice|news punch|the expose)$/i;
+const newsBlockList = () => store.get("unitex.newsblock", NEWS_BLOCK_DEFAULT);
+function newsBlocked(story) {
+  const list = newsBlockList();
+  const hosts = [story.url, story.link, story.sourceUrl].map(u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } });
+  for (const d of [story.domain, story.source, ...hosts].filter(Boolean).map(x => String(x).toLowerCase().replace(/^www\./, "")))
+    if (list.some(b => d === b || d.endsWith("." + b))) return true;
+  return NEWS_BLOCK_NAMES.test(String(story.source || "").trim()) || NEWS_BLOCK_NAMES.test(String(story.outlet || "").trim());
+}
+
 // ---------- area tiles ----------
 // The big area tiles: on the home page, and on every area's start page before a search (search.js).
 const AREAS = [
@@ -373,6 +392,15 @@ function openSettings(startTab = "search", host) {
         try { for (const k of Object.keys(localStorage)) if (k.startsWith("unitex.area.")) localStorage.removeItem(k); for (const k of Object.keys(sessionStorage)) if (k.startsWith("unitex.shop.")) sessionStorage.removeItem(k); } catch {}
         this.textContent = "Cleared ✓"; } })),
     ],
+    news: () => {
+      const box = el("textarea", { className: "f-input sd-textarea", rows: 12, value: newsBlockList().join("\n"), ariaLabel: "Blocked news websites" });
+      box.oninput = () => store.set("unitex.newsblock", box.value.split(/[\s,]+/).map(x => x.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")).filter(Boolean));
+      return [
+        row("Blocked news websites", "Their stories never appear in the home feed or the News tab. One website per line.", null),
+        box,
+        el("button", { type: "button", className: "btn-ghost", textContent: "Reset to Unitex's list", onclick() { store.set("unitex.newsblock", NEWS_BLOCK_DEFAULT); box.value = NEWS_BLOCK_DEFAULT.join("\n"); } }),
+      ];
+    },
     maps: () => {
       let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "google";
       const kindRow = () => row("Kind of map", "Map, satellite, terrain…", select(START_MAPS[which].kinds, store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0], v => store.set("unitex.maptype." + which, v), "Kind of map"));
@@ -391,7 +419,7 @@ function openSettings(startTab = "search", host) {
   };
   const areaFrame = (src, title) => el("iframe", { className: "sd-area-frame", src, title });
   const TABS_ = [["search", "🔎", "Search"], ["appearance", "🎨", "Appearance"], ["ai", "✨", "AI"], ["chat", "💬", "AI chat"], ["videos", "▶️", "Videos"], ["shopping", "🛍️", "Shopping & areas"],
-    ["maps", "🗺️", "Maps"], ["rewards", "🏆", "Microsoft Rewards"], ["helper", "🧩", "Unitex Helper"]];
+    ["news", "📰", "News"], ["maps", "🗺️", "Maps"], ["rewards", "🏆", "Microsoft Rewards"], ["helper", "🧩", "Unitex Helper"]];
   if (!TABS_.some(t => t[0] === tabNow)) tabNow = "search";
   const draw = () => {
     fill(d,

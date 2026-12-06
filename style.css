@@ -2299,3 +2299,4 @@ body.start-hero-on .rtop .searchbar { visibility: hidden; }
 /* Grids and the start: a row that scrolls sideways must not widen the page. */
 .landing > *, .start-site, .tiles-wrap, .frontend-li { min-width: 0; }
 .start-site > #area-tiles-wrap { margin-top: 14px; }
+.sd-textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: .85rem; margin: 6px 0 10px; }

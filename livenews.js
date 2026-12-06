@@ -197,7 +197,7 @@ function mergeStories(lists) {
   // Fresh first; a story many sources carry rises, but a day-old one doesn't beat this hour's news.
   const now = Date.now() / 1000;
   const score = s => Math.exp(-(now - (s.published || now - 6 * 3600)) / (12 * 3600)) * (1 + 0.3 * (s.via.length - 1));
-  const all = [...byKey.values()].filter(s => !s.published || now - s.published < 48 * 3600).sort((a, b) => score(b) - score(a));
+  const all = [...byKey.values()].filter(s => (!s.published || now - s.published < 48 * 3600) && !newsBlocked(s)).sort((a, b) => score(b) - score(a));
   const per = {}, first = [], later = [];
   for (const s of all) ((per[s.source] = (per[s.source] || 0) + 1) <= 4 ? first : later).push(s);
   return [...first, ...later];
