@@ -43,11 +43,6 @@ const LANDINGS = {
       ["💪", "Fitness", "workout"], ["🗺️", "Maps", "offline maps"], ["🔒", "Privacy", "password manager"], ["🎮", "Games", "games"], ["🧩", "Open source", "open source apps"], ["🤖", "AI tools", "ai assistant"], ["💳", "Finance", "budget"], ["🧘", "Wellbeing", "meditation"], ["🚗", "Driving", "navigation"]],
     rows: () => helperVersion() ? [["Top free iPhone apps", "@apple:top-free"], ["Top sellers on Steam", "@steam"], ["Top paid iPhone apps", "@apple:top-paid"]]
       : [["Popular photo apps", "photo editor"], ["Popular music apps", "music player"]], use: /^(app_appstore|helper_app_googleplay)$/ },
-  games: {
-    title: "Games", sub: () => "Steam, GOG, Epic, Humble and the app stores: prices, sales and what's popular.",
-    cats: [["⚔️", "Action", "action games"], ["🗺️", "Adventure", "adventure games"], ["🧙", "RPG", "rpg games"], ["♟️", "Strategy", "strategy games"], ["🚜", "Simulation", "cosy simulation games"], ["🔫", "Shooter", "shooter games"],
-      ["🧩", "Puzzle", "puzzle games"], ["🧟", "Horror", "horror games"], ["🤝", "Co-op", "co-op games"], ["🎲", "Roguelike", "roguelike games"], ["🏎️", "Racing", "racing games"], ["🆓", "Free to play", "free games"]],
-    rows: () => [["On sale now", "games on sale"], ["Co-op with friends", "co-op games"]] },
   opensource: {
     title: "Alternatives", sub: () => "Free and open-source replacements for the apps you pay for.",
     cats: [["🎨", "Photo & design", "open source photo editor"], ["🎬", "Video & audio", "open source video editor"], ["📄", "Office & notes", "open source office suite"], ["💬", "Chat & meetings", "open source chat"],
@@ -152,7 +147,6 @@ function landingRowEl(topic, title, q, row, opts = {}) {
 }
 function renderLanding(topic) {
   if (topic.id === "apps") return appStore();
-  if (topic.id === "games") return gameStore();
   if (topic.id === "opensource") return altStore();
   const L = LANDINGS[topic.id];
   if (!L) return el("p", { className: "hint mode-empty", textContent: "Set the filters, or type a search above." });
@@ -341,40 +335,7 @@ async function steamTop() {
 // The app store is Flathub's own front end (flathub.js); the old shelves stay if it didn't load.
 const appStore = () => { const box = el("div", { className: "fh-host" }); if (window.renderFlathubHome) renderFlathubHome(box); else box.append(appStoreBody());
   return el("div", { className: "store-page" }, startPage(topicById("apps"), APP_CATEGORIES), box); };
-const gameStore = () => el("div", { className: "store-page" }, startPage(topicById("games"), GAME_GENRES), gameStoreBody());
 const altStore = () => el("div", { className: "store-page" }, startPage(topicById("opensource"), LANDINGS.opensource.cats), altStoreBody());
-
-// The game store, laid out like Steam's front page: featured banners, "On sale", "Top sellers", "New & trending", genres.
-// Steam's own lists need Unitex Helper; CheapShark's deals across Steam, GOG, Epic and Humble work from any website.
-const GAME_GENRES = [["⚔️", "Action", "action games"], ["🗺️", "Adventure", "adventure games"], ["🧙", "RPG", "rpg games"], ["♟️", "Strategy", "strategy games"], ["🚜", "Simulation", "cosy simulation games"], ["🔫", "Shooter", "shooter games"],
-  ["🧩", "Puzzle", "puzzle games"], ["🧟", "Horror", "horror games"], ["🤝", "Co-op", "co-op games"], ["🎲", "Roguelike", "roguelike games"], ["🏎️", "Racing", "racing games"], ["🌱", "Indie", "indie games"]];
-const gameTile = c => c && { title: c.card.name, sub: [c.card.discount, c.card.summary].filter(Boolean).join(" · "), image: c.card.banner || c.card.icon, url: c.url, rating: c.card.rating, price: c.card.price, banner: c.card.banner };
-async function steamList(key) {
-  const d = await readJson(`https://store.steampowered.com/api/featuredcategories?cc=${APP_COUNTRY[regionId] || "us"}&l=en`);
-  const cur = n => n ? `$${(n / 100).toFixed(2)}` : "Free to play";
-  return (d[key]?.items || []).filter(a => a.name && !/^steam (deck|frame|machine|controller)/i.test(a.name)).map(a => ({ title: a.name, url: `https://store.steampowered.com/app/${a.id}/`, image: a.header_image || a.small_capsule_image, banner: a.large_capsule_image || a.header_image,
-    sub: a.discount_percent ? `-${a.discount_percent}% · was ${cur(a.original_price)}` : (a.release_date ? new Date(a.release_date * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : ""), price: cur(a.final_price) }));
-}
-function gameStoreBody() {
-  const redraw = () => { if (!query && topicId === "games" && modeOn) drawCards(); };
-  const helper = !!helperVersion(), go = q => () => searchFor(q);
-  const shark = k => shelfData("games:shark:" + k, () => sharkDeals(k).then(l => l.map(gameTile)), redraw);
-  // Steam's own lists first (Unitex Helper, or the store or a public relay); CheapShark's deals when Steam can't be read.
-  const steam = (k, alt) => shelfData("games:steam:" + k + regionId, () => steamList(k).then(l => l.length ? l : Promise.reject(new Error("empty"))).catch(() => sharkDeals(alt).then(l => l.map(gameTile))), redraw);
-  const sale = steam("specials", "sale"), best = steam("top_sellers", "rating"), fresh = steam("new_releases", "new"), soon = helper ? steam("coming_soon", "new") : null, free = shark("free");
-  return storeLayout([
-    ["🏠 Discover", scrollToId("games-top"), true], ["🏆 Top charts", scrollToId("games-chart")], ["🏷️ On sale", go("games on sale")], ["🆓 Free to play", go("free games")], ["🤝 Co-op", go("co-op games")],
-    "Genres", ...GAME_GENRES.map(([e, name, q]) => [`${e} ${name}`, go(q)])],
-    el("span", { id: "games-top" }),
-    tilesRow("Recently viewed", viewedItems().filter(s => s.topic === "games")),
-    storeHero(best.items.length ? best : sale, "app game"),
-    storeShelf("On sale now", sale, "app game", go("games on sale"), false),
-    storeShelf("Top sellers", best, "app game", go("games"), false),
-    storeShelf("New & trending", fresh, "app game", go("new games"), false),
-    soon && storeShelf("Coming soon", soon, "app game"),
-    storeShelf("Free right now", free, "app game", go("free games"), false),
-    storeChart("games", ["Top sellers", "On sale", "New"], [best, sale, fresh], "app game", redraw));
-}
 
 // The alternatives site, laid out like AlternativeTo: one big "what do you want to replace?" box, the apps people replace most,
 // categories, and shelves of open-source apps from Unitex's own list (Flathub's through the helper).

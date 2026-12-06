@@ -486,7 +486,6 @@ function cardSourcesFor(topic) {
   if (CARD_SOURCES[topic]) out[topic] = CARD_SOURCES[topic];
   if (topic === "jobs") Object.assign(out, jobSourcesFor());
   if (topic === "apps") Object.assign(out, appSourcesFor());
-  if (topic === "games") Object.assign(out, gameSourcesFor());
   if (topic === "opensource") Object.assign(out, altSourcesFor());
   Object.assign(out, sectionSourcesFor(topic));
   const used = topic === "marketplace";
@@ -526,8 +525,7 @@ const TABS = [
     { id: "research", name: "Research papers", kind: "list", sources: PAPER_SOURCES, view: "papers", noun: "papers" }] },
   { id: "jobs",     name: "Jobs",     kind: "web", topic: "jobs", more: true },
   { id: "apps",     name: "Apps",     kind: "web", topic: "apps" },
-  { id: "games",    name: "Games",    kind: "web", topic: "games", more: true },
-  { id: "play",     name: "Browser games", kind: "frontend", app: "arcade", more: true },
+  { id: "games",    name: "Games",    kind: "frontend", app: "arcade", more: true },
   { id: "alternatives", name: "Alternatives", kind: "web", topic: "opensource", more: true },
   { id: "travel",   name: "Travel",   kind: "web", topic: "travel", more: true },
   { id: "translate", name: "Translate", kind: "translate", more: true },
@@ -1141,7 +1139,9 @@ const FRONTENDS = {
   // Shop API is answered in the browser from the results Unitex's product finder leaves in sessionStorage (see prepare).
   shop: { name: "Vendure Storefront", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults },
   // Browser games: Bite Arcade's site with its branding and partner ID taken out (scripts/build-arcade.py → arcade/).
-  arcade: { name: "Browser games", path: () => "" },
+  // It has no search of its own: a search that names one of its categories opens that category.
+  arcade: { name: "Games", path: q => { const c = ["action", "adventure", "arcade", "horror", "hypercasual", "io", "multiplayer", "puzzle", "racing", "shooting", "sports"]
+    .find(c => new RegExp(`\\b${c}\\b`, "i").test(String(q || "").replace(/\.io\b/i, " io "))); return c ? `category/${c}` : ""; } },
   music: { name: "Beatbump", inHelper: "1.22.1", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)

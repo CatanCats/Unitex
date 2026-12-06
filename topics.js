@@ -86,11 +86,6 @@ const TOPICS = [
     "*": [["eventbrite.com"], ["meetup.com", "Meetup", "https://www.meetup.com/find/?keywords={q}"], ["ticketmaster.com"]],
   }},
 
-  { id: "games", name: "Games", hint: "e.g. co-op survival game, or Hades", sites: {
-    "*": [["store.steampowered.com", "Steam", "https://store.steampowered.com/search/?term={q}"], ["gog.com", "GOG", "https://www.gog.com/en/games?query={q}"], ["store.epicgames.com", "Epic Games Store", "https://store.epicgames.com/en-US/browse?q={q}"], ["itch.io", "itch.io", "https://itch.io/search?q={q}"],
-      ["humblebundle.com", "Humble Store", "https://www.humblebundle.com/store/search?search={q}"], ["metacritic.com", "Metacritic", "https://www.metacritic.com/search/{q}/?category=13"], ["howlongtobeat.com", "HowLongToBeat", "https://howlongtobeat.com/?q={q}"], ["ign.com", "IGN", "https://www.ign.com/search?q={q}"]],
-  }},
-
   { id: "learn", name: "Learn", hint: "e.g. learn Python for beginners", sites: {
     "*": [["coursera.org", "Coursera", "https://www.coursera.org/search?query={q}"], ["edx.org"], ["khanacademy.org"], ["youtube.com", "YouTube", "https://www.youtube.com/results?search_query={q}"], ["freecodecamp.org"]],
   }},

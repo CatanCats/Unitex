@@ -138,7 +138,6 @@ const MODES = {
   reviews:     { name: "Reviews",            icon: "★", noun: "rated products" },
   events:      { name: "Events",             icon: "🎟️", noun: "events" },
   apps:        { name: "Apps",               icon: "📱", noun: "apps" },
-  games:       { name: "Games",              icon: "🎮", noun: "games" },
   opensource:  { name: "Alternatives",       icon: "🧩", noun: "alternatives" },
 };
 
@@ -812,7 +811,7 @@ function drawCards() {
     modeOn && listPanel(topic),
     ["shopping", "marketplace", "reviews"].includes(topic.id) && !helperVersion() && el("p", { className: "shop-note" }, "Amazon, eBay, Google Shopping, Bing Shopping and the big stores in your country need ", el("a", { href: "install.html", textContent: "Unitex Helper" }), ". Without it, products only come from store pages found in search results."),
     ["apps", "games", "opensource"].includes(topic.id) && !helperVersion() && el("p", { className: "shop-note" }, topic.id === "opensource" ? "Flathub needs " : "Google Play and Flathub need ", el("a", { href: "install.html", textContent: "Unitex Helper" }),
-      topic.id === "games" ? ". Without it, games come from CheapShark's deals (Steam, GOG, Epic, Humble…), the App Store, and Steam when a public relay answers." : topic.id === "opensource" ? ". Without it, alternatives come from Unitex's own list and GitHub." : ". Without it, apps come from the App Store and Mac App Store, plus Steam, F-Droid and the Microsoft Store when a public relay answers."),
+      topic.id === "opensource" ? ". Without it, alternatives come from Unitex's own list and GitHub." : ". Without it, apps come from the App Store and Mac App Store, plus Steam, F-Droid and the Microsoft Store when a public relay answers."),
     !query ? renderLanding(topic)
       : !shown.length ? el("p", { className: "hint mode-empty", textContent: lastCards.length ? `None of the ${lastCards.length} ${mode.noun} found match every filter. Untick a filter to see more.` : `No ${mode.noun} could be read for this search yet.` }) : null,
     el("div", { className: `xcards ${modeOn ? view : "grid"}${settings.cards === "large" ? "" : " compact"}` }, ...shown.slice(0, limit).map(c => renderCard(c, topic)).filter(Boolean)),
@@ -960,13 +959,6 @@ const TOPIC_FORMS = {
       kind: { type: "seg", label: "Type", options: opt([["", "All"], ["apps", "Apps"], ["games", "Games"]]) } },
     build: v => words(v.license === "open" && "open source", v.license === "free" && "free", v.what || (v.kind === "games" ? "games" : "apps"), v.kind === "games" && v.what && "game", v.platform && `for ${v.platform}`),
     filters: v => ({ ratingSel: v.rating || undefined }) },
-
-  games: { title: "🎮 Find a game", fields: {
-      what: { label: "Game or what it's like", placeholder: "e.g. Hades, or cosy farming sim", wide: true },
-      platform: { type: "seg", label: "Platform", options: opt([["", "All platforms"], ["Windows", "PC"], ["Mac", "Mac"], ["Linux", "Linux"], ["Android", "Android"], ["iPhone & iPad", "iPhone & iPad"]]) },
-      genre: anyOf("Genre", ["Action", "Adventure", "RPG", "Strategy", "Simulation", "Shooter", "Platformer", "Roguelike", "Survival", "Puzzle", "Horror", "Racing", "Sports", "Indie"]),
-      players: anyOf("Players", ["Single-player", "Co-op", "Multiplayer"]) },
-    build: v => words(v.genre?.toLowerCase(), v.players?.toLowerCase(), v.what || "games", v.what && "game", v.platform && `for ${v.platform}`) },
 
   marketplace: { title: "♻️ Find it second-hand", fields: {
       what: { label: "What", placeholder: "e.g. road bike", wide: true },

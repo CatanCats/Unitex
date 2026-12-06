@@ -98,14 +98,6 @@ const START = {
       if (m === "kids") return searchFor(sp("kids", v.what || "apps"));
       heroSubmit("apps", { what: v.what, license: m === "free" ? "free" : m === "paid" ? "paid" : m === "oss" ? "open" : "" });
     } },
-  games: { h1: "Find your next game.", h2: "Steam, GOG, Epic and Humble prices in one place.", colour: ["#1b1464", "#7c4dff"],
-    modes: [["all", "All games", "🎮"], ["top", "Top sellers", "🏆", true], ["sale", "On sale", "🏷️", true], ["new", "New", "🆕", true], ["free", "Free to play", "🆓", true], ["coop", "Co-op", "🤝", true], ["indie", "Indie", "🌱", true]],
-    inputs: () => [["what", "Game or what it's like, e.g. cosy farming sim"]],
-    go(m, v) {
-      const w = { top: "top selling games", sale: "games on sale", new: "new games", free: "free games", coop: "co-op games", indie: "indie games" }[m];
-      if (w) return searchFor(sp(v.what, w));
-      heroSubmit("games", { what: v.what });
-    } },
   opensource: { h1: "Find a free alternative.", h2: "Open-source replacements for the apps you pay for.", colour: ["#0f3d2e", "#2ea043"],
     modes: [["alt", "Alternatives", "🧩"], ["self", "Self-hosted", "🏠", true], ["mobile", "Android", "📱", true], ["dev", "Developer tools", "🛠️", true], ["privacy", "Privacy", "🔒", true]],
     inputs: () => [["replaces", "The app you want to replace, e.g. Photoshop, Notion, Spotify"]],

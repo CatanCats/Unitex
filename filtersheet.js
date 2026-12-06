@@ -41,7 +41,6 @@ const FILTER_SHEETS = {
   events: { title: "Filters", sections: [
     ["Date", "chips", "when"], ["Category", "chips", "category"], ["Price", "chips", "price"], ["Format", "chips", "format"], ["Location", "place", "where"], ["More", "checks", "extras"]] },
   apps: { title: "Filters", sections: [["Platform", "chips", "platform"], ["Type", "chips", "kind"], ["Licence", "chips", "license"]] },
-  games: { title: "Filters", sections: [["Platform", "chips", "platform"], ["Genre", "chips", "genre"], ["Players", "chips", "players"]] },
   opensource: { title: "Filters", sections: [["Replace this app", "text", "replaces"], ["Or what it should do", "text", "what"], ["Runs on", "chips", "platform"], ["Licence", "chips", "lic"], ["More", "checks", "extras"]] },
   learn: { title: "Filters", sections: [["Level", "chips", "level"], ["Format", "chips", "format"], ["More", "checks", "extras"]] },
 };
@@ -49,7 +48,7 @@ const FILTER_SHEETS = {
 const QUICK_PILLS = {
   houses: ["deal", "where", "type", "beds", "min", "max"], jobs: ["where", "classification", "worktype", "listed"], cars: ["deal", "make", "model", "body", "max", "where"],
   shopping: ["brand", "min", "max", "condition", "rating"], marketplace: ["where", "min", "max", "condition"], recipes: ["meal", "cuisine", "diet", "time"], movies: ["kind", "genre", "minRating"],
-  events: ["where", "when", "category", "price"], apps: ["platform", "license", "kind"], games: ["platform", "genre", "players"], opensource: ["replaces", "platform", "lic"],
+  events: ["where", "when", "category", "price"], apps: ["platform", "license", "kind"], opensource: ["replaces", "platform", "lic"],
 };
 
 // What is set now: on a results page the filters of this search; on a front page, the last ones used.
