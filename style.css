@@ -2300,3 +2300,7 @@ body.start-hero-on .rtop .searchbar { visibility: hidden; }
 .landing > *, .start-site, .tiles-wrap, .frontend-li { min-width: 0; }
 .start-site > #area-tiles-wrap { margin-top: 14px; }
 .sd-textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: .85rem; margin: 6px 0 10px; }
+
+/* Apps is plain Flathub: no Unitex tabs or second search above Flathub's own. */
+body.plain-frontend .rtop .searchbar { visibility: hidden; }
+body.plain-frontend #tabs, body.plain-frontend #subtabs { display: none !important; }
