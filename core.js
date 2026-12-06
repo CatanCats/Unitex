@@ -264,7 +264,7 @@ delete settings.keys; delete settings.models; // old online-AI keys are gone
 const saveSettings = () => store.set("unitex.settings", settings);
 const aiEnabled = () => settings.ai !== false;
 
-// Settings: one dialog with a menu down the side, like an app's settings. Appearance changes apply at once; the rest is kept when you press Save.
+// Settings: one dialog with a menu down the side, like an app's settings. Every change is saved in the browser at once; Save reloads the page with it.
 function openSettings(startTab = "appearance") {
   let d = $("settings");
   if (!d) {
@@ -272,7 +272,12 @@ function openSettings(startTab = "appearance") {
     d.addEventListener("click", e => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
-  const draft = JSON.parse(JSON.stringify(settings));
+  // Every change is kept in the browser (localStorage) at once; Save also reloads so everything uses it.
+  const draft = new Proxy(JSON.parse(JSON.stringify(settings)), { set(t, k, v) {
+    t[k] = v;
+    if (k === "region") { if (v && v !== regionId) setRegion(v); } else { settings[k] = v; saveSettings(); }
+    return true;
+  } });
   let tabNow = startTab;
   const helperV = document.documentElement.dataset.unitexHelper;
 
@@ -326,7 +331,6 @@ function openSettings(startTab = "appearance") {
           const { region, ...rest } = draft;
           Object.assign(settings, rest);
           saveSettings();
-          if (region && region !== regionId) setRegion(region);
           location.reload();
         } })));
   };

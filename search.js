@@ -8,7 +8,7 @@ let tab = params.get("tab") || "all";
 let sub = params.get("sub") || "";
 let topicId = "all"; // set from the tab and sub-filter in go()
 // Old links: ?topic=houses → Shopping › Houses, ?tab=places → Maps, ?tab=papers → Books › Research papers.
-const OLD_TOPICS = { houses: ["shopping", "houses"], cars: ["shopping", "cars"], marketplace: ["shopping", "secondhand"], shopping: ["shopping", "products"], reviews: ["shopping", "reviews"],
+const OLD_TOPICS = { houses: ["shopping", "houses"], cars: ["shopping", "cars"], marketplace: ["shopping", "secondhand"], shopping: ["shopping", "products"], reviews: ["shopping", "products"],
   jobs: ["jobs", ""], apps: ["apps", ""], travel: ["travel", ""], recipes: ["all", "recipes"], events: ["all", "events"], movies: ["all", "movies"], learn: ["all", "learn"], opensource: ["alternatives", ""], games: ["games", ""], academic: ["books", "research"] };
 if (params.get("topic") && OLD_TOPICS[params.get("topic")] && !params.get("tab")) [tab, sub] = OLD_TOPICS[params.get("topic")];
 if (tab === "places") tab = "maps";
@@ -357,15 +357,6 @@ const PLACE_SOURCES = {
   }},
 };
 
-const CODE_SOURCES = {
-  github: SOURCES.github,
-  stackoverflow: SOURCES.stackoverflow,
-  npm: { paged: true, name: "npm", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(q)}&size=6&from=${P * 6}`);
-    return (d.objects || []).map(({ package: p }) => ({ title: p.name, url: p.links?.npm || `https://www.npmjs.com/package/${p.name}`, snippet: short(p.description), via: "npm", meta: `v${p.version}` }));
-  }},
-};
-
 // ---------- more image and video sources (they let other websites read them) ----------
 
 Object.assign(IMAGE_SOURCES, {
@@ -506,12 +497,12 @@ const lockedFor = sources => helperVersion() ? [] : Object.entries(sources).filt
 const TABS = [
   { id: "all",      name: "All",      kind: "web", subs: [
     { id: "all", name: "Everything" }, { id: "recipes", name: "Recipes", topic: "recipes" }, { id: "events", name: "Events", topic: "events" },
-    { id: "movies", name: "Movies & TV", topic: "movies" }, { id: "learn", name: "Learn", topic: "learn" }, { id: "opensource", name: "Open source", topic: "opensource" }, { id: "reviews", name: "Reviews", topic: "reviews" }] },
+    { id: "movies", name: "Movies & TV", topic: "movies" }, { id: "learn", name: "Learn", topic: "learn" } ] },
   // AI is NextChat itself (projects/nextchat, its own static export in ai/), shown inside the page.
   { id: "ai",       name: "AI",       kind: "frontend", app: "ai" },
   { id: "shopping", name: "Shopping", kind: "web", shop: true, subs: [
     { id: "products", name: "🛍️ Products", topic: "shopping", kind: "frontend", app: "shop" }, { id: "houses", name: "🏠 Houses", topic: "houses" }, { id: "cars", name: "🚗 Cars", topic: "cars" },
-    { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace" }, { id: "reviews", name: "★ Reviews", topic: "reviews" }] },
+    { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace" }] },
   { id: "images",   name: "Images",   kind: "images", sources: IMAGE_SOURCES, noun: "images" },
   // Videos is Materialious itself (projects/materialious, built into youtube/), shown inside the page.
   { id: "videos",   name: "Videos",   kind: "frontend", app: "youtube" },
@@ -520,17 +511,16 @@ const TABS = [
   { id: "music",    name: "Music",    kind: "frontend", app: "music" },
   { id: "news",     name: "News",     kind: "list",   sources: NEWS_SOURCES, noun: "news stories" },
   { id: "maps",     name: "Maps",     kind: "list",   sources: PLACE_SOURCES, noun: "places" },
-  { id: "books",    name: "Books",    kind: "covers", sources: BOOK_SOURCES, noun: "books", subs: [
-    { id: "all", name: "Books" }, { id: "free", name: "Free to read", free: true }, { id: "learn", name: "Learn", suffix: "textbook" },
-    { id: "research", name: "Research papers", kind: "list", sources: PAPER_SOURCES, view: "papers", noun: "papers" }] },
+  // Books is set up like Shopping: the same shop (shop/), fed by Unitex's book search; research papers stay a list.
+  { id: "books",    name: "Books",    kind: "frontend", app: "shop", shop: true, sources: BOOK_SOURCES, noun: "books", subs: [
+    { id: "all", name: "📚 Books" }, { id: "free", name: "🆓 Free to read", free: true }, { id: "learn", name: "🎓 Learn", suffix: "textbook" },
+    { id: "research", name: "🔬 Research papers", kind: "list", sources: PAPER_SOURCES, view: "papers", noun: "papers" }] },
   { id: "jobs",     name: "Jobs",     kind: "web", topic: "jobs", more: true },
   { id: "apps",     name: "Apps",     kind: "web", topic: "apps" },
   { id: "games",    name: "Games",    kind: "frontend", app: "arcade", more: true },
   { id: "alternatives", name: "Alternatives", kind: "web", topic: "opensource", more: true },
   { id: "travel",   name: "Travel",   kind: "web", topic: "travel", more: true },
   { id: "translate", name: "Translate", kind: "translate", more: true },
-  { id: "code",     name: "Code",     kind: "list", sources: CODE_SOURCES, noun: "results", more: true, subs: [
-    { id: "all", name: "Code" }, { id: "opensource", name: "Open source", kind: "web", topic: "opensource" }] },
 ].filter(t => t.id !== "ai" || aiEnabled());
 if (!TABS.some(t => t.id === tab)) tab = "all";
 // The current tab with its sub-filter applied.
@@ -867,7 +857,7 @@ function renderTabs() {
   const c = cur(), t = TABS.find(x => x.id === tab);
   const box = $("subtabs");
   if (!t.subs || t.id === "all") { box.hidden = true; return; }
-  fill(box, t.shop && el("span", { className: "row-label", textContent: "Shop for" }), ...t.subs.map(s => {
+  fill(box, t.shop && el("span", { className: "row-label", textContent: t.id === "books" ? "Browse" : "Shop for" }), ...t.subs.map(s => {
     const b = el("button", { type: "button", className: "chip sub" + (s.id === c.sub ? " active" : ""), textContent: s.name });
     b.setAttribute("aria-pressed", s.id === c.sub);
     b.onclick = () => { sub = s.id; userPicked = true; go(); };
@@ -1137,7 +1127,7 @@ const FRONTENDS = {
   ai: { name: "NextChat", path: () => "" },
   // Shopping › Products is Vendure's Angular storefront (projects/vendure-storefront, built into shop/); its
   // Shop API is answered in the browser from the results Unitex's product finder leaves in sessionStorage (see prepare).
-  shop: { name: "Vendure Storefront", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults },
+  shop: { name: "Shop", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults, none: c => SHOP_AREAS[c.id === "books" ? "books" : "shopping"].none() },
   // Browser games: Bite Arcade's site with its branding and partner ID taken out (scripts/build-arcade.py → arcade/).
   // It has no search of its own: a search that names one of its categories opens that category.
   arcade: { name: "Games", path: q => { const c = ["action", "adventure", "arcade", "horror", "hypercasual", "io", "multiplayer", "puzzle", "racing", "shooting", "sports"]
@@ -1145,24 +1135,73 @@ const FRONTENDS = {
   music: { name: "Beatbump", inHelper: "1.22.1", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
-// Unitex's product finder (the same stores as before) for the shop.
-async function shopResults(q) {
-  const settled = await settle(cardSourcesFor("shopping"), q);
-  const items = [];
-  for (const { r } of settled) for (const x of r || []) if (x?.url && (x.card?.name || x.title))
-    items.push({ title: x.card?.name || x.title, url: x.url, image: x.image, price: x.card?.price, site: x.card?.site || x.domain, rating: x.card?.rating, reviews: x.card?.reviews, condition: x.card?.condition });
-  try { sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); } catch {}
-  return items.length;
+// The shop (Vendure's storefront, shop/) is the page for Shopping › Products and for Books: what the area finds
+// is left in sessionStorage for its in-browser Shop API (projects/vendure-storefront/src/unitex). With a search:
+// the results, grouped by store. Without one: the area's start page as the shop's home, its shelves (recent
+// searches, "Popular in …") and categories. Shelves are kept for 30 minutes.
+const bookItem = x => x?.url && x.title && { placeholder: "📖", title: x.title, url: x.url, image: x.thumb, price: x.price || (x.free ? "Free" : undefined), site: x.via, rating: x.rating,
+  condition: x.free ? "Free to read" : x.borrow ? "Borrow" : undefined, details: [x.author && `By ${x.author}`, x.year && `Published ${x.year}`].filter(Boolean), cta: x.free || x.borrow ? "Read it at" : "View it at" };
+const productItem = x => x?.url && (x.card?.name || x.title) && { title: x.card?.name || x.title, url: x.url, image: x.image, price: x.card?.price, site: x.card?.site || x.domain,
+  rating: x.card?.rating, reviews: x.card?.reviews, condition: x.card?.condition };
+const BOOK_SHELVES = {
+  all: [["Popular fiction", "bestselling novels"], ["Classics", "classic literature"], ["Science fiction", "science fiction"], ["Biographies", "biography"]],
+  free: [["Free classics", "classic literature"], ["Free adventure", "adventure"], ["Free mysteries", "detective"], ["Free poetry", "poetry"]],
+  learn: [["Programming", "programming"], ["Mathematics", "mathematics"], ["Physics", "physics"], ["Economics", "economics"]],
+};
+const BOOK_CATS = [["🐉", "Fantasy", "fantasy"], ["🔎", "Mystery", "mystery"], ["💘", "Romance", "romance"], ["🚀", "Sci-fi", "science fiction"], ["📜", "History", "history"], ["🧠", "Psychology", "psychology"],
+  ["🍳", "Cooking", "cookbook"], ["🧒", "Children's", "children's books"], ["💼", "Business", "business"], ["🎨", "Art", "art"], ["✍️", "Poetry", "poetry"], ["🧘", "Self-help", "self help"]];
+const SHOP_AREAS = {
+  shopping: { sources: () => cardSourcesFor("shopping"), item: productItem, recent: () => areaSearches("shopping"), recentTitle: q => `Keep shopping for ${q}`,
+    shelves: () => LANDINGS.shopping.rows(), cats: () => LANDINGS.shopping.cats, none: () => helperVersion() ? "No products found." : "Shopping needs Unitex Helper to read the stores." },
+  books: { sources: () => BOOK_SOURCES, item: bookItem, recent: () => store.get("unitex.area.books", []), recentTitle: q => `Because you looked for ${q}`,
+    query: (q, c) => c.suffix ? `${q} ${c.suffix}` : q, keep: (x, c) => !c.free || x.free,
+    shelves: c => BOOK_SHELVES[c.sub] || BOOK_SHELVES.all, cats: () => BOOK_CATS, none: () => "No books found." },
+};
+async function shopFind(area, c, q, limit) {
+  const a = SHOP_AREAS[area];
+  const settled = await settle(a.sources(), a.query ? a.query(q, c) : q);
+  const out = [];
+  for (const { r } of settled) for (const x of r || []) { if (a.keep && !a.keep(x, c)) continue; const it = a.item(x); if (it) out.push(it); }
+  return limit ? out.slice(0, limit) : out;
 }
+async function shopResults(q, c) {
+  const area = c.id === "books" ? "books" : "shopping", a = SHOP_AREAS[area];
+  let items, cats = [];
+  if (q) {
+    if (area === "books") store.set("unitex.area.books", [q, ...a.recent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8));
+    items = await shopFind(area, c, q);
+  } else {
+    const key = `unitex.shop.home.${area}.${c.sub || ""}`, cached = (() => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } })();
+    const shelves = [...a.recent().slice(0, 2).map(r => [a.recentTitle(r), r]), ...a.shelves(c)];
+    if (cached && Date.now() - cached.t < 30 * 60e3 && cached.shelves === JSON.stringify(shelves)) items = cached.items;
+    else {
+      items = (await Promise.all(shelves.map(([name, sq]) => shopFind(area, c, sq, 8).then(l => l.map(it => ({ ...it, group: name })), () => [])))).flat();
+      try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), shelves: JSON.stringify(shelves), items })); } catch {}
+    }
+    cats = a.cats(c).map(([emoji, name, cq]) => ({ name, q: cq, emoji }));
+  }
+  try { sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); sessionStorage.setItem("unitex.shop.cats", JSON.stringify(cats)); } catch {}
+  return items.length || cats.length ? items.length || 1 : 0;
+}
+// The shop's category tiles ask Unitex for that search (bridge.js).
+window.unitexFrontendSearch = q => searchFor(q);
+// A front end is the page: from under Unitex's bar to the bottom of the window, edge to edge.
+function sizeFrontend() {
+  const frame = $("results").querySelector("iframe.frontend");
+  if (frame) frame.style.height = Math.max(320, innerHeight - frame.getBoundingClientRect().top - scrollY) + "px";
+}
+addEventListener("resize", sizeFrontend);
 async function showFrontend(app, q) {
   const f = FRONTENDS[app];
   $("status").textContent = "";
-  if (f.prepare && q) {
-    const id = ++runId;
-    $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: "Searching the stores…" })));
-    const n = await f.prepare(q);
+  let reload = false;
+  if (f.prepare) {
+    const id = ++runId, c = cur();
+    $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : "Searching the stores…" })));
+    const n = await f.prepare(q, c);
     if (id !== runId) return;
-    if (!n) { $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: helperVersion() ? "No products found." : "Shopping needs Unitex Helper to read the stores." }))); return; }
+    if (!n) { $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: f.none(c) }))); return; }
+    reload = true; // new products for the shop: load it afresh
   }
   const path = frontendPath ?? f.path(q);
   frontendPath = null;
@@ -1181,7 +1220,8 @@ async function showFrontend(app, q) {
     frame.dataset.app = app;
     $("results").replaceChildren(el("li", { className: "frontend-li" }, frame));
   }
-  if (frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
+  if (reload || frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
+  sizeFrontend();
 }
 // Open a page of a front end (e.g. a YouTube video in Materialious) from anywhere in Unitex.
 function openFrontend(tabId, path) { frontendPath = path; tab = tabId; sub = ""; userPicked = true; go(); }

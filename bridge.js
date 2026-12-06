@@ -63,6 +63,24 @@
   if (app === "shop")
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
       "vsf-layout-header p:has(a[href*='storefront-angular-starter']),vsf-home-page>div.relative:first-child,img[alt='Vendure Storefront'],vsf-layout-footer a[href*='github.com/vendure']{display:none!important}" }));
+  // The shop's category tiles (Unitex's categories on its home page) run that search in Unitex.
+  if (app === "shop") addEventListener("click", e => {
+    const a = e.target.closest?.('a[href*="/category/find-"]');
+    if (!a || !window.parent?.unitexFrontendSearch) return;
+    const slug = a.getAttribute("href").split("/category/")[1];
+    let cats = []; try { cats = JSON.parse(sessionStorage.getItem("unitex.shop.cats") || "[]"); } catch {}
+    const c = cats.find(c => "find-" + (c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store") === slug);
+    if (c) { e.preventDefault(); e.stopPropagation(); window.parent.unitexFrontendSearch(c.q); }
+  }, true);
+  // One page, not a page in a page: the shop and the games site take Unitex's background (light theme; in the
+  // dark theme they keep their own, since their text is dark).
+  if ((app === "shop" || app === "arcade") && window.top !== window) {
+    try {
+      const bg = getComputedStyle(window.parent.document.body).backgroundColor, m = bg.match(/\d+/g)?.map(Number);
+      if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 160)
+        document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: `html,body{background:${bg}!important}` }));
+    } catch {}
+  }
   if (app === "youtube" && ready()) {
     window.materialiousCompanionFetch = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);
     // Materialious's own "backendInUse" setting, chosen before it starts so it skips its Invidious setup page.
@@ -71,7 +89,7 @@
 
   // Without the helper the front end can't reach its server: say so once, at the top.
   // (The shop needs no helper of its own: Unitex's page reads the stores before opening it.)
-  if (!ready() && app !== "shop") addEventListener("DOMContentLoaded", () => {
+  if (!ready() && app !== "shop" && app !== "arcade") addEventListener("DOMContentLoaded", () => {
     const bar = document.createElement("div");
     bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 14px;background:#fff3cd;color:#222;font:14px system-ui;text-align:center";
     bar.innerHTML = helper()

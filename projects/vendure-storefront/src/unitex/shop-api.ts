@@ -1,11 +1,16 @@
 // Unitex: Vendure's Shop API (the storefront's own schema.graphql), answered in the browser.
-// Products, stores (as collections) and filters come from the results Unitex's product finder leaves in
-// sessionStorage["unitex.shop.results"]; the cart is kept in localStorage. Buying happens at each store.
+// Products come from what the Unitex area that opened the shop (Shopping, Books) found and left in
+// sessionStorage["unitex.shop.results"]: after a search they're grouped by store; on the home page by shelf
+// ("Popular in headphones", "Keep shopping for …"), and sessionStorage["unitex.shop.cats"] adds the area's
+// categories (each opens that search in Unitex). Filters are Store and Condition. The cart is kept in
+// localStorage. Buying (or reading) happens at each site.
 import { buildSchema, GraphQLObjectType } from 'graphql';
 
 import { SHOP_API_SDL } from './schema.generated';
 
-type Item = { title: string; url: string; image?: string; price?: string; site?: string; rating?: number | string; reviews?: number | string; condition?: string };
+type Item = { title: string; url: string; image?: string; price?: string; site?: string; rating?: number | string; reviews?: number | string; condition?: string;
+    group?: string; details?: string[]; cta?: string; placeholder?: string };
+type Cat = { name: string; q: string; emoji?: string };
 
 const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'store';
@@ -16,34 +21,51 @@ function items(): Item[] {
     try { return JSON.parse(sessionStorage.getItem('unitex.shop.results') || '[]'); } catch { return []; }
 }
 // The storefront adds "?preset=…&format=webp" to image addresses; after "#" that's ignored by the store's server.
+const cats = (): Cat[] => { try { return JSON.parse(sessionStorage.getItem('unitex.shop.cats') || '[]'); } catch { return []; } };
+const emojiImage = (e = '🔎') => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#eef0f6"/><text x="150" y="190" font-size="140" text-anchor="middle">${e}</text></svg>`);
 const asset = (id: string, image?: string, name = '') => image ? { __typename: 'Asset', id: 'a' + id, name, width: 800, height: 800, preview: image + '#', focalPoint: null } : null;
 
 const ROOT = { id: 'root', name: '__root_collection__', slug: '__root_collection__' };
+const groupOf = (it: Item) => it.group || it.site || 'Store';
 function collections() {
     const seen = new Map<string, any>();
     for (const it of items()) {
-        const site = it.site || 'Store';
-        if (!seen.has(site)) seen.set(site, { __typename: 'Collection', id: 'c' + hash(site), name: site, slug: slugify(site), description: `Products found at ${esc(site)}`, parent: ROOT, featuredAsset: asset('c' + hash(site), it.image, site), children: [] });
+        const g = groupOf(it);
+        if (!seen.has(g)) seen.set(g, { __typename: 'Collection', id: 'c' + hash(g), name: g, slug: slugify(g), description: it.group ? '' : `Found at ${esc(g)}`, parent: ROOT, featuredAsset: asset('c' + hash(g), it.image, g), children: [] });
     }
     for (const c of seen.values()) c.breadcrumbs = [ROOT, { id: c.id, name: c.name, slug: c.slug }];
+    // The area's categories, in one "Categories" menu (each opens that search in Unitex, see bridge.js).
+    const list = cats();
+    if (list.length) {
+        const top: any = { __typename: 'Collection', id: 'cats', name: 'Categories', slug: 'categories', description: '', parent: ROOT, featuredAsset: asset('cats', emojiImage('🗂️'), 'Categories'), children: [] as any[] };
+        top.breadcrumbs = [ROOT, { id: top.id, name: top.name, slug: top.slug }];
+        const link = { id: top.id, name: top.name, slug: top.slug };
+        for (const c of list) {
+            const slug = 'find-' + slugify(c.name);
+            const col = { __typename: 'Collection', id: 'k' + hash(c.name), name: c.name, slug, description: '', parent: link, featuredAsset: asset('k' + hash(c.name), emojiImage(c.emoji), c.name), children: [], breadcrumbs: [ROOT, link, { id: 'k' + hash(c.name), name: c.name, slug }] };
+            top.children.push(col); seen.set(slug, col);
+        }
+        seen.set('categories', top);
+    }
     return [...seen.values()];
 }
 function product(it: Item) {
     const id = 'u' + hash(it.url);
     const price = cents(it.price);
     const site = it.site || 'Store';
-    const facts = [it.rating ? `Rated ${esc(String(it.rating))}${it.reviews ? ` (${esc(String(it.reviews))} reviews)` : ''}` : '', it.condition ? esc(it.condition) : '', it.price ? `Price at ${esc(site)}: ${esc(it.price)}` : ''].filter(Boolean);
-    const description = `${facts.map(f => `<p>${f}</p>`).join('')}<p><a href="${esc(it.url)}" target="_blank" rel="noopener">View it at ${esc(site)} ↗</a></p>`;
-    const a = asset(id, it.image, it.title);
-    const col = collections().find(c => c.name === site);
+    const facts = [...(it.details || []).map(esc), it.rating ? `Rated ${esc(String(it.rating))}${it.reviews ? ` (${esc(String(it.reviews))} reviews)` : ''}` : '', it.condition ? esc(it.condition) : '', it.price ? `Price at ${esc(site)}: ${esc(it.price)}` : ''].filter(Boolean);
+    const description = `${facts.map(f => `<p>${f}</p>`).join('')}<p><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.cta || 'View it at')} ${esc(site)} ↗</a></p>`;
+    const a = asset(id, it.image || emojiImage(it.placeholder || '🛍️'), it.title);
+    const group = groupOf(it);
+    const col = collections().find(c => c.name === group);
     return {
-        __typename: 'Product', id, slug: id, name: it.title, description, site, price, url: it.url,
+        __typename: 'Product', id, slug: id, name: it.title, description, site, group, price, url: it.url,
         featuredAsset: a, assets: a ? [a] : [], collections: col ? [col] : [],
         facetValueIds: ['s' + hash(site), ...(it.condition ? ['k' + hash(it.condition)] : [])],
         variants: [{ __typename: 'ProductVariant', id: 'v' + id, name: it.title, sku: site, options: [], price, priceWithTax: price }],
     };
 }
-const products = () => items().filter(it => it && it.url && it.title).map(product);
+const products = () => { const seen = new Set<string>(); return items().filter(it => it && it.url && it.title && !seen.has(it.url) && seen.add(it.url)).map(product); };
 const findVariant = (variantId: string) => products().find(p => p.variants[0].id === variantId);
 
 // The cart.
@@ -74,10 +96,10 @@ const Query: Record<string, (args: any) => any> = {
     search: ({ input }) => {
         let list = products();
         const col = input.collectionId || input.collectionSlug ? collections().find(c => c.id === input.collectionId || c.slug === input.collectionSlug) : null;
-        if (col) list = list.filter(p => p.site === col.name);
+        if (col) list = list.filter(p => p.group === col.name);
         const facetValues = new Map<string, any>();
         for (const it of items()) {
-            if (col && (it.site || 'Store') !== col.name) continue;
+            if (col && groupOf(it) !== col.name) continue;
             for (const [prefix, facet, name] of [['s', 'Store', it.site || 'Store'], ['k', 'Condition', it.condition]] as const) {
                 if (!name) continue;
                 const id = prefix + hash(name);

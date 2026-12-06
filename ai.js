@@ -299,16 +299,17 @@ function aiSelect(value, onchange, avail = {}) {
   return s;
 }
 
-// The order to try: the chosen AI first, then the other way as a back-up (Google ↔ one already ready on this computer).
+// The order to try: the chosen AI first, then back-ups of the same kind (online ones, or ones on this computer).
 async function aiChain(first = chosenAi()) {
   if (!aiEnabled()) return { chain: [], avail: {} };
   const { tries, avail } = await pickModel();
   const ready = tries.filter(m => avail[m]?.state === "ready");
   const engines = helperVersion() ? ONLINE_AIS.map(e => e.id) : [];
-  // The chosen AI first. A model chosen by name is used even when it still has to download (with a progress bar);
-  // the other online AIs and the ones already ready on this computer are back-ups.
+  // The chosen AI first. A model chosen by name is used even when it still has to download (with a progress bar).
+  // Back-ups stay the same kind as the choice: an online AI is never swapped for one on this computer (or the
+  // other way round) without you choosing it.
   const lead = aiEngine(first) ? (helperVersion() ? [first] : []) : (avail[first] && avail[first].state !== "no" ? [first] : []);
-  return { chain: [...new Set([...lead, ...engines, ...ready])], avail };
+  return { chain: [...new Set([...lead, ...(aiEngine(first) ? engines : ready)])], avail };
 }
 
 // Runs one way of answering. Returns the text.

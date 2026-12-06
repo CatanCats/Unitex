@@ -2210,5 +2210,8 @@ body.frontend-on .rside, body.frontend-on footer, body.frontend-on .status-row {
 body.frontend-on .rmain { max-width: none; display: block; margin: 0; padding: 0; }
 body.frontend-on #notice { margin: 8px 16px; }
 .frontend-li { list-style: none; }
-iframe.frontend { display: block; width: 100%; height: calc(100vh - 118px); min-height: 480px; border: 0; border-radius: 0; }
+/* A front end is the page: edge to edge under Unitex's bar, down to the bottom of the window (height set by sizeFrontend()). */
+body.frontend-on { overflow: hidden; }
+body.frontend-on main { padding-bottom: 0; }
+iframe.frontend { display: block; width: 100vw; margin-left: calc(50% - 50vw); height: calc(100vh - 118px); border: 0; border-radius: 0; background: var(--bg); }
 .frontend-wait { padding: 24px 16px; }

@@ -64,6 +64,8 @@ def clean(s):
     s = re.sub(r'<a href="/guides/[^"]*">[^<]*</a>', "", s)
     # With the logo gone the header's top row is empty on wide screens (narrow ones keep its menu button).
     s = s.replace("</head>", "<style>@media(min-width:768px){.site-header .header-inner{display:none}}</style>\n</head>", 1)
+    # Unitex's bridge: inside Unitex the games take Unitex's background, so they feel like one page.
+    s = s.replace("<head>", '<head>\n<script src="/Unitex/bridge.js?v=108"></script>', 1)
     # Footer: the site's description, company pages and copyright line.
     s = re.sub(r'\s*<div class="footer-col">\s*<h4>BiteArcade</h4>.*?</div>', "", s, flags=re.S)
     s = re.sub(r'\s*<div class="footer-col">\s*<h4>Company</h4>.*?</div>', "", s, flags=re.S)
@@ -78,7 +80,7 @@ def clean(s):
     s = re.sub(r"\b(?:BiteArcade|Bite Arcade)\b", "Unitex", s)
     s = s.replace("https://bite-arcade.com", "")
     # Served under /Unitex/arcade.
-    s = re.sub(r'((?:href|src)=")/(?!/)', rf"\1{PREFIX}/", s)
+    s = re.sub(r'((?:href|src)=")/(?!/|Unitex/)', rf"\1{PREFIX}/", s)
     s = re.sub(r"url\('/(?!/)", f"url('{PREFIX}/", s)
     s = s.replace("location.href='/", f"location.href='{PREFIX}/")
     return s
