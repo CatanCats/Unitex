@@ -265,6 +265,44 @@ const START_MAPS = {
   osm: { name: "OpenStreetMap", kinds: [["mapnik", "Standard"], ["cyclosm", "Cycling"], ["transportmap", "Public transport"], ["hot", "Humanitarian"]],
     url: (at, k) => { const d = 180 / 2 ** at[2]; return `https://www.openstreetmap.org/export/embed.html?bbox=${at[1] - d * 1.6},${at[0] - d * 0.8},${at[1] + d * 1.6},${at[0] + d * 0.8}&layer=${k}`; } },
 };
+// ---------- area tiles ----------
+// The big area tiles: on the home page, and on every area's start page before a search (search.js).
+const AREAS = [
+  ["shopping", "products", "Shopping", "🛍️", "Amazon, eBay & big stores", "#131921", "#fff", "#febd69"],
+  ["shopping", "houses", "Houses", "🏠", "realestate.com.au, Domain", "#fff", "#2b2b2b", "#e4002b"],
+  ["jobs", "", "Jobs", "💼", "SEEK, Indeed, LinkedIn", "#0d3880", "#fff", "#e60278"],
+  ["shopping", "cars", "Cars", "🚗", "carsales, Drive, Gumtree", "#0b2341", "#fff", "#2368c4"],
+  ["shopping", "secondhand", "Second-hand", "♻️", "Gumtree, eBay, Marketplace", "#3c3241", "#fff", "#72ef36"],
+  ["apps", "", "Apps", "📱", "Google Play, App Store, Steam", "#fff", "#202124", "#01875f"],
+  ["all", "recipes", "Recipes", "🍳", "taste.com.au, RecipeTin Eats", "#fff", "#2b2b2b", "#c8102e"],
+  ["all", "movies", "Movies & TV", "🎬", "IMDb, TVmaze", "#121212", "#fff", "#f5c518"],
+  ["all", "events", "Events", "🎟️", "Eventbrite, Ticketmaster", "#fff", "#1e0a3c", "#d1410c"],
+  ["travel", "", "Travel", "✈️", "Flights, stays, things to do", "#003580", "#fff", "#febb02"],
+  ["games", "", "Games", "🎮", "500+ free browser games", "#1b1464", "#fff", "#7c4dff"],
+  ["alternatives", "", "Alternatives", "🧩", "Free & open-source alternatives", "#0f3d2e", "#fff", "#2ea043"],
+  ["videos", "", "Videos", "▶️", "YouTube", "#0f0f0f", "#fff", "#ff0033"],
+  ["music", "", "Music", "🎵", "YouTube Music", "#1a1a1a", "#fff", "#ff4e45"],
+  ["images", "", "Images", "🖼️", "Images from every engine", "#fff", "#202124", "#4285f4"],
+  ["news", "", "News", "📰", "Google, Bing, Yahoo News and more", "#fff", "#202124", "#1a73e8"],
+  ["maps", "", "Maps", "🗺️", "Google, Bing, OpenStreetMap", "#e8f0e3", "#202124", "#34a853"],
+  ["books", "", "Books", "📚", "Open Library, Google Books, Gutenberg", "#3b2a1a", "#fff", "#e0a44a"],
+  ["ai", "", "AI", "✨", "Chat with AI", "#1e1b4b", "#fff", "#8b5cf6"],
+];
+// Chips in the same row, each with its icon on its site's colour, the sites it reads on hover.
+// keep: which tiles to show (the results page leaves out areas that are switched off); on: the area you're in.
+function areaChips(keep = () => true, on) {
+  return AREAS.filter(keep).map(([tab, sub, name, emoji, from, bg, fg, accent]) => {
+    const empty = !tab; // placeholder tile: nothing behind it yet
+    const a = el(empty ? "span" : "a", { className: "area-card" + (empty ? " empty" : "") + (on && on(tab, sub) ? " on" : ""), title: from, ...(empty ? {} : { href: "search.html?" + new URLSearchParams({ tab, ...(sub ? { sub } : {}) }) }) },
+      el("span", { className: "area-art", ariaHidden: "true" }, el("span", { className: "area-emoji", textContent: emoji })),
+      el("span", { className: "area-name", textContent: name }));
+    a.style.cssText = `--area-bg:${bg};--area-fg:${fg};--area-accent:${accent}`;
+    // Whatever is typed in the search box goes along: "headphones" → Shopping for headphones.
+    if (!empty) a.onclick = () => { const q = $("q").value.trim(); if (q && !/[?&]q=/.test(a.href)) a.href += "&" + new URLSearchParams({ q }); };
+    return a;
+  });
+}
+
 // ---------- settings ----------
 // Stored only in this browser. Keys are sent only to the company they belong to, straight from the browser.
 

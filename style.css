@@ -2228,3 +2228,12 @@ iframe.frontend { display: block; width: 100vw; margin-left: calc(50% - 50vw); h
 .settings-full .sd-main { width: 100%; }
 .settings-full .sd-nav { background: none; }
 .sd-area-frame { display: block; width: 100%; height: calc(100vh - 190px); min-height: 480px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+
+/* An area's start page: the home page's area tiles (smaller) in place of the tabs; the one you're in is marked. */
+.rnav .area-tiles { margin: 4px 0 10px; padding: 4px 2px 6px; gap: 12px; }
+.rnav .area-card { width: 92px; gap: 6px; }
+.rnav .area-art { width: 92px; height: 104px; border-radius: 18px; }
+.rnav .area-emoji { font-size: 2.9rem; }
+.rnav .area-name { font-size: 0.74rem; }
+.area-card.on .area-art { outline: 3px solid var(--accent); outline-offset: 2px; }
+.area-card.on .area-name { color: var(--accent); }

@@ -39,34 +39,6 @@ function renderTopics() { $("topics").replaceChildren(...areaChips()); }
 // ---------- areas: Shopping, Houses, Jobs… each in the colours of the site people know it from ----------
 
 // [tab, sub, name, icon, the sites it reads, tile colour, text colour, accent]
-const AREAS = [
-  ["shopping", "products", "Shopping", "🛍️", "Amazon, eBay & big stores", "#131921", "#fff", "#febd69"],
-  ["shopping", "houses", "Houses", "🏠", "realestate.com.au, Domain", "#fff", "#2b2b2b", "#e4002b"],
-  ["jobs", "", "Jobs", "💼", "SEEK, Indeed, LinkedIn", "#0d3880", "#fff", "#e60278"],
-  ["shopping", "cars", "Cars", "🚗", "carsales, Drive, Gumtree", "#0b2341", "#fff", "#2368c4"],
-  ["shopping", "secondhand", "Second-hand", "♻️", "Gumtree, eBay, Marketplace", "#3c3241", "#fff", "#72ef36"],
-  ["apps", "", "Apps", "📱", "Google Play, App Store, Steam", "#fff", "#202124", "#01875f"],
-  ["all", "recipes", "Recipes", "🍳", "taste.com.au, RecipeTin Eats", "#fff", "#2b2b2b", "#c8102e"],
-  ["all", "movies", "Movies & TV", "🎬", "IMDb, TVmaze", "#121212", "#fff", "#f5c518"],
-  ["all", "events", "Events", "🎟️", "Eventbrite, Ticketmaster", "#fff", "#1e0a3c", "#d1410c"],
-  ["travel", "", "Travel", "✈️", "Flights, stays, things to do", "#003580", "#fff", "#febb02"],
-  ["games", "", "Games", "🎮", "500+ free browser games", "#1b1464", "#fff", "#7c4dff"],
-  ["alternatives", "", "Alternatives", "🧩", "Free & open-source alternatives", "#0f3d2e", "#fff", "#2ea043"],
-];
-// Chips in the same row, each with its icon on its site's colour, the sites it reads on hover.
-function areaChips() {
-  return AREAS.map(([tab, sub, name, emoji, from, bg, fg, accent]) => {
-    const empty = !tab; // placeholder tile: nothing behind it yet
-    const a = el(empty ? "span" : "a", { className: "area-card" + (empty ? " empty" : ""), title: from, ...(empty ? {} : { href: "search.html?" + new URLSearchParams({ tab, ...(sub ? { sub } : {}) }) }) },
-      el("span", { className: "area-art", ariaHidden: "true" }, el("span", { className: "area-emoji", textContent: emoji })),
-      el("span", { className: "area-name", textContent: name }));
-    a.style.cssText = `--area-bg:${bg};--area-fg:${fg};--area-accent:${accent}`;
-    // Whatever is typed in the search box goes along: "headphones" → Shopping for headphones.
-    if (!empty) a.onclick = () => { const q = $("q").value.trim(); if (q) a.href += "&" + new URLSearchParams({ q }); };
-    return a;
-  });
-}
-
 // ---------- custom search ----------
 // "Custom search" under the box opens a full-size "Custom" button beside the Unitex button: pick which
 // engines and indexes Unitex asks. The results page uses the same choice ("unitex.off").

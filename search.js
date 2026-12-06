@@ -851,6 +851,16 @@ function renderTabs() {
   // While a topic from More is open, All isn't underlined; the topic shows next to it.
   if (topicOn) tabsRow[0].setAttribute("aria-selected", "false");
   fill($("tabs"), ...tabsRow, topicOn && topicButton(topicOn), active && tabButton(active), el("div", { className: "more-wrap" }, moreBtn, menu));
+  // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
+  const start = !query;
+  let tiles = $("area-tiles");
+  if (!tiles) { tiles = el("div", { id: "area-tiles", className: "quick area-tiles", ariaLabel: "Areas" }); $("tabs").before(tiles); }
+  $("tabs").hidden = start; tiles.hidden = !start;
+  if (start) tiles.replaceChildren(...areaChips(([t]) => TABS.some(x => x.id === t), (t, s) => t === tab && (!s || s === sub || (!sub && s === TABS.find(x => x.id === t)?.subs?.[0]?.id))).map(a => {
+    a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const u = new URL(a.href); tab = u.searchParams.get("tab"); sub = u.searchParams.get("sub") || ""; userPicked = true; go(); };
+    return a;
+  }));
+  if (start) tiles.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   document.body.dataset.tab = tab;
 
   // The filters under the tab.
