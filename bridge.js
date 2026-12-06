@@ -63,6 +63,29 @@
   if (app === "shop")
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
       "vsf-layout-header p:has(a[href*='storefront-angular-starter']),vsf-home-page>div.relative:first-child,img[alt='Vendure Storefront'],vsf-layout-footer a[href*='github.com/vendure']{display:none!important}" }));
+  // Inside Unitex the shop is the page: no "Sign In" bar (no accounts) and no footer (its Support, Company and
+  // newsletter links lead nowhere).
+  if (app === "shop" && window.top !== window)
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
+      "vsf-layout-header .bg-zinc-100,vsf-account-link,vsf-layout-footer{display:none!important}" }));
+  // The cart is Unitex's Saved list (the shop's Shop API saves what's added): the cart button opens Saved, and
+  // "Add to cart" reads "♡ Save".
+  if (app === "shop" && window.top !== window) {
+    addEventListener("click", e => {
+      if (!e.target.closest?.("vsf-cart-toggle") || !window.parent?.openSavedDrawer) return;
+      e.preventDefault(); e.stopPropagation(); window.parent.openSavedDrawer();
+    }, true);
+    const words = [[/^\s*Add to cart\s*$/, "♡ Save"], [/\bin cart\b/, "saved"]];
+    const relabel = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) for (const [re, to] of words) if (re.test(n.data)) n.data = n.data.replace(re, to); };
+    addEventListener("DOMContentLoaded", () => { relabel(document.body); new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.nodeType === 3 ? relabel(n.parentNode || document.body) : n.nodeType === 1 && relabel(n)))).observe(document.body, { childList: true, subtree: true, characterData: true }); });
+  }
+  // The area's sections in the shop's menu (Products, Houses, Cars…) open that section in Unitex.
+  if (app === "shop") addEventListener("click", e => {
+    const a = e.target.closest?.('a[href*="/category/go-"]');
+    if (!a || !window.parent?.unitexGo) return;
+    const [t, ...s] = a.getAttribute("href").split("/category/go-")[1].split("-");
+    e.preventDefault(); e.stopPropagation(); window.parent.unitexGo(t, s.join("-"));
+  }, true);
   // The shop's category tiles (Unitex's categories on its home page) run that search in Unitex.
   if (app === "shop") addEventListener("click", e => {
     const a = e.target.closest?.('a[href*="/category/find-"]');
@@ -79,6 +102,20 @@
       const bg = getComputedStyle(window.parent.document.body).backgroundColor, m = bg.match(/\d+/g)?.map(Number);
       if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 160)
         document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: `html,body{background:${bg}!important}` }));
+    } catch {}
+  }
+  // Videos (Materialious, Beer CSS) in Unitex's colours and font, so it reads as Unitex's own page.
+  if (app === "youtube" && window.top !== window) {
+    try {
+      const cs = getComputedStyle(window.parent.document.documentElement), v = n => cs.getPropertyValue(n).trim();
+      const map = { "--primary": "--accent", "--on-primary": "--accent-fg", "--primary-container": "--accent-soft", "--on-primary-container": "--fg", "--secondary-container": "--accent-soft",
+        "--on-secondary-container": "--fg", "--background": "--bg", "--on-background": "--fg", "--surface": "--bg", "--on-surface": "--fg", "--surface-variant": "--card-2",
+        "--on-surface-variant": "--muted", "--outline": "--border", "--outline-variant": "--border", "--surface-container-lowest": "--card", "--surface-container-low": "--bg",
+        "--surface-container": "--card-2", "--surface-container-high": "--card-2", "--surface-container-highest": "--card-2" };
+      const vars = Object.entries(map).map(([k, u]) => v(u) && `${k}:${v(u)}!important`).filter(Boolean).join(";");
+      const font = getComputedStyle(window.parent.document.body).fontFamily;
+      document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
+        `:root,body,body.light,body.dark{${vars}}html,body{background:${v("--bg")}!important}body,body *:not(i):not(.material-symbols-outlined){font-family:${font}!important}` }));
     } catch {}
   }
   if (app === "youtube" && ready()) {

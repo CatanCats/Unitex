@@ -2,8 +2,8 @@
 // Products come from what the Unitex area that opened the shop (Shopping, Books) found and left in
 // sessionStorage["unitex.shop.results"]: after a search they're grouped by store; on the home page by shelf
 // ("Popular in headphones", "Keep shopping for …"), and sessionStorage["unitex.shop.cats"] adds the area's
-// categories (each opens that search in Unitex). Filters are Store and Condition. The cart is kept in
-// localStorage. Buying (or reading) happens at each site.
+// categories (each opens that search in Unitex). Filters are Store and Condition. The cart is Unitex's
+// Saved list. Buying (or reading) happens at each site.
 import { buildSchema, GraphQLObjectType } from 'graphql';
 
 import { SHOP_API_SDL } from './schema.generated';
@@ -27,27 +27,46 @@ const asset = (id: string, image?: string, name = '') => image ? { __typename: '
 
 const ROOT = { id: 'root', name: '__root_collection__', slug: '__root_collection__' };
 const groupOf = (it: Item) => it.group || it.site || 'Store';
+// What Unitex left for the shop: the area's name (for Saved), its other sections (menu links that open them in
+// Unitex, see bridge.js) and whether the results are a search (grouped by store) or the home page (by shelf).
+type Nav = { name: string; tab: string; sub: string; emoji?: string };
+const meta = (): { area?: string; nav?: Nav[]; home?: boolean } => { try { return JSON.parse(sessionStorage.getItem('unitex.shop.meta') || '{}'); } catch { return {}; } };
+const area = () => meta().area || 'shopping';
+const menu = (id: string, name: string, slug: string, image: any, parent: any = ROOT) => ({ __typename: 'Collection', id, name, slug, description: '', parent, featuredAsset: image, children: [] as any[], breadcrumbs: [] as any[] });
 function collections() {
-    const seen = new Map<string, any>();
+    const out: any[] = [];
+    // The area's sections (Products, Houses, Cars…; Books, Free to read…), each opening that section in Unitex.
+    for (const n of meta().nav || []) {
+        const c = menu('n' + hash(n.tab + n.sub), n.name, `go-${n.tab}-${n.sub}`, asset('n' + hash(n.name), emojiImage(n.emoji || '🔎'), n.name));
+        c.breadcrumbs = [ROOT, { id: c.id, name: c.name, slug: c.slug }]; out.push(c);
+    }
+    // The results' stores (after a search) or shelves (home page), in one menu.
+    const groups = new Map<string, any>();
+    const top = menu('groups', meta().home ? 'Recommended' : 'Stores', 'all', null);
+    const topLink = { id: top.id, name: top.name, slug: top.slug };
+    top.breadcrumbs = [ROOT, topLink];
     for (const it of items()) {
         const g = groupOf(it);
-        if (!seen.has(g)) seen.set(g, { __typename: 'Collection', id: 'c' + hash(g), name: g, slug: slugify(g), description: it.group ? '' : `Found at ${esc(g)}`, parent: ROOT, featuredAsset: asset('c' + hash(g), it.image, g), children: [] });
+        if (groups.has(g)) continue;
+        const c = { ...menu('c' + hash(g), g, slugify(g), asset('c' + hash(g), it.image, g), topLink), description: it.group ? '' : `Found at ${esc(g)}` };
+        c.breadcrumbs = [ROOT, topLink, { id: c.id, name: c.name, slug: c.slug }];
+        groups.set(g, c); top.children.push(c);
     }
-    for (const c of seen.values()) c.breadcrumbs = [ROOT, { id: c.id, name: c.name, slug: c.slug }];
+    if (groups.size) { top.featuredAsset = [...groups.values()][0].featuredAsset; out.push(top, ...groups.values()); }
     // The area's categories, in one "Categories" menu (each opens that search in Unitex, see bridge.js).
     const list = cats();
     if (list.length) {
-        const top: any = { __typename: 'Collection', id: 'cats', name: 'Categories', slug: 'categories', description: '', parent: ROOT, featuredAsset: asset('cats', emojiImage('🗂️'), 'Categories'), children: [] as any[] };
-        top.breadcrumbs = [ROOT, { id: top.id, name: top.name, slug: top.slug }];
-        const link = { id: top.id, name: top.name, slug: top.slug };
+        const cat = menu('cats', 'Categories', 'categories', asset('cats', emojiImage('🗂️'), 'Categories'));
+        const link = { id: cat.id, name: cat.name, slug: cat.slug };
+        cat.breadcrumbs = [ROOT, link];
+        out.push(cat);
         for (const c of list) {
-            const slug = 'find-' + slugify(c.name);
-            const col = { __typename: 'Collection', id: 'k' + hash(c.name), name: c.name, slug, description: '', parent: link, featuredAsset: asset('k' + hash(c.name), emojiImage(c.emoji), c.name), children: [], breadcrumbs: [ROOT, link, { id: 'k' + hash(c.name), name: c.name, slug }] };
-            top.children.push(col); seen.set(slug, col);
+            const col = menu('k' + hash(c.name), c.name, 'find-' + slugify(c.name), asset('k' + hash(c.name), emojiImage(c.emoji), c.name), link);
+            col.breadcrumbs = [ROOT, link, { id: col.id, name: col.name, slug: col.slug }];
+            cat.children.push(col); out.push(col);
         }
-        seen.set('categories', top);
     }
-    return [...seen.values()];
+    return out;
 }
 function product(it: Item) {
     const id = 'u' + hash(it.url);
@@ -68,19 +87,21 @@ function product(it: Item) {
 const products = () => { const seen = new Set<string>(); return items().filter(it => it && it.url && it.title && !seen.has(it.url) && seen.add(it.url)).map(product); };
 const findVariant = (variantId: string) => products().find(p => p.variants[0].id === variantId);
 
-// The cart.
-type Line = { id: string; variantId: string; name: string; image?: string; unit: number; quantity: number };
-const loadLines = (): Line[] => { try { return JSON.parse(localStorage.getItem('unitex.shop.cart') || '[]'); } catch { return []; } };
-const saveLines = (l: Line[]) => localStorage.setItem('unitex.shop.cart', JSON.stringify(l));
-function order(lines = loadLines()) {
-    const total = lines.reduce((s, l) => s + l.unit * l.quantity, 0);
+// The cart is Unitex's Saved list (localStorage "unitex.saved", the ♡ Saved drawer on every page): adding to the
+// cart saves the item, and each saved item is one line.
+type Saved = { url: string; title: string; image?: string; price?: string; site?: string; topic?: string; facts?: string[]; savedAt?: number };
+const loadSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem('unitex.saved') || '[]'); } catch { return []; } };
+const storeSaved = (l: Saved[]) => { localStorage.setItem('unitex.saved', JSON.stringify(l)); try { (window.parent as any).updateSavedButton?.(); } catch {} };
+const priceOf = (s?: string) => { const m = String(s || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/); return m ? Math.round(parseFloat(m[1]) * 100) : 0; };
+function order(lines = loadSaved()) {
+    const total = lines.reduce((s, l) => s + priceOf(l.price), 0);
     return {
         __typename: 'Order', id: 'cart', code: 'UNITEX', state: 'AddingItems', active: true, updatedAt: new Date().toISOString(), orderPlacedAt: null,
         lines: lines.map(l => ({
-            __typename: 'OrderLine', id: l.id, featuredAsset: asset(l.id, l.image, l.name), unitPrice: l.unit, unitPriceWithTax: l.unit, quantity: l.quantity,
-            linePriceWithTax: l.unit * l.quantity, discountedLinePriceWithTax: l.unit * l.quantity, productVariant: { id: l.variantId, name: l.name }, discounts: [],
+            __typename: 'OrderLine', id: 'l' + hash(l.url), featuredAsset: asset('l' + hash(l.url), l.image, l.title), unitPrice: priceOf(l.price), unitPriceWithTax: priceOf(l.price), quantity: 1,
+            linePriceWithTax: priceOf(l.price), discountedLinePriceWithTax: priceOf(l.price), productVariant: { id: 'v' + hash(l.url), name: l.title }, discounts: [],
         })),
-        totalQuantity: lines.reduce((s, l) => s + l.quantity, 0), subTotal: total, subTotalWithTax: total, total, totalWithTax: total,
+        totalQuantity: lines.length, subTotal: total, subTotalWithTax: total, total, totalWithTax: total,
         shipping: 0, shippingWithTax: 0, shippingLines: [], discounts: [], currencyCode: 'AUD',
     };
 }
@@ -88,7 +109,7 @@ function order(lines = loadLines()) {
 const Query: Record<string, (args: any) => any> = {
     activeChannel: () => ({ id: '1', code: 'unitex', token: 'unitex', currencyCode: 'AUD', defaultLanguageCode: 'en', pricesIncludeTax: true }),
     activeCustomer: () => null,
-    activeOrder: () => loadLines().length ? order() : null,
+    activeOrder: () => loadSaved().length ? order() : null,
     availableCountries: () => [{ id: 'au', code: 'AU', name: 'Australia', enabled: true }],
     collections: () => { const c = collections(); return { items: c, totalItems: c.length }; },
     collection: ({ id, slug }) => collections().find(c => (id && c.id === id) || (slug && c.slug === slug)) || null,
@@ -96,10 +117,10 @@ const Query: Record<string, (args: any) => any> = {
     search: ({ input }) => {
         let list = products();
         const col = input.collectionId || input.collectionSlug ? collections().find(c => c.id === input.collectionId || c.slug === input.collectionSlug) : null;
-        if (col) list = list.filter(p => p.group === col.name);
+        if (col && col.id !== 'groups') list = list.filter(p => p.group === col.name);
         const facetValues = new Map<string, any>();
         for (const it of items()) {
-            if (col && groupOf(it) !== col.name) continue;
+            if (col && col.id !== 'groups' && groupOf(it) !== col.name) continue;
             for (const [prefix, facet, name] of [['s', 'Store', it.site || 'Store'], ['k', 'Condition', it.condition]] as const) {
                 if (!name) continue;
                 const id = prefix + hash(name);
@@ -132,26 +153,17 @@ const Query: Record<string, (args: any) => any> = {
     },
 };
 const Mutation: Record<string, (args: any) => any> = {
-    addItemToOrder: ({ productVariantId, quantity }) => {
-        const p = findVariant(productVariantId);
-        const lines = loadLines();
-        const line = lines.find(l => l.variantId === productVariantId);
-        if (line) line.quantity += quantity;
-        else if (p) lines.push({ id: 'l' + hash(productVariantId), variantId: productVariantId, name: p.name, image: p.featuredAsset?.preview.replace(/#$/, ''), unit: p.price, quantity });
-        else return { __typename: 'OrderModificationError', errorCode: 'ORDER_MODIFICATION_ERROR', message: 'That product is no longer in the results.' };
-        saveLines(lines);
-        return order(lines);
+    addItemToOrder: ({ productVariantId }) => {
+        const p = findVariant(productVariantId), it = p && items().find(i => i.url === p.url);
+        if (!p || !it) return { __typename: 'OrderModificationError', errorCode: 'ORDER_MODIFICATION_ERROR', message: 'That item is no longer in the results.' };
+        const all = loadSaved();
+        if (!all.some(s => s.url === it.url)) all.unshift({ url: it.url, title: it.title, image: it.image, price: it.price, site: it.site, topic: area(), facts: it.details || [], savedAt: Date.now() });
+        storeSaved(all);
+        return order(all);
     },
-    adjustOrderLine: ({ orderLineId, quantity }) => {
-        let lines = loadLines();
-        const line = lines.find(l => l.id === orderLineId);
-        if (line) line.quantity = quantity;
-        lines = lines.filter(l => l.quantity > 0);
-        saveLines(lines);
-        return order(lines);
-    },
-    removeOrderLine: ({ orderLineId }) => { const lines = loadLines().filter(l => l.id !== orderLineId); saveLines(lines); return order(lines); },
-    removeAllOrderLines: () => { saveLines([]); return order([]); },
+    adjustOrderLine: ({ orderLineId, quantity }) => { const all = loadSaved().filter(s => quantity > 0 || 'l' + hash(s.url) !== orderLineId); storeSaved(all); return order(all); },
+    removeOrderLine: ({ orderLineId }) => { const all = loadSaved().filter(s => 'l' + hash(s.url) !== orderLineId); storeSaved(all); return order(all); },
+    removeAllOrderLines: () => { storeSaved([]); return order([]); },
 };
 
 export const shopSchema = buildSchema(SHOP_API_SDL);

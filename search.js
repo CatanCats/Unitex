@@ -496,13 +496,13 @@ const lockedFor = sources => helperVersion() ? [] : Object.entries(sources).filt
 // topic (its sites and cards), add a word to the search ("suffix"), or bring its own sources.
 const TABS = [
   { id: "all",      name: "All",      kind: "web", subs: [
-    { id: "all", name: "Everything" }, { id: "recipes", name: "Recipes", topic: "recipes" }, { id: "events", name: "Events", topic: "events" },
-    { id: "movies", name: "Movies & TV", topic: "movies" }, { id: "learn", name: "Learn", topic: "learn" } ] },
+    { id: "all", name: "Everything" }, { id: "recipes", name: "Recipes", topic: "recipes", kind: "frontend", app: "shop" }, { id: "events", name: "Events", topic: "events", kind: "frontend", app: "shop" },
+    { id: "movies", name: "Movies & TV", topic: "movies", kind: "frontend", app: "shop" }, { id: "learn", name: "Learn", topic: "learn" } ] },
   // AI is NextChat itself (projects/nextchat, its own static export in ai/), shown inside the page.
   { id: "ai",       name: "AI",       kind: "frontend", app: "ai" },
   { id: "shopping", name: "Shopping", kind: "web", shop: true, subs: [
-    { id: "products", name: "🛍️ Products", topic: "shopping", kind: "frontend", app: "shop" }, { id: "houses", name: "🏠 Houses", topic: "houses" }, { id: "cars", name: "🚗 Cars", topic: "cars" },
-    { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace" }] },
+    { id: "products", name: "🛍️ Products", topic: "shopping", kind: "frontend", app: "shop" }, { id: "houses", name: "🏠 Houses", topic: "houses", kind: "frontend", app: "shop" }, { id: "cars", name: "🚗 Cars", topic: "cars", kind: "frontend", app: "shop" },
+    { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace", kind: "frontend", app: "shop" }] },
   { id: "images",   name: "Images",   kind: "images", sources: IMAGE_SOURCES, noun: "images" },
   // Videos is Materialious itself (projects/materialious, built into youtube/), shown inside the page.
   { id: "videos",   name: "Videos",   kind: "frontend", app: "youtube" },
@@ -856,7 +856,8 @@ function renderTabs() {
   // The filters under the tab.
   const c = cur(), t = TABS.find(x => x.id === tab);
   const box = $("subtabs");
-  if (!t.subs || t.id === "all") { box.hidden = true; return; }
+  // No row of sections under the tabs: an area's sections are links in its own menu (the shop's, see shopResults).
+  if (true) { box.hidden = true; return; }
   fill(box, t.shop && el("span", { className: "row-label", textContent: t.id === "books" ? "Browse" : "Shop for" }), ...t.subs.map(s => {
     const b = el("button", { type: "button", className: "chip sub" + (s.id === c.sub ? " active" : ""), textContent: s.name });
     b.setAttribute("aria-pressed", s.id === c.sub);
@@ -1127,7 +1128,7 @@ const FRONTENDS = {
   ai: { name: "NextChat", path: () => "" },
   // Shopping › Products is Vendure's Angular storefront (projects/vendure-storefront, built into shop/); its
   // Shop API is answered in the browser from the results Unitex's product finder leaves in sessionStorage (see prepare).
-  shop: { name: "Shop", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults, none: c => SHOP_AREAS[c.id === "books" ? "books" : "shopping"].none() },
+  shop: { name: "Shop", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults, none: c => shopArea(c).none() },
   // Browser games: Bite Arcade's site with its branding and partner ID taken out (scripts/build-arcade.py → arcade/).
   // It has no search of its own: a search that names one of its categories opens that category.
   arcade: { name: "Games", path: q => { const c = ["action", "adventure", "arcade", "horror", "hypercasual", "io", "multiplayer", "puzzle", "racing", "shooting", "sports"]
@@ -1141,8 +1142,21 @@ let frontendPath = null; // a page inside the front end to open next (a watch pa
 // searches, "Popular in …") and categories. Shelves are kept for 30 minutes.
 const bookItem = x => x?.url && x.title && { placeholder: "📖", title: x.title, url: x.url, image: x.thumb, price: x.price || (x.free ? "Free" : undefined), site: x.via, rating: x.rating,
   condition: x.free ? "Free to read" : x.borrow ? "Borrow" : undefined, details: [x.author && `By ${x.author}`, x.year && `Published ${x.year}`].filter(Boolean), cta: x.free || x.borrow ? "Read it at" : "View it at" };
-const productItem = x => x?.url && (x.card?.name || x.title) && { title: x.card?.name || x.title, url: x.url, image: x.image, price: x.card?.price, site: x.card?.site || x.domain,
-  rating: x.card?.rating, reviews: x.card?.reviews, condition: x.card?.condition };
+// One item from any area's card: a product, home, car, listing, recipe, event or show.
+const productItem = (x, emoji = "🛍️") => {
+  const k = x?.card || {};
+  const title = k.name || k.address || k.role || x?.title;
+  if (!x?.url || !title) return null;
+  const details = [
+    k.kind === "house" && [k.beds && `${k.beds} bed`, k.baths && `${k.baths} bath`, k.cars && `${k.cars} car`].filter(Boolean).join(" · "), k.type, k.area,
+    k.year && `${k.year}`, k.km && `${k.km} ${k.kmUnit || "km"}`, k.gearbox, k.fuel, k.body,
+    k.when && `When: ${k.when}`, k.venue, k.place,
+    k.time && `Takes ${k.time}`, k.cuisine, k.category,
+    k.years, k.network, Array.isArray(k.genres) && k.genres.join(", "), k.summary,
+  ].filter(v => v && typeof v === "string");
+  return { title, url: x.url, image: x.image || k.big, price: k.price, site: k.site || x.domain || x.via, rating: k.rating || k.stars, reviews: k.reviews, condition: k.condition || (typeof k.deal === "string" && k.deal[0].toUpperCase() + k.deal.slice(1)),
+    details, placeholder: emoji, cta: k.kind === "recipe" ? "Get the recipe at" : k.kind === "event" ? "Tickets at" : k.kind === "show" ? "More at" : "View it at" };
+};
 const BOOK_SHELVES = {
   all: [["Popular fiction", "bestselling novels"], ["Classics", "classic literature"], ["Science fiction", "science fiction"], ["Biographies", "biography"]],
   free: [["Free classics", "classic literature"], ["Free adventure", "adventure"], ["Free mysteries", "detective"], ["Free poetry", "poetry"]],
@@ -1151,36 +1165,57 @@ const BOOK_SHELVES = {
 const BOOK_CATS = [["🐉", "Fantasy", "fantasy"], ["🔎", "Mystery", "mystery"], ["💘", "Romance", "romance"], ["🚀", "Sci-fi", "science fiction"], ["📜", "History", "history"], ["🧠", "Psychology", "psychology"],
   ["🍳", "Cooking", "cookbook"], ["🧒", "Children's", "children's books"], ["💼", "Business", "business"], ["🎨", "Art", "art"], ["✍️", "Poetry", "poetry"], ["🧘", "Self-help", "self help"]];
 const SHOP_AREAS = {
-  shopping: { sources: () => cardSourcesFor("shopping"), item: productItem, recent: () => areaSearches("shopping"), recentTitle: q => `Keep shopping for ${q}`,
-    shelves: () => LANDINGS.shopping.rows(), cats: () => LANDINGS.shopping.cats, none: () => helperVersion() ? "No products found." : "Shopping needs Unitex Helper to read the stores." },
   books: { sources: () => BOOK_SOURCES, item: bookItem, recent: () => store.get("unitex.area.books", []), recentTitle: q => `Because you looked for ${q}`,
     query: (q, c) => c.suffix ? `${q} ${c.suffix}` : q, keep: (x, c) => !c.free || x.free,
     shelves: c => BOOK_SHELVES[c.sub] || BOOK_SHELVES.all, cats: () => BOOK_CATS, none: () => "No books found." },
 };
-async function shopFind(area, c, q, limit) {
-  const a = SHOP_AREAS[area];
-  const settled = await settle(a.sources(), a.query ? a.query(q, c) : q);
+// Every other area in the shop (Products, Houses, Cars, Second-hand, Recipes, Events, Movies & TV) is its topic:
+// its readers (cardSourcesFor), its own searches, and its start page's shelves and categories (LANDINGS).
+const SHOP_WORDS = { shopping: ["🛍️", "Keep shopping for", "products"], houses: ["🏠", "Homes like", "homes"], cars: ["🚗", "More like", "cars"], marketplace: ["♻️", "Keep looking for", "listings"],
+  recipes: ["🍳", "More", "recipes"], events: ["🎟️", "More", "events"], movies: ["🎬", "More like", "shows"] };
+const MOVIE_SHELVES = [["Streaming today", "@tvmaze:web"], ["On TV today", "@tvmaze:tv"], ["Top rated movies", "best movies of all time"], ["Popular TV", "popular tv series"]];
+function shopArea(c) {
+  if (c.id === "books") return SHOP_AREAS.books;
+  const t = c.topic, L = LANDINGS[t] || LANDINGS.shopping, [emoji, again, noun] = SHOP_WORDS[t] || SHOP_WORDS.shopping;
+  const val = v => typeof v === "function" ? v() : v;
+  return { sources: () => cardSourcesFor(t), item: x => productItem(x, emoji), recent: () => areaSearches(t), recentTitle: q => `${again} ${q}`, use: L.use,
+    shelves: () => t === "movies" ? MOVIE_SHELVES : L.rows(), cats: () => val(L.cats) || [],
+    none: () => helperVersion() ? `No ${noun} found.` : `${c.subName || c.name} needs Unitex Helper to read the sites.` };
+}
+async function shopFind(a, c, q, limit, use) {
+  if (SPECIAL_ROWS[q]) { const out = (await SPECIAL_ROWS[q]().catch(() => [])).map(x => a.item(x)).filter(Boolean); return limit ? out.slice(0, limit) : out; }
+  let sources = a.sources();
+  if (use) { const some = Object.fromEntries(Object.entries(sources).filter(([id]) => use.test(id))); if (Object.keys(some).length) sources = some; }
+  const settled = await settle(sources, a.query ? a.query(q, c) : q);
   const out = [];
   for (const { r } of settled) for (const x of r || []) { if (a.keep && !a.keep(x, c)) continue; const it = a.item(x); if (it) out.push(it); }
   return limit ? out.slice(0, limit) : out;
 }
+// The area's sections, shown as the first links of the shop's menu (bridge.js opens them in Unitex).
+const shopNav = c => {
+  const t = TABS.find(x => x.id === c.id);
+  if (c.id === "all") return [];
+  return (t?.subs || []).map(s => { const [emoji, ...name] = s.name.split(" "); return { name: name.join(" ") || s.name, emoji, tab: t.id, sub: s.id }; });
+};
+window.unitexGo = (t, s) => { tab = t; sub = s; userPicked = true; go(); };
 async function shopResults(q, c) {
-  const area = c.id === "books" ? "books" : "shopping", a = SHOP_AREAS[area];
+  const a = shopArea(c), area = c.id === "books" ? "books" : c.topic;
   let items, cats = [];
   if (q) {
     if (area === "books") store.set("unitex.area.books", [q, ...a.recent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8));
-    items = await shopFind(area, c, q);
+    else rememberAreaSearch(area, q);
+    items = await shopFind(a, c, q);
   } else {
     const key = `unitex.shop.home.${area}.${c.sub || ""}`, cached = (() => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } })();
     const shelves = [...a.recent().slice(0, 2).map(r => [a.recentTitle(r), r]), ...a.shelves(c)];
     if (cached && Date.now() - cached.t < 30 * 60e3 && cached.shelves === JSON.stringify(shelves)) items = cached.items;
     else {
-      items = (await Promise.all(shelves.map(([name, sq]) => shopFind(area, c, sq, 8).then(l => l.map(it => ({ ...it, group: name })), () => [])))).flat();
+      items = (await Promise.all(shelves.map(([name, sq, use]) => shopFind(a, c, sq, 8, use || a.use).then(l => l.map(it => ({ ...it, group: name })), () => [])))).flat();
       try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), shelves: JSON.stringify(shelves), items })); } catch {}
     }
     cats = a.cats(c).map(([emoji, name, cq]) => ({ name, q: cq, emoji }));
   }
-  try { sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); sessionStorage.setItem("unitex.shop.cats", JSON.stringify(cats)); } catch {}
+  try { sessionStorage.setItem("unitex.shop.meta", JSON.stringify({ area: area === "books" ? "books" : area, nav: shopNav(c), home: !q })); sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); sessionStorage.setItem("unitex.shop.cats", JSON.stringify(cats)); } catch {}
   return items.length || cats.length ? items.length || 1 : 0;
 }
 // The shop's category tiles ask Unitex for that search (bridge.js).
@@ -1197,7 +1232,7 @@ async function showFrontend(app, q) {
   let reload = false;
   if (f.prepare) {
     const id = ++runId, c = cur();
-    $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : "Searching the stores…" })));
+    $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : c.id === "shopping" && c.sub === "products" ? "Searching the stores…" : `Finding ${c.noun || (c.subName || c.name).replace(/^\S+ /, "").toLowerCase()}…` })));
     const n = await f.prepare(q, c);
     if (id !== runId) return;
     if (!n) { $("results").replaceChildren(el("li", { className: "frontend-li" }, el("p", { className: "hint frontend-wait", textContent: f.none(c) }))); return; }
