@@ -1139,7 +1139,7 @@ const FRONTENDS = {
   // Shopping › Products is Vendure's Angular storefront (projects/vendure-storefront, built into shop/); its
   // Shop API is answered in the browser from the results Unitex's product finder leaves in sessionStorage (see prepare).
   shop: { name: "Vendure Storefront", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults },
-  music: { name: "Beatbump", inHelper: "1.22.0", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
+  music: { name: "Beatbump", inHelper: "1.22.1", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
 // Unitex's product finder (the same stores as before) for the shop.

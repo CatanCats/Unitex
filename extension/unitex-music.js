@@ -1,4 +1,4 @@
-// Unitex glue for Beatbump's front end (index.html, _app/ … copied from Beatbump's published image).
+// Unitex glue for Beatbump's front end (index.html, bb_app/ (its _app/, renamed: Chrome refuses top-level names starting with "_") … copied from Beatbump's published image).
 // Beatbump expects to be the whole site and to have its server at /api/v1: here the site is this extension,
 // and its server is Beatbump's own Go server in the helper (beatbump.wasm, see background.js).
 (() => {
