@@ -63,11 +63,11 @@
   if (app === "shop")
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
       "vsf-layout-header p:has(a[href*='storefront-angular-starter']),vsf-home-page>div.relative:first-child,img[alt='Vendure Storefront'],vsf-layout-footer a[href*='github.com/vendure']{display:none!important}" }));
-  // Inside Unitex the shop is the page: no "Sign In" bar (no accounts) and no footer (its Support, Company and
-  // newsletter links lead nowhere).
+  // Inside Unitex the shop is the page: no header bar (its "Sign In" bar, menu and cart: the sections and
+  // categories are tiles on its home page, the cart is Unitex's ♡ Saved) and no footer.
   if (app === "shop" && window.top !== window)
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
-      "vsf-layout-header .bg-zinc-100,vsf-account-link,vsf-layout-footer{display:none!important}" }));
+      "vsf-layout-header,vsf-collections-menu-mobile,vsf-layout-footer{display:none!important}" }));
   // The cart is Unitex's Saved list (the shop's Shop API saves what's added): the cart button opens Saved, and
   // "Add to cart" reads "♡ Save".
   if (app === "shop" && window.top !== window) {
@@ -117,6 +117,16 @@
       document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
         `:root,body,body.light,body.dark{${vars}}html,body{background:${v("--bg")}!important}body,body *:not(i):not(.material-symbols-outlined){font-family:${font}!important}` }));
     } catch {}
+  }
+  // Settings › Videos opens Materialious's own settings dialog (youtube/#unitex-settings).
+  if (app === "youtube" && location.hash === "#unitex-settings") {
+    const t = setInterval(() => {
+      const d = document.querySelector("#dialog-settings");
+      if (!d || typeof window.ui !== "function") return;
+      clearInterval(t);
+      if (!d.open) window.ui("#dialog-settings");
+    }, 300);
+    setTimeout(() => clearInterval(t), 20000);
   }
   if (app === "youtube" && ready()) {
     window.materialiousCompanionFetch = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);

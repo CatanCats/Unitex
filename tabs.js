@@ -175,17 +175,24 @@ function mapFor(p) {
   return MAPS.find(m => m.id === mapId).url(p, [s, n, w, e], pad);
 }
 
-// The Maps tab before a search: just a map of where you are, filling the page, with a small switch in
-// its corner for the kind of map (like the maps sites' layers button).
-const START_MAPS = [["m", "Map"], ["k", "Satellite"], ["h", "Hybrid"], ["p", "Terrain"]];
+// The Maps tab before a search: just a map of where you are, filling the page edge to edge, with a switch in its
+// corner (like the maps sites' layers button) for which map and which kind of it. Both are remembered.
 function mapsHome() {
-  const place = (typeof homePlace === "function" && homePlace()) || "Australia";
-  let type = store.get("unitex.maptype", "m");
-  const src = () => `https://maps.google.com/maps?q=${encodeURIComponent(place)}&t=${type}&z=${recentPlaces?.().length ? 12 : 4}&output=embed`;
-  const frame = el("iframe", { className: "map-start-frame", title: "Map", src: src(), referrerPolicy: "no-referrer-when-downgrade", allowFullscreen: true });
-  const sel = el("select", { className: "map-type", ariaLabel: "Kind of map" }, ...START_MAPS.map(([t, name]) => el("option", { value: t, textContent: name, selected: t === type })));
-  sel.onchange = () => { type = sel.value; store.set("unitex.maptype", type); frame.src = src(); };
-  return el("div", { className: "map-start" }, frame, sel);
+  const place = typeof homePlace === "function" && recentPlaces?.().length ? homePlace() : "";
+  let at = CAPITAL_AT[regionId] || CAPITAL_AT["*"];
+  let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "google";
+  let kind = store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0];
+  const frame = el("iframe", { className: "map-start-frame frontend", title: "Map", referrerPolicy: "no-referrer-when-downgrade", allowFullscreen: true });
+  const show = () => { frame.src = START_MAPS[which].url(at, kind, place); };
+  const kinds = el("select", { className: "map-type", ariaLabel: "Kind of map" });
+  const fillKinds = () => kinds.replaceChildren(...START_MAPS[which].kinds.map(([v, t]) => el("option", { value: v, textContent: t, selected: v === kind })));
+  const maps = el("select", { className: "map-type", ariaLabel: "Which map" }, ...Object.entries(START_MAPS).map(([id, m]) => el("option", { value: id, textContent: m.name, selected: id === which })));
+  maps.onchange = () => { which = maps.value; store.set("unitex.startmap", which); kind = store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0]; fillKinds(); show(); };
+  kinds.onchange = () => { kind = kinds.value; store.set("unitex.maptype." + which, kind); show(); };
+  fillKinds(); show();
+  // A searched place: Google finds it by name; the others need its position.
+  if (place) getJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=jsonv2&limit=1`, 5000).then(([r]) => { if (r) { at = [+r.lat, +r.lon, 12]; if (which !== "google") show(); } }).catch(() => {});
+  return el("div", { className: "map-start" }, frame, el("div", { className: "map-layers" }, maps, kinds));
 }
 
 // No places could be read: the map still shows the search itself (Google's map finds "cafes in brisbane").

@@ -46,4 +46,4 @@ function lookPanel() {
 const openLook = () => openSettings("appearance");
 
 applyLook();
-$("theme")?.before(el("button", { id: "look-btn", type: "button", className: "icon-btn", ariaLabel: "Make Unitex yours", title: "Colours and layout", textContent: "🎨", onclick: openLook }));
+

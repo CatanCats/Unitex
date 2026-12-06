@@ -1123,7 +1123,13 @@ let savedRegion = null;
 // Each is served from its own folder and shown in a frame under Unitex's header and tabs.
 // path(q) is the project's own address for a search; Unitex Helper is their server (bridge.js).
 const FRONTENDS = {
-  youtube: { name: "Materialious", path: q => q ? `search/${encodeURIComponent(q)}` : "" },
+  // With the YouTube backend Materialious's home is its Subscriptions page, empty until you subscribe (its Home
+  // button still opens it); before a search Videos opens recommended videos instead: more of what you last searched for, or what's trending.
+  youtube: { name: "Materialious", path: q => {
+    const recent = store.get("unitex.area.videos", []);
+    if (q) { store.set("unitex.area.videos", [q, ...recent.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8)); return `search/${encodeURIComponent(q)}`; }
+    return `search/${encodeURIComponent(recent[0] || "trending")}`;
+  } },
   // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
   ai: { name: "NextChat", path: () => "" },
   // Shopping › Products is Vendure's Angular storefront (projects/vendure-storefront, built into shop/); its
@@ -1335,7 +1341,7 @@ async function go() {
     if (draw) draw(query, host); else fill(host, el("p", { className: "hint", textContent: "This area didn't load. Reload the page." }));
     return;
   }
-  if (!query && c.view === "maps") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "places-li" }, mapsHome())); return; }
+  if (!query && c.view === "maps") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "places-li" }, mapsHome())); document.body.classList.add("frontend-on"); sizeFrontend(); return; }
   if (!query && c.view === "books") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "store-li" }, bookStore())); return; }
   if (!query) { $("status").textContent = modeOn ? "" : TOPIC_FORMS[topicId] && c.kind === "web" ? "Fill in the form above, or type a search." : c.shop ? "Type what you want to buy: Unitex searches every store at once." : "Type something to search."; return; }
   const id = ++runId;

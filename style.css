@@ -1368,7 +1368,8 @@ body[data-look="jobs"] .xcard.job { border-left-width: 3px; }
 /* ---------- Maps: the start map and the places list ---------- */
 .map-start { position: relative; }
 .map-start-frame { display: block; width: 100%; height: calc(100vh - 210px); min-height: 420px; border: 0; border-radius: 14px; background: var(--card-2); }
-.map-type { position: absolute; right: 12px; bottom: 28px; height: 32px; padding: 0 28px 0 10px; border: 0; border-radius: 8px; background: #fff; color: #202124; font: inherit; font-size: 0.8rem; font-weight: 600; box-shadow: 0 1px 6px rgb(0 0 0 / 0.3); cursor: pointer; }
+.map-layers { position: fixed; right: 16px; bottom: 28px; z-index: 3; display: flex; gap: 8px; }
+.map-type { height: 32px; padding: 0 28px 0 10px; border: 0; border-radius: 8px; background: #fff; color: #202124; font: inherit; font-size: 0.8rem; font-weight: 600; box-shadow: 0 1px 6px rgb(0 0 0 / 0.3); cursor: pointer; }
 body.maps-start .rmain { grid-template-columns: minmax(0, 1fr) !important; }
 body.maps-start .rside { display: none; }
 .place-pick { display: flex; flex-direction: row; gap: 10px; align-items: flex-start; text-align: left; }
@@ -2220,3 +2221,10 @@ iframe.frontend { display: block; width: 100vw; margin-left: calc(50% - 50vw); h
 .rtop, body[data-look] .rtop { border-bottom: 0; padding-bottom: 4px; }
 .rnav { padding-top: 0; }
 .rtabs { margin-top: 0; border-bottom: 0; }
+
+/* The Settings page (settings.html): the settings fill the page, with their menu down the side. */
+.settings-title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.settings-full { display: flex; max-width: 1180px; margin: 0 auto; min-height: calc(100vh - 70px); }
+.settings-full .sd-main { width: 100%; }
+.settings-full .sd-nav { background: none; }
+.sd-area-frame { display: block; width: 100%; height: calc(100vh - 190px); min-height: 480px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }

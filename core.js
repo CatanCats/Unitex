@@ -255,6 +255,16 @@ async function aiWarmUp() {
 }
 for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, aiWarmUp, { capture: true });
 
+// The maps the Maps tab can start on (tabs.js mapsHome; chosen there or in Settings › Maps).
+const CAPITAL_AT = { AU: [-33.87, 151.21, 4], NZ: [-36.85, 174.76, 5], UK: [51.51, -0.13, 5], US: [40.71, -74.0, 4], CA: [43.65, -79.38, 4], "*": [0, 0, 2] };
+const START_MAPS = {
+  google: { name: "Google Maps", kinds: [["m", "Map"], ["k", "Satellite"], ["h", "Hybrid"], ["p", "Terrain"]],
+    url: (at, k, place) => `https://maps.google.com/maps?q=${encodeURIComponent(place || `${at[0]},${at[1]}`)}&t=${k}&z=${at[2]}&output=embed` },
+  bing: { name: "Bing Maps", kinds: [["r", "Road"], ["a", "Aerial"], ["h", "Hybrid"]],
+    url: (at, k) => `https://www.bing.com/maps/embed?h=800&w=1600&cp=${at[0]}~${at[1]}&lvl=${at[2]}&typ=d&sty=${k}&src=SHELL&FORM=MBEDV8` },
+  osm: { name: "OpenStreetMap", kinds: [["mapnik", "Standard"], ["cyclosm", "Cycling"], ["transportmap", "Public transport"], ["hot", "Humanitarian"]],
+    url: (at, k) => { const d = 180 / 2 ** at[2]; return `https://www.openstreetmap.org/export/embed.html?bbox=${at[1] - d * 1.6},${at[0] - d * 0.8},${at[1] + d * 1.6},${at[0] + d * 0.8}&layer=${k}`; } },
+};
 // ---------- settings ----------
 // Stored only in this browser. Keys are sent only to the company they belong to, straight from the browser.
 
@@ -265,14 +275,11 @@ const saveSettings = () => store.set("unitex.settings", settings);
 const aiEnabled = () => settings.ai !== false;
 
 // Settings: one dialog with a menu down the side, like an app's settings. Every change is saved in the browser at once; Save reloads the page with it.
-function openSettings(startTab = "appearance") {
-  let d = $("settings");
-  if (!d) {
-    d = el("dialog", { id: "settings", className: "viewer settings settings-dialog" });
-    d.addEventListener("click", e => { if (e.target === d) d.close(); });
-    document.body.append(d);
-  }
-  // Every change is kept in the browser (localStorage) at once; Save also reloads so everything uses it.
+// On the Settings page (settings.html) it fills the page; elsewhere it opens settings.html.
+function openSettings(startTab = "search", host) {
+  if (!host) { location.href = "settings.html#" + startTab; return; }
+  const d = host;
+  // Every change is kept in the browser (localStorage) at once.
   const draft = new Proxy(JSON.parse(JSON.stringify(settings)), { set(t, k, v) {
     t[k] = v;
     if (k === "region") { if (v && v !== regionId) setRegion(v); } else { settings[k] = v; saveSettings(); }
@@ -311,6 +318,22 @@ function openSettings(startTab = "appearance") {
         el("p", { className: "sd-note" }, "Off: Bing is read signed out, so it doesn't use up your Rewards searches. Microsoft decides what earns points."),
       ];
     },
+    shopping: () => [
+      row("Country", "Which country's stores, homes, cars and events.", select(REGIONS.map(r => [r.id, r.name]), regionId, v => { draft.region = v; }, "Country")),
+      row("Saved items", "Everything you saved with ♡ Save (the shop's cart).", el("button", { type: "button", className: "btn-ghost", textContent: `Open Saved (${saved.all().length})`, onclick: openSavedDrawer })),
+      row("Recent searches", "The shelves on each area's start page use them.", el("button", { type: "button", className: "btn-ghost", textContent: "Clear", onclick() {
+        try { for (const k of Object.keys(localStorage)) if (k.startsWith("unitex.area.")) localStorage.removeItem(k); for (const k of Object.keys(sessionStorage)) if (k.startsWith("unitex.shop.")) sessionStorage.removeItem(k); } catch {}
+        this.textContent = "Cleared ✓"; } })),
+    ],
+    maps: () => {
+      let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "google";
+      const kindRow = () => row("Kind of map", "Map, satellite, terrain…", select(START_MAPS[which].kinds, store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0], v => store.set("unitex.maptype." + which, v), "Kind of map"));
+      let kr = kindRow();
+      const mapRow = row("Map", "The map the Maps tab opens on.", select(Object.entries(START_MAPS).map(([id, m]) => [id, m.name]), which, v => { which = v; store.set("unitex.startmap", v); const n = kindRow(); kr.replaceWith(n); kr = n; }, "Map"));
+      return [mapRow, kr];
+    },
+    videos: () => [el("p", { className: "sd-note", textContent: "Videos' own settings: player, quality, SponsorBlock, captions and more." }), areaFrame("youtube/#unitex-settings", "Video settings")],
+    chat: () => [el("p", { className: "sd-note", textContent: "The AI tab's own settings: model, language, chat style and more." }), areaFrame("ai/#/settings", "AI chat settings")],
     helper: () => [
       el("div", { className: "sd-card" }, el("b", { textContent: helperV ? `Unitex Helper ${helperV} is installed` : "Unitex Helper isn't installed" }),
         el("p", { textContent: helperV ? "Google, Bing, stores, jobs, property and Google's AI answers can be read." : "Without it, Google, Bing, stores, engine AI answers and many sites can't be read." }),
@@ -318,29 +341,25 @@ function openSettings(startTab = "appearance") {
       row("What can my browser read?", "Checks which sources work in this browser.", el("a", { className: "btn-ghost", href: "test.html", textContent: "Run the check" })),
     ],
   };
-  const TABS_ = [["appearance", "🎨", "Appearance"], ["search", "🔎", "Search"], ["ai", "✨", "AI"], ["rewards", "🏆", "Microsoft Rewards"], ["helper", "🧩", "Unitex Helper"]];
+  const areaFrame = (src, title) => el("iframe", { className: "sd-area-frame", src, title });
+  const TABS_ = [["search", "🔎", "Search"], ["appearance", "🎨", "Appearance"], ["ai", "✨", "AI"], ["chat", "💬", "AI chat"], ["videos", "▶️", "Videos"], ["shopping", "🛍️", "Shopping & areas"],
+    ["maps", "🗺️", "Maps"], ["rewards", "🏆", "Microsoft Rewards"], ["helper", "🧩", "Unitex Helper"]];
+  if (!TABS_.some(t => t[0] === tabNow)) tabNow = "search";
   const draw = () => {
     fill(d,
-      el("div", { className: "sd-head" }, el("h2", { textContent: "Settings" }), el("button", { type: "button", className: "icon-btn", ariaLabel: "Close", textContent: "✕", onclick: () => d.close() })),
       el("div", { className: "sd-main" },
-        el("nav", { className: "sd-nav", ariaLabel: "Settings sections" }, ...TABS_.map(([id, icon, name]) => el("button", { type: "button", className: id === tabNow ? "on" : "", onclick: () => { tabNow = id; draw(); } }, el("span", { ariaHidden: "true", textContent: icon }), name))),
-        el("div", { className: "sd-panel" }, el("h3", { textContent: TABS_.find(t => t[0] === tabNow)[2] }), ...panels[tabNow]().filter(Boolean))),
-      el("div", { className: "sd-foot" },
-        el("button", { type: "button", className: "btn-ghost", textContent: "Cancel", onclick: () => d.close() }),
-        el("button", { type: "button", className: "btn-primary", textContent: "Save", onclick() {
-          const { region, ...rest } = draft;
-          Object.assign(settings, rest);
-          saveSettings();
-          location.reload();
-        } })));
+        el("nav", { className: "sd-nav", ariaLabel: "Settings sections" }, ...TABS_.map(([id, icon, name]) => el("button", { type: "button", className: id === tabNow ? "on" : "", onclick: () => { tabNow = id; history.replaceState(null, "", "#" + id); draw(); } }, el("span", { ariaHidden: "true", textContent: icon }), name))),
+        el("div", { className: "sd-panel" }, el("h3", { textContent: TABS_.find(t => t[0] === tabNow)[2] }), ...panels[tabNow]().filter(Boolean))));
   };
   draw();
-  if (!d.open) d.showModal();
 }
 
-// The ⚙ Settings button sits next to ♡ Saved.
+// The Settings button (the gear Videos uses, Material Symbols' "settings") sits next to ♡ Saved; it opens the
+// Settings page, which also has Appearance (colours and layout).
 (() => {
   const theme = document.getElementById("theme");
-  if (!theme) return;
-  theme.before(el("button", { id: "settings-btn", type: "button", className: "icon-btn", ariaLabel: "Settings", title: "Settings", textContent: "⚙", onclick: () => openSettings("search") }));
+  if (!theme || document.body.dataset.page === "settings") return;
+  const a = el("a", { id: "settings-btn", className: "icon-btn", href: "settings.html", ariaLabel: "Settings", title: "Settings" });
+  a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>';
+  theme.before(a);
 })();
