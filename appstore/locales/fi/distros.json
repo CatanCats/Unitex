@@ -1,0 +1,421 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak <strong>Ubuntun versioon 18.10 (Cosmic Cuttlefish) tai uudempaan</strong> avaamalla pääte ja suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras paikka josta saat Flatpak -sovelluksia. Käyttöönottoa varten, lataa ja asenna <filelink>Flathub-ohjelmistovarastotiedosto</filelink> tai aja:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Asenna Bazaar",
+      "text": "<text>Kun Flathub on käytössä, asenna Bazaar suoraan Flathubista komennolla:</text> <code></code> <text>Sen jälkeen käynnistä se työpöydältä asentaaksesi Flatpak-sovelluksia graafisen käyttöliittymän kautta.</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak on asennettu oletusarvoisesti Fedora Workstationissa, Fedora Silverbluessa ja Fedora Kinoitessa. Aloittaminen vaatii, että otat käyttöön Flathubin, joka on paras lähde hankkia Flatpak-sovelluksia. Flathub on määritetty valmiiksi osana <repolink>kolmannen osapuolen ohjelmistolähteitä</repolink>. Vaihtoehtoisesti voit ladata <filelink>Flathub-ohjelmistolähdetiedoston</filelink>.</text> <text>Sen jälkeen voit <applink>asentaa sovelluksia</applink>!</text> <text>Yllä olevien linkkien tulisi toimia Fedoran Gnome- ja KDE-asennuksissa, mutta jos näin jostain syystä ei ole, voit lisätä Flathubin itse suorittamalla:</text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-2": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "step-1": {
+      "name": "Ota Flatpak käyttöön sovellus hallinan kautta",
+      "text": "<text>Flatpak on Manjaro 20:ssä tai sitä uudemmassa julkaisussa valmiiksi asennettuna.</text> <text>Kytkeäksesi käyttötuen, suuntaa <strong>Ohjelmakeskukseen</strong> (Lisää/poista ohjelmia)</text> <text>Napsauta kolmoisviivavalikossa [tai pistevalikossa riippuen mikä työpöytäympäristö sinulla on käytössä] oikealla, ja sitten pudotusvalikosta valiten \"Asetukset\"</text> <text>Navigoi \"Flatpak\" -välilehteen ja liu'uta namiskaa kytkeäksesi Flatpak-tuen (voit myös kytkeä päivitysten tarkistamisen päälle, joka onkin suositeltavaa).</text>"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>Flatpak on sisäänrakennettu Endless OS 3.0.0 -versioon ja uudempiin — määritystä ei tarvita!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asentaaksesi Flatpakin Alt-perheen käyttöjärjestelmille, avaa päätesovellus ja suorita:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on hyvä paikka hankkia Flatpak sovelluksia. Ottaaksesi sen käyttöön sinun Alt järjestelmälläsi, suorita:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Käynnistä uudelleen laiteesi, jotta voit viimeistellä Flatpak asennuksesi. Nyt voit <link>asentaa sovelluksia</link>!</text>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "step-1": {
+      "name": "Ota Linux-tuki käyttöön",
+      "text": "<text>Siirry sivulle <settingslink>chrome://os-settings</settingslink> ja vieritä kohtaan <strong>Developers</strong>, ja ota käyttöön <em>Linux development environment</em>. ChromeOS:llä kestää hetken ladata ja asentaa Linux.</text>"
+    },
+    "step-2": {
+      "name": "Käynnistä Linux-pääte",
+      "text": "<text>Paina Haku-/Käynnistysohjelma-näppäintä ja kirjoita \"Terminal\", ja käynnistä päätesovellus.</text>"
+    },
+    "step-3": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak suorittamlla seuraava komento päätteessä:</text> <code></code>"
+    },
+    "step-4": {
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>",
+      "name": "Lisää Flathub-ohjelmistolähde"
+    },
+    "step-5": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä Linux uudelleen. Tee se napsauttamalla hiiren oikealla painikkeella päätettä ja valitsemalla \"Shut down Linux\". Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "introduction": "<text>Flatpak-sovelluksia on mahdollista asentaa ChromeOS:ään käyttäen Crostini-nimistä Linux-yhteensopivuuskerrosta. Se ei ole saatavilla kaikille ChromeOS-laitteille, joten sinun tulee tarkistaa yhteensopivuus ennen jatkamista. Listaa yhteensopivista laitteista ylläpidetään <link>täällä</link>.</text>"
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak on asennettu oletusarvoisesti Red Hat Enterprise Linux Workstationin versioon 9 ja uudempiin. Aloita ottamalla käyttöön Flathub, joka on paras lähde ladata Flatpak-sovelluksia. Lataa ja asenna <filelink>Flathub-ohjelmistolähdetiedosto</filelink>.</text> <text>Asenna Flatpak Red Hat Enterprise Linux Workstationin versioon 8 tai vanhempiin suorittamalla päätteessä:</text>  <code></code> <text>Sen jälkeen voit <link>asentaa sovelluksia</link>!</text> <text>Yllä olevien linkkien tulisi toimia oletusarvoisessa Red Hat Enterprise Linux Workstation 9 -asennuksessa, mutta jos näin ei ole, voit lisätä Flathubin itse suorittamalla:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Flatpak-tuki on sisäänrakennettu Linux Mint 18.3 -versioon ja uudempiin — määritystä ei tarvita!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Flatpak on saatavilla kaikkien ylläpidon piirissä olevien openSUSE Leap -versioiden ja openSUSE Tumbleweed -versioiden oletusohjelmistolähteistä.</text> <text>Jos suosit graafista asennusohjelmaa, voit asentaa Flatpakin käyttäen \"1-napsautuksen asennusta\" sivustolla <link>software.opensuse.org</link>. Jos jakelusi versio ei näy oletusarvoisesti, napsauta <em>Näytä flatpak muille jakeluille</em> ja valitse jakelusi listalta.</text> <text>Vaihtoehtoisesti asenna Flatpak komentoriviltä Zypperin avulla:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras paikka josta saat Flatpak -sovelluksia. Käyttöönottoa varten, lataa ja asenna <filelink>Flathub-ohjelmistovarastotiedosto </filelink> tai aja:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak Archiin avaamalla pääte ja suorittamalla:</text> <code></code>"
+    },
+    "step-2": {
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>",
+      "name": "Käynnistä uudelleen"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Flatpak-paketti on saatavilla Debian 10:een (Buster) ja uudempiin. Asenna se suorittamalla root-käyttäjänä:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön lataamalla ja asentamalla <filelink>Flathub-ohjelmistolähdetiedosto</filelink> tai suorita seuraava komento:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Asenna Bazaar",
+      "text": "<text>Kun Flathub on käytössä, asenna Bazaar suoraan Flathubista komennolla:</text> <code></code> <text>Sen jälkeen käynnistä se työpöydältä asentaaksesi Flatpak-sovelluksia graafisen käyttöliittymän kautta.</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Flatpak on oletusarvoisesti asennettu valmiiksi Rocky Linux 8:aan ja sitä uudempiin, kun kyseessä on ohjelmistovalinnat, jotka sisältävät GNOME:n (graafinen käyttöliittymä, Workstation -työasema). Jos käytät tällaista järjestelmää, voit ohittaa tämän vaiheen. Jos haluat asentaa Flatpak-valmiuden Rocky Linuxiin, suorita seuraavat päätteessä:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras paikka josta saat Flatpak -sovelluksia. Käyttöönottoa varten, lataa ja asenna <filelink>Flathub-ohjelmistovarastotiedosto</filelink> tai aja seuraavat päätteessä:</text> <code></code>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS",
+    "introduction": "<text>Flatpak on oletusarvoisesti asennettu CentOS:n versioon 7 ja uudempiin, kun käytössä on Gnome. Pääset alkuun ottamalla Flathubin käyttöön. Lataa ja asenna <filelink>Flathub-ohjelmistovarastotiedosto</filelink>.</text> <text>Sen jälkeen voit aloittaa <link>sovellusten asentamisen</link>!</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak on oletusarvoisesti asennettu AlmaLinuxin versioon 8 ja uudempiin, kun käytössä on Gnome. Pääset alkuun ottamalla Flathubin käyttöön. Lataa ja asenna <filelink>Flathub-ohjelmistovarastotiedosto</filelink>.</text> <text>Sen jälkeen voit aloittaa <link>sovellusten asentamisen</link>!</text>"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak Gentooseen avaamalla pääte ja suorittamalla:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text> <text>Huomio: Flatpak-sovellusten graafinen asennus ei välttämättä ole mahdollista Gentoossa.</text>"
+    }
+  },
+  "kubuntu": {
+    "distroName": "Kubuntu",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak Kubuntuun avaamalla Pääte-sovellus ja suorittamalla komento:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras paikka josta saat Flatpak -sovelluksia. Käyttöönottoa varten, avaa Discover-kauppa, mene asetuksiin ja lisää Flathub-ohjelmavarasto.</text>"
+    },
+    "step-4": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Asenna Bazaar",
+      "text": "<text>Kun Flathub on käytössä, asenna Bazaar suoraan Flathubista komennolla:</text> <code></code> <text>Sen jälkeen käynnistä se työpöydältä asentaaksesi Flatpak-sovelluksia graafisen käyttöliittymän kautta.</text>"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak Solusiin avaamalla pääte ja suorittamalla:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen"
+    },
+    "introduction": "<text>Flatpak-tuki on sisällytetty Solus 4.7 ja sitä uudempiin julkaisuihin—mitään asennuksia ei tarvita! Flatpak-sovelluksia voidaan asentaa käyttäen GNOME Software -kauppaa ja/tai KDE Discover -kauppaa.</text> <text>Mikäli Flatpak ei ole asennettuna, seuraa allaolevia ohjeita.</text>",
+    "install-bazaar": {
+      "name": "Asenna Bazaar",
+      "text": "<text>Kun Flathub on käytössä, asenna Bazaar suoraan Flathubista komennolla:</text> <code></code> <text>Sen jälkeen käynnistä se työpöydältä asentaaksesi Flatpak-sovelluksia graafisen käyttöliittymän kautta.</text>"
+    }
+  },
+  "alpine": {
+    "distroName": "Alpine",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-4": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "step-3": {
+      "name": "Lisää Flathub-ohjelmistolähde"
+    },
+    "install-bazaar": {
+      "name": "Asenna Bazaar",
+      "text": "<text>Kun Flathub on käytössä, asenna Bazaar suoraan Flathubista komennolla:</text> <code></code> <text>Sen jälkeen käynnistä se työpöydältä asentaaksesi Flatpak-sovelluksia graafisen käyttöliittymän kautta.</text>"
+    }
+  },
+  "mageia": {
+    "distroName": "Mageia",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text> <text>Huomio: Flatpak-sovellusten graafinen asennus ei välttämättä ole mahdollista Mageiassa.</text>"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>Flatpak-tuki on sisäänrakennettu Pop!_OS:n versioon 20.04 ja uudempiin — määritystä ei tarvita!</text>"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Asenna sovelluksia"
+    }
+  },
+  "raspberry_pi_os": {
+    "distroName": "Raspberry Pi OS",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text> <text>Huomio: Flatpak-sovellusten graafinen asennus ei välttämättä ole mahdollista Raspberry Pi OS:iä käyttäessä.</text>"
+    }
+  },
+  "void_linux": {
+    "distroName": "Void Linux",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak Void Linuxiin suorittamalla seuraava komento päätteessä:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>",
+      "name": "Käynnistä uudelleen"
+    }
+  },
+  "nixos": {
+    "distroName": "NixOS",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS"
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS"
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak Deepiniin avaamalla pääte ja suorittamalla:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Asenna Deepin-teemat"
+    },
+    "step-4": {
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>",
+      "name": "Käynnistä uudelleen"
+    }
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-3": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Asenna Bazaar",
+      "text": "<text>Kun Flathub on käytössä, asenna Bazaar suoraan Flathubista komennolla:</text> <code></code> <text>Sen jälkeen käynnistä se työpöydältä asentaaksesi Flatpak-sovelluksia graafisen käyttöliittymän kautta.</text>"
+    }
+  },
+  "mx_linux": {
+    "distroName": "MX Linux",
+    "step-2": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    }
+  },
+  "pisi_gnulinux": {
+    "distroName": "Pisi GNU/Linux",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Flatpak-paketti on saatavilla Pisin versioon 2.1 ja uudempiin. Asenna se suorittamalla root-oikeuksin:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text> <text>Huomio: Flatpak-sovellusten graafinen asennus ei välttämättä ole mahdollista Pisi GNU/Linuxissa.</text>"
+    }
+  },
+  "endeavouros": {
+    "distroName": "EndeavourOS",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text> <text>Huomio: Flatpak-sovellusten graafinen asennus ei välttämättä ole mahdollista EndeavourOS:ää käyttäessä.</text>"
+    }
+  },
+  "kde_neon": {
+    "distroName": "KDE neon",
+    "introduction": "<text>Flatpak-tuki on sisäänrakennettu KDE neonin versioon 19 ja uudempiin — määritystä ei tarvita!</text>"
+  },
+  "gnu_guix": {
+    "distroName": "GNU Guix",
+    "step-1": {
+      "name": "Asenna Flatpak",
+      "text": "<text>Asenna Flatpak GNU Guixiin avaamalla pääte ja suorittamalla:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text> <text>Huomio: Flatpak-sovellusten graafinen asennus ei välttämättä ole mahdollista GNU Guixissa.</text>"
+    }
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-2": {
+      "name": "Lisää Flathub-ohjelmistolähde",
+      "text": "<text>Flathub on paras lähde ladata Flatpak-sovelluksia. Ota se käyttöön suorittamalla:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen",
+      "text": "<text>Viimeistele asennus käynnistämällä järjestelmä uudelleen. Sen jälkeen voit <link>asentaa sovelluksia</link>!</text>"
+    }
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS"
+  },
+  "salix": {
+    "distroName": "Salix"
+  },
+  "slackware": {
+    "distroName": "Slackware",
+    "step-1": {
+      "name": "Asenna Flatpak"
+    },
+    "step-3": {
+      "name": "Käynnistä uudelleen"
+    }
+  },
+  "nura": {
+    "distroName": "Nura"
+  }
+}

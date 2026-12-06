@@ -1,0 +1,456 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar <strong>Ubuntu 18.10 (Cosmic Cuttlefish) nó níos déanaí</strong>, oscail an aip Críochfoirt agus rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an comhad <filelink>stór Flathub</filelink> nó rith:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chur i gcrích, atosaigh do chóras. Níl le déanamh agat anois ach <link>aipeanna a shuiteáil</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Suiteáil Bazaar",
+      "text": "<text>Nuair atá Flathub cumasaithe, suiteáil Bazaar go díreach ó Flathub tríd an méid seo a rith:</text> <code></code> <text>Ansin, seol é ón deasc chun aipeanna Flatpak a shuiteáil trí chomhéadan grafach.</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Suiteáiltear Flatpak de réir réamhshocraithe ar Fedora Workstation, Fedora Silverblue, agus Fedora Kinoite. Chun tús a chur leis, níl le déanamh agat ach Flathub a chumasú, arb é an bealach is fearr é chun aipeanna Flatpak a fháil. Tá Flathub réamhchumraithe mar chuid de na <repolink>Stórtha Tríú Páirtí</repolink>. Nó is féidir leat an comhad stórtha <filelink>Flathub</filelink> a íoslódáil agus a shuiteáil.</text> <text>Anois níl le déanamh agat ach <applink>aipeanna a shuiteáil</applink>!</text> <text>Ba chóir go n-oibreodh na naisc thuas ar na suiteálacha réamhshocraithe GNOME agus KDE Fedora, ach má theipeann orthu ar chúis éigin is féidir leat an cianrialtán Flathub a chur leis de láimh trí rith:</text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "Cumasaigh Flatpak tríd an Bainisteoir Bogearraí",
+      "text": "<text>Suiteáiltear Flatpak de réir réamhshocraithe ar Manjaro 20 nó níos airde.</text> <text>Chun a thacaíocht a chumasú, nascleanúint chuig an <strong>Bainisteoir Bogearraí</strong> (Cuir Cláir Leis/Bain Cláir)</text> <text>Cliceáil ar an roghchlár trí líne [nó poncanna ag brath ar an Timpeallacht Deisce] ar dheis, sa roghchlár anuas roghnaigh \"Roghanna\"</text> <text>Téigh chuig an táb \"Flatpak\" agus sleamhnaigh an lasc go Cumasaigh tacaíocht Flatpak (is féidir seiceáil le haghaidh nuashonruithe a chumasú freisin, rud a mholtar).</text>"
+    },
+    "step-2": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chur i gcrích, atosaigh do chóras. Níl le déanamh agat anois ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "endless_os": {
+    "distroName": "OS gan deireadh",
+    "introduction": "<text>Tá tacaíocht Flatpak ionsuite in Endless OS 3.0.0 agus níos nuaí - níl aon socrú ag teastáil!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar chórais oibriúcháin den teaghlach Alt, oscail an aip Críochfoirt agus rith:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is áit iontach é Flathub chun aipeanna Flatpak a fháil. Chun é a chumasú ar do chóras Alt, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Atosaigh do ghléas chun suiteáil Flatpak a chríochnú. Anois is féidir leat <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "introduction": "<text>Is féidir feidhmchláir Flatpak a shuiteáil ar ChromeOS leis an tsraith chomhoiriúnachta Crostini Linux. Níl sé seo ar fáil do gach gléas ChromeOS, mar sin ba chóir duit a chinntiú go bhfuil do ghléas comhoiriúnach sula dtéann tú ar aghaidh. Tá liosta de ghléasanna comhoiriúnacha á choinneáil <link>anseo</link>.</text>",
+    "step-1": {
+      "name": "Cumasaigh tacaíocht Linux",
+      "text": "<text>Téigh chuig <settingslink>chrome://os-settings</settingslink>, agus scrollaigh síos go dtí <strong>Forbróirí</strong> agus cas ar <em>timpeallacht forbartha Linux</em>. Tógfaidh sé roinnt ama ChromeOS Linux a íoslódáil agus a shuiteáil.</text>"
+    },
+    "step-2": {
+      "name": "Cuir tús le críochfort Linux",
+      "text": "<text>Brúigh an eochair Chuardaigh/Tanálaí, clóscríobh \"Terminal\", agus seol an aip Terminal.</text>"
+    },
+    "step-3": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil, rith an méid seo a leanas sa teirminéal:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-5": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosaigh Linux. Is féidir leat é seo a dhéanamh trí chliceáil ar dheis ar an teirminéal, agus ansin cliceáil \"Shut down Linux\". Níl le déanamh agat anois ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Fiontar Linux",
+    "introduction": "<text>Suiteáiltear Flatpak de réir réamhshocraithe ar Red Hat Enterprise Linux Workstation 9 agus níos nuaí. Chun tús a chur leis, níl le déanamh agat ach Flathub a chumasú, arb é an bealach is fearr é chun aipeanna Flatpak a fháil. Íoslódáil agus suiteáil an <filelink>comhad stórtha Flathub</filelink>.</text> <text>Chun Flatpak a shuiteáil ar Red Hat Enterprise Linux Workstation 8 nó níos sine, rith an méid seo a leanas i dteirminéal:</text> <code></code> <text>Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text> <text>Ba chóir go n-oibreodh na naisc thuas ar an suiteáil réamhshocraithe Red Hat Enterprise Linux Workstation 9, ach má theipeann orthu ar chúis éigin is féidir leat an cianrialtán Flathub a chur leis de láimh trí rith:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Miontas Linux",
+    "introduction": "<text>Tá tacaíocht Flatpak ionsuite i Linux Mint 18.3 agus níos nuaí - níl aon socrú ag teastáil!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Tá Flatpak ar fáil sna stórtha réamhshocraithe de na leaganacha uile de openSUSE Leap agus openSUSE Tumbleweed atá á gcothabháil faoi láthair.</text> <text>Más fearr leat suiteáil ghrafach, is féidir leat Flatpak a shuiteáil ag baint úsáide as \"suiteálaí 1-cliceáil\" ó <link>software.opensuse.org</link>. Mura bhfuil do leagan dáilte le feiceáil de réir réamhshocraithe, cliceáil <em>Taispeáin</em> faoin gcatagóir Dáiltí nach dtacaítear leo agus ansin roghnaigh ón liosta.</text> <text>Mar mhalairt air sin, suiteáil Flatpak ón líne ordaithe ag baint úsáide as Zypper:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an comhad <filelink>stór Flathub</filelink> nó rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chur i gcrích, atosaigh do chóras. Níl le déanamh agat anois ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "arch": {
+    "distroName": "Áirse",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar Arch, oscail an aip Críochfoirt agus rith:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Tá pacáiste flatpak ar fáil i Debian 10 (Buster) agus níos nuaí. Chun é a shuiteáil, rith an méid seo a leanas mar fhréamh:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an <filelink>comhad stórtha Flathub</filelink> nó rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Suiteáil Bazaar",
+      "text": "<text>Nuair atá Flathub cumasaithe, suiteáil Bazaar go díreach ó Flathub tríd an méid seo a rith:</text> <code></code> <text>Ansin, seol é ón deasc chun aipeanna Flatpak a shuiteáil trí chomhéadan grafach.</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Suiteáiltear Flatpak de réir réamhshocraithe ar Rocky Linux 8 agus níos nuaí, nuair a shuiteáiltear é le rogha bogearraí lena n-áirítear GNOME (Freastalaí le GUI, Stáisiún Oibre). Más córas den sórt sin atá in úsáid agat, féadfaidh tú an chéim seo a scipeáil. Chun Flatpak a shuiteáil ar Rocky Linux, rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an <filelink>comhad stórtha Flathub</filelink> nó rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "centos": {
+    "distroName": "Sruth CentOS",
+    "introduction": "<text>Suiteáiltear Flatpak de réir réamhshocraithe ar CentOS Stream 8 agus níos nuaí, agus GNOME in úsáid. Chun tús a chur leis, níl le déanamh agat ach Flathub a chumasú, arb é an bealach is fearr chun aipeanna Flatpak a fháil. Níl le déanamh agat ach an comhad <filelink>stór Flathub</filelink> a íoslódáil agus a shuiteáil.</text> <text>Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Suiteáiltear Flatpak de réir réamhshocraithe ar AlmaLinux 8 agus níos nuaí, agus GNOME in úsáid. Chun tús a chur leis, níl le déanamh agat ach Flathub a chumasú, arb é an bealach is fearr é chun aipeanna Flatpak a fháil. Níl le déanamh agat ach an comhad <filelink>stór Flathub</filelink> a íoslódáil agus a shuiteáil.</text> <text>Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar Gentoo, oscail an aip Críochfoirt agus rith:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text> <text>Tabhair faoi deara: b'fhéidir nach féidir aipeanna Flatpak a shuiteáil go grafach le Gentoo.</text>"
+    }
+  },
+  "kubuntu": {
+    "distroName": "Kubuntu",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar Kubuntu, oscail an aip Teirminéil agus rith an méid seo a leanas:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Suiteáil Bazaar",
+      "text": "<text>Nuair atá Flathub cumasaithe, suiteáil Bazaar go díreach ó Flathub tríd an méid seo a rith:</text> <code></code> <text>Ansin, seol é ón deasc chun aipeanna Flatpak a shuiteáil trí chomhéadan grafach.</text>"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar Solus, oscail an aip Críochfoirt agus rith:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an <filelink>comhad stórtha Flathub</filelink> nó rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, athsheol do chóras. Anois, níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    },
+    "introduction": "<text>Tá tacaíocht do Flatpak ionsuite i Solus 4.7 agus i leaganacha níos nuaí—ní gá aon rud a shocrú! Is féidir aipeanna Flatpak a shuiteáil trí úsáid a bhaint as Bazaar.</text> <text>Mura bhfuil Flatpak suiteáilte, lean na treoracha thíos chun tús a chur leis.</text>",
+    "install-bazaar": {
+      "name": "Suiteáil Bazaar",
+      "text": "<text>Nuair atá Flathub cumasaithe, suiteáil Bazaar go díreach ó Flathub tríd an méid seo a rith:</text> <code></code> <text>Ansin, seol é ón deasc chun aipeanna Flatpak a shuiteáil trí chomhéadan grafach.</text>"
+    }
+  },
+  "alpine": {
+    "distroName": "Alpach",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Is féidir Flatpak a shuiteáil ón stór pobail. Rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an <filelink>comhad stórtha Flathub</filelink> nó rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Suiteáil Bazaar",
+      "text": "<text>Nuair atá Flathub cumasaithe, suiteáil Bazaar go díreach ó Flathub tríd an méid seo a rith:</text> <code></code> <text>Ansin, seol é ón deasc chun aipeanna Flatpak a shuiteáil trí chomhéadan grafach.</text>"
+    }
+  },
+  "mageia": {
+    "distroName": "Mageia",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Tá pacáiste flatpak ar fáil do Mageia 6 agus níos nuaí. Chun é a shuiteáil le DNF, rith an méid seo a leanas mar fhréamh:</text> <code></code> <text>Nó, chun é a shuiteáil le <strong>urpmi</strong>, rith:</text> <codeUrpmi></codeUrpmi>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an <filelink>comhad stórtha Flathub</filelink> nó rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text> <text>Tabhair faoi deara: b'fhéidir nach féidir aipeanna Flatpak a shuiteáil go grafach le Mageia.</text>"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OscailMandriva Lx",
+    "introduction": "<header>Tá tacaíocht Flatpak tógtha isteach in OpenMandriva do gach leagan a bhfuil tacaíocht ghníomhach acu, ag tosú ón scaoileadh cobhsaí/seasta 'Rock 5.0', tríd an scaoileadh forbartha 'Cooker', agus ag críochnú leis an scaoileadh rollta 'ROME'.</header> <text>Tagann Flatpak leis an stórlann Flathub réamhchumraithe.</text>"
+  },
+  "pop_os": {
+    "distroName": "Pop! _OS",
+    "introduction": "<text>Tá tacaíocht Flatpak ionsuite i Pop!_OS 20.04 agus níos nuaí - níl aon socrú ag teastáil!</text>"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Suiteáil Aipeanna",
+      "text": "<text>Tagann elementary OS 5.1 agus níos nuaí le tacaíocht Flatpak díreach as an mbosca. I gcás aipeanna nach bhfuil coimeádaithe, téigh chuig <link>Flathub</link> chun aon aip a shuiteáil ag baint úsáide as an gcnaipe mór \"Suiteáil\", agus oscail an comhad `.flatpakref` íoslódáilte le Sideload.</text> <text>Nóta: Tar éis aip amháin a shuiteáil ó chianrialtán cosúil le Flathub, taispeánfar gach aip eile ón gcianrialtán sin go huathoibríoch in AppCenter freisin.</text>"
+    }
+  },
+  "raspberry_pi_os": {
+    "distroName": "OS Raspberry Pi",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Tá pacáiste flatpak ar fáil i Raspberry Pi OS (ar a dtugtaí Raspbian roimhe seo) Stretch agus níos nuaí. Chun é a shuiteáil, rith an méid seo a leanas mar fhréamh:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code> <text><strong>Nóta tábhachtach:</strong> Moltar Raspberry Pi OS 64-giotán a úsáid mar is dóichí go mbeidh feidhmchláir níos nuaí ar fáil don ardán sin amháin.</text>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text> <text>Tabhair faoi deara: b'fhéidir nach féidir aipeanna Flatpak a shuiteáil go grafach le córas oibriúcháin Raspberry Pi.</text>"
+    }
+  },
+  "void_linux": {
+    "distroName": "Linux ar neamhní",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar Void Linux, rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "nixos": {
+    "distroName": "NixOs",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil, socraigh an rogha NixOS <strong>services.flatpak.enable</strong> go <strong>fíor</strong> tríd an méid seo a leanas a chur i do <strong>/etc/nixos/configuration.nix</strong>:</text> <code></code> <text>Ansin, atóg agus aistrigh go dtí an chumraíocht nua le:</text> <codeRebuild></codeRebuild> <text>Le haghaidh tuilleadh sonraí féach ar an <doclink>dhoiciméadacht NixOS</doclink>.</text>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an comhad <filelink>stór Flathub</filelink> nó rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS",
+    "introduction": "<text>Tá Flatpak suiteáilte de réir réamhshocraithe ar PureOS. Chun tús a chur leis, níl le déanamh agat ach Flathub a chumasú, arb é an bealach is fearr é chun aipeanna Flatpak a fháil. Níl le déanamh agat ach an comhad <filelink>stór Flathub</filelink> a íoslódáil agus a shuiteáil.</text> <text>Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+  },
+  "zorin_os": {
+    "distroName": "OS Zorin",
+    "introduction": "<header>Tá tacaíocht Flatpak tógtha isteach i Zorin OS</header> <text>Is féidir leat an aip Software Store a úsáid chun aipeanna Flatpak a íoslódáil.</text>"
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar Deepin, rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Suiteáil na téamaí Deepin",
+      "text": "<text>Chun téamaí geala agus dorcha a shuiteáil, rith:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Tá pacáiste flatpak ar fáil i Pardus 2019 agus níos nuaí. Chun é a shuiteáil, rith an méid seo a leanas mar fhréamh:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, íoslódáil agus suiteáil an comhad <filelink>stór Flathub</filelink> nó rith:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Suiteáil Bazaar",
+      "text": "<text>Nuair atá Flathub cumasaithe, suiteáil Bazaar go díreach ó Flathub tríd an méid seo a rith:</text> <code></code> <text>Ansin, seol é ón deasc chun aipeanna Flatpak a shuiteáil trí chomhéadan grafach.</text>"
+    }
+  },
+  "mx_linux": {
+    "distroName": "MX Linux",
+    "step-1": {
+      "name": "Cumasaigh Flatpak tríd an Bainisteoir Bogearraí",
+      "text": "<text>Tá tacaíocht Flatpak tógtha isteach ó MX 18 agus níos déanaí. Ní gá ach stórlann Flathub a ghníomhachtú trí na treoracha seo a leanúint:</text> <text>Oscail <strong>MX Package Suiteálaí</strong> (oscail an roghchlár agus féach in MX Tools), roghnaigh an cluaisín \"Flatpaks\", chun an stórlann a ghníomhachtú beidh ort an focal faire fréimhe a iontráil.</text>"
+    },
+    "step-2": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "pisi_gnulinux": {
+    "distroName": "Pise GNU/Linux",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Tá pacáiste flatpak ar fáil i Pisi 2.1 agus níos nuaí. Chun é a shuiteáil, rith an méid seo a leanas mar fhréamh:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text> <text>Tabhair faoi deara: b'fhéidir nach mbeidh suiteáil ghrafach aipeanna Flatpak indéanta le Pisi GNU/Linux.</text>"
+    }
+  },
+  "endeavouros": {
+    "distroName": "EndeavouRos",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar EndeavorOS, ní mór duit a chinntiú ar dtús go bhfuil do shuiteáil cothrom le dáta, rith an méid seo a leanas i dteirminéal:</text> <codeUpdate></codeUpdate> <text>Ansin suiteáil Flatpak:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text> <text>Tabhair faoi deara: b'fhéidir nach féidir aipeanna Flatpak a shuiteáil go grafach le EndeavourOS.</text>"
+    }
+  },
+  "kde_neon": {
+    "distroName": "Neon KDE",
+    "introduction": "<text>Tá tacaíocht Flatpak tógtha isteach i KDE neon 19 agus níos nuaí—níl gá le socrú!</text>"
+  },
+  "gnu_guix": {
+    "distroName": "GNU Guix",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil ar GNU Guix, rith an méid seo a leanas i dteirminéal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chur i gcrích, atosaigh do chóras. Níl le déanamh agat anois ach <link>aipeanna a shuiteáil</link>!</text> <text>Tabhair faoi deara: seans nach féidir aipeanna Flatpak a shuiteáil go grafach le GNU Guix.</text>"
+    }
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "introduction": "<header>Suiteáiltear Flatpak de réir réamhshocraithe ar Crystal Linux.</header> <text>Mura n-úsáideann tú jade_gui chun Crystal a shuiteáil nó mura roghnaigh tú é a shuiteáil, is féidir leat Flatpak a shocrú trí na céimeanna seo a leanas a úsáid.</text>",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Chun Flatpak a shuiteáil i Crystal Linux, ní mór duit a chinntiú ar dtús go bhfuil do phacáistí cothrom le dáta. Rith an méid seo a leanas i dteirminéal:</text> <codeUpdate></codeUpdate> <text>Ansin suiteáil Flatpak:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir stór Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Athosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+    }
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS",
+    "introduction": "<header>Suiteáiltear Flatpak de réir réamhshocraithe ar Vanilla OS.</header> <text>Is féidir leat an aip Bogearraí a úsáid nó brabhsáil trí <link>Flathub</link> chun aipeanna a shuiteáil.</text> <text>Mura bhfuil Flathub ar fáil ar chúis éigin, is féidir leat é a chumrú de láimh ag baint úsáide as an ordú seo a leanas:</text> <code></code>"
+  },
+  "salix": {
+    "distroName": "Salix",
+    "introduction": "<header>Tá Flatpak suiteáilte de réir réamhshocraithe ar Salix ó leagan 15.0—níl aon ghá le socrú!</header> <text>Tagann Flatpak réamhchumraithe leis an stórlann Flathub agus tá uirlisí comhtháthaithe deisce san áireamh chun suiteáil 1-cliceáil ó Flathub a cheadú.</text> <text>Níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+  },
+  "slackware": {
+    "distroName": "Slackware",
+    "step-1": {
+      "name": "Suiteáil Flatpak",
+      "text": "<text>Tá pacáiste Flatpak ar fáil ar SlackBuilds. Chun é a shuiteáil (ag glacadh leis go n-úsáideann tú Sbopkg/sqg), cruthaigh an comhad scuaine ar dtús agus rith an méid seo a leanas mar fhréamh:</text> <codeQueue></codeQueue> <text>Ansin tiomsaigh é. Luchtaigh an comhad scuaine, brúigh 'Q', agus fan:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Cuir an stórlann Flathub leis",
+      "text": "<text>Is é Flathub an áit is fearr chun aipeanna Flatpak a fháil. Chun é a chumasú, rith:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Atosaigh",
+      "text": "<text>Chun an socrú a chríochnú, atosú do chóras. Anois níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text> <text>Tabhair faoi deara: b'fhéidir nach féidir aipeanna Flatpak a shuiteáil go grafach le Slackware.</text>"
+    }
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE",
+    "introduction": "<header>Tá Flatpak suiteáilte de réir réamhshocraithe ar T2 SDE ó leagan 26.6 — níl aon ghá le socrú!</header> <text>Tagann Flatpak réamhchumraithe leis an stórlann Flathub agus tá uirlisí comhtháthaithe deisce san áireamh chun suiteáil 1-cliceáil ó Flathub a cheadú.</text> <text>Níl le déanamh agat ach <link>aipeanna a shuiteáil</link>!</text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>Tá Flatpak suiteáilte de réir réamhshocraithe ar Nura!</header> <text>Ní gá duit ach <link>aippanna a shuiteáil</link>!</text>"
+  }
+}

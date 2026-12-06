@@ -12,7 +12,7 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 | Browser games | [Bite Arcade](https://github.com/bite-arcade/bite-arcade) | MIT | `c4bab8c` + live site | Its GitHub copy (here) has no games, so `scripts/build-arcade.py` copies its live site (bite-arcade.com: pages, 483 games, thumbnails) into `arcade/` and takes out its branding, links to its other sites, social/SEO metadata and its Playgama partner ID. The games are Playgama's (and a few other publishers'), loaded in a frame as on the original site. |
 | (not used) | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
 | Shopping | [PriceBuddy](https://github.com/jez500/pricebuddy) | see its LICENSE | see folder | Copied in, not wired in yet. |
-| Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Copied in, not wired in yet. |
+| Apps | [Flathub website](https://github.com/flathub-infra/website) | Apache-2.0 | see folder | Wired in: `appstore/` is its front end built by `scripts/build-flathub.sh` (overlay in `unitex/`); its API is answered in the browser from Unitex's app search (Google Play, App Store, Steam, Microsoft Store, F-Droid, Flathub). |
 
 ## Changes made to Materialious
 

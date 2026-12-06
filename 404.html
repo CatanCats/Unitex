@@ -8,11 +8,25 @@
 // so a deep link like /Unitex/youtube/watch/ID lands here: load that front end's page at the same address
 // and let its own router take it from there.
 (function () {
-  var apps = ["youtube", "ai", "shop", "arcade", "music", "translate", "flathub", "librechat", "pricebuddy"];
+  var apps = ["youtube", "ai", "shop", "arcade", "appstore", "music", "translate", "flathub", "librechat", "pricebuddy"];
   var m = location.pathname.match(/^\/Unitex\/([^/]+)\//);
   if (!m || apps.indexOf(m[1]) < 0) { location.replace("/Unitex/"); return; }
+  // Apps (Flathub's front end, appstore/) has one page made for each kind of address: an app's page for any app,
+  // a category or collection page for any page number. Open that one; it reads the real values from the address.
+  var page = "/Unitex/" + m[1] + "/index.html";
+  if (m[1] === "appstore") {
+    var p = location.pathname.replace(/^\/Unitex\/appstore\/?/, "").split("/").filter(Boolean);
+    var loc = p[0] || "en", r = p.slice(1), f;
+    if (r[0] === "apps" && r[1] === "category" && r[3] === "subcategories") f = "apps/category/_/subcategories/_/1";
+    else if (r[0] === "apps" && r[1] === "category") f = "apps/category/" + (r[2] || "office") + "/1";
+    else if (r[0] === "apps" && r[1] === "collection" && (r[2] === "tag" || r[2] === "developer")) f = "apps/collection/" + r[2] + "/_/1";
+    else if (r[0] === "apps" && r[1] === "collection") f = "apps/collection/" + r[2] + "/1";
+    else if (r[0] === "apps" && r[1] && r[1] !== "search") f = "apps/_";
+    else f = r.join("/");
+    page = "/Unitex/appstore/en/" + (f ? f + "/" : "") + "index.html";
+  }
   var x = new XMLHttpRequest();
-  x.open("GET", "/Unitex/" + m[1] + "/index.html", false);
+  x.open("GET", page, false);
   x.send();
   if (x.status !== 200) { location.replace("/Unitex/"); return; }
   document.open(); document.write(x.responseText); document.close();

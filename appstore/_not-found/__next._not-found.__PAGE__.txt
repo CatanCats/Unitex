@@ -1,0 +1,27 @@
+1:"$Sreact.fragment"
+2:"/Unitex/appstore/_next/static/chunks/0nhhl48xr7egc.js"
+3:I[81026,["$2"],""]
+7:I[22860,["$2"],"default"]
+8:I[16843,["$2"],"default"]
+c:I[3291,["$2"],"OutletBoundary"]
+d:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[3291,["$2"],"$10"]
+12:"MetadataBoundary"
+13:I[3291,["$2"],"$12"]
+:HL["/Unitex/appstore/_next/static/chunks/0mjh9ol6xh9_5.css","style"]
+5:X
+a:X
+a:C
+b:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[null,null,["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":null,"s":"$5"}}]]
+6:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@9","v":"$a","s":"$5"},"c":"$Qb"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Unitex/appstore/_next/static/chunks/0mjh9ol6xh9_5.css","precedence":"next"}],["$","script","script-0",{"src":"/Unitex/appstore/_next/static/chunks/0nhhl48xr7egc.js","async":true}]],["$","html",null,{"lang":"en","className":"txDUuG_className","children":["$","body",null,{"children":["$","div",null,{"className":"max-w-11/12 sm:w-max-1/2 mx-auto my-0 mt-12 w-11/12 sm:w-1/2 2xl:w-[900px] 2xl:max-w-[900px]","children":[["$","h1",null,{"className":"mb-8 text-4xl font-extrabold","children":"404 - Page Not Found"}],["$","p",null,{"children":"The page you are looking for could not be found."}],["$","p",null,{"children":["$","$L3",null,{"className":"no-underline hover:underline","href":"/","children":"Go back to the home page"}]}]]}]}]}]]}],"p":"$@4","v":null,"s":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"404 - Page Not Found"}],["$","meta","1",{"name":"robots","content":"noindex, nofollow"}],["$","meta","2",{"property":"og:title","content":"404 - Page Not Found"}],["$","meta","3",{"property":"og:url","content":"https://catancats.github.io/Unitex/appstore/404/"}],["$","meta","4",{"name":"twitter:card","content":"summary"}],["$","meta","5",{"name":"twitter:title","content":"404 - Page Not Found"}]]}]}],null]}],null]}],"p":"$@14","v":null,"s":"$5"}},"a":"$@15","u":"$@16","b":"pSR-zzu9uIvk2i922SZEL"}
+e:null
+5:300
+16:true
+5:C
+15:0
+9:"$undefined"
+4:"$undefined"
+14:"$undefined"
+f:"$undefined"

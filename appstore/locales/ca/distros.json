@@ -1,0 +1,16 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Instal·lar Flatpak",
+      "text": "<text>Per instal·lar Flatpak a <strong>Ubuntu 18.10 (Cosmic Cuttlefish) o posterior</strong>, obriu l’aplicació Terminal i executeu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Afegir el repositori Flathub",
+      "text": "<text>Flathub és el millor lloc per obtenir aplicacions Flatpak. Per activar-lo, executeu:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Reiniciar"
+    }
+  }
+}

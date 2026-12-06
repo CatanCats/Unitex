@@ -1,0 +1,456 @@
+{
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>Obsługa Flatpak jest wbudowana w Endless OS 3.0.0 i nowsze - nie wymaga konfiguracji!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-3": {
+      "text": "<text>Uruchom ponownie urządzenie, aby zakończyć instalację Flatpak. Teraz możesz <link>zainstalować aplikacje</link>!</text>",
+      "name": "Uruchom ponownie"
+    },
+    "step-1": {
+      "text": "<text>Aby zainstalować Flatpak na systemach operacyjnych z rodziny Alt, otwórz aplikację terminala i uruchom:</text> <code></code>",
+      "name": "Zainstaluj Flatpak"
+    },
+    "step-2": {
+      "text": "<text>Flathub to świetne miejsce do pobierania aplikacji Flatpak. Aby włączyć go w systemie Alt, uruchom:</text> <code></code>",
+      "name": "Dodaj repozytorium Flathub"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak jest domyślnie zainstalowany na Fedora Workstation, Fedora Silverblue i Fedora Kinoite. Aby rozpocząć, wystarczy włączyć Flathub, który jest najlepszym sposobem na uzyskanie aplikacji Flatpak. Flathub jest wstępnie skonfigurowany jako część <repolink>Third-Party Repositories</repolink>. Alternatywnie, możesz pobrać i zainstalować <filelink>plik repozytorium Flathub</filelink>.</text> <text>Teraz wszystko, co musisz zrobić to <applink>zainstalować aplikacje</applink>!</text> <text>Powyższe linki powinny działać na domyślnych instalacjach GNOME i KDE Fedory, ale jeśli z jakiegoś powodu się nie powiedzie, możesz ręcznie dodać Flathub uruchamiając:</text> <code></code>"
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "step-1": {
+      "text": "<text>Przejdź do <settingslink>chrome://os-settings</settingslink>, przewiń w dół do <strong>Programiści</strong> i włącz <em>Środowisko programistyczne Linux</em>. ChromeOS będzie potrzebował trochę czasu na pobranie i zainstalowanie Linuksa.</text>",
+      "name": "Włącz obsługę systemu Linux"
+    },
+    "introduction": "<text>Aplikacje Flatpak mogą być instalowane na ChromeOS z warstwą kompatybilności Crostini Linux. Nie jest to dostępne dla wszystkich urządzeń z systemem ChromeOS, więc przed kontynuowaniem należy upewnić się, że urządzenie jest kompatybilne. Lista kompatybilnych urządzeń znajduje się <link>tutaj</link>.</text>",
+    "step-2": {
+      "name": "Uruchom terminal Linux",
+      "text": "<text>Naciśnij klawisz Wyszukiwania/Uruchamiania, wpisz „Terminal” i uruchom aplikację Terminal.</text>"
+    },
+    "step-3": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak, uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-4": {
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>",
+      "name": "Dodaj repozytorium Flathub"
+    },
+    "step-5": {
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system Linux. Możesz to zrobić klikając prawym przyciskiem myszy terminal, a następnie klikając „Zamknij Linuksa”. Teraz wystarczy <link>zainstalować aplikacje</link>!</text>",
+      "name": "Uruchom ponownie"
+    }
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak jest instalowany domyślnie na Red Hat Enterprise Linux Workstation 9 i nowszych. Aby rozpocząć, wystarczy włączyć Flathub, który jest najlepszym sposobem na uzyskanie aplikacji Flatpak. Wystarczy pobrać i zainstalować plik repozytorium <filelink>Flathub</filelink>.</text> <text>Aby zainstalować Flatpak na Red Hat Enterprise Linux Workstation 8 lub starszym, uruchom następujące polecenie w terminalu:</text> <code></code> <text>Teraz wszystko, co musisz zrobić, to <link>zainstalować aplikacje</link>!</text> <text>Powyższe linki powinny działać na domyślnej instalacji Red Hat Enterprise Linux Workstation 9, ale jeśli z jakiegoś powodu się nie powiedzie, możesz ręcznie dodać repozytorium Flathub, uruchamiając:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Obsługa Flatpak jest wbudowana w Linux Mint 18.3 i nowszy - nie wymaga konfiguracji!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Flatpak jest dostępny w domyślnych repozytoriach wszystkich obecnie utrzymywanych wersji openSUSE Leap i openSUSE Tumbleweed.</text> <text>Jeśli wolisz instalację graficzną, możesz zainstalować Flatpak za pomocą „instalatora 1-kliknięciem” z <link>software.opensuse.org</link>. Jeśli twoja wersja dystrybucji nie jest wyświetlana domyślnie, kliknij <em>Pokaż</em> w kategorii Nieobsługiwane dystrybucje, a następnie wybierz z listy.</text> <text>Alternatywnie, zainstaluj Flatpak z wiersza poleceń za pomocą Zypper:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj <filelink>plik repozytorium Flathub</filelink> lub wykonaj:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-2": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na systemie Arch, otwórz aplikację terminal i uruchom:</text> <code></code>"
+    }
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak jest domyślnie instalowany w systemie AlmaLinux 8 i nowszych, gdy używane jest środowisko GNOME. Aby rozpocząć, wystarczy włączyć Flathub, który jest najlepszym sposobem na uzyskanie aplikacji Flatpak. Wystarczy pobrać i zainstalować plik <filelink>repozytorium Flathub</filelink>.</text> <text>Teraz wystarczy <link>zainstalować aplikacje</link>!</text>"
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx",
+    "introduction": "<header>Obsługa Flatpak jest wbudowana w OpenMandriva dla wszystkich aktywnie wspieranych wersji, począwszy od stabilnego/poprawionego wydania 'Rock 5.0', poprzez wydanie rozwojowe 'Cooker', a skończywszy na wydaniu rolling release 'ROME'.</header> <text>Flatpak jest dostarczany ze wstępnie skonfigurowanym repozytorium Flathub.</text>"
+  },
+  "nixos": {
+    "distroName": "NixOS",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak, ustaw opcję NixOS <strong>services.flatpak.enable</strong> na <strong>true</strong>, umieszczając następujące informacje w <strong>/etc/nixos/configuration.nix</strong>:</text> <code></code> <text>Następnie przebuduj i przełącz się na nową konfigurację za pomocą:</text> <codeRebuild></codeRebuild> <text>Więcej szczegółów można znaleźć w <doclink>dokumentacji NixOS</doclink>.</text>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj <filelink>repozytorium Flathub</filelink> lub uruchom:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS",
+    "introduction": "<text>Flatpak jest domyślnie zainstalowany na PureOS. Aby rozpocząć, wystarczy włączyć Flathub, który jest najlepszym sposobem na uzyskanie aplikacji Flatpak. Wystarczy pobrać i zainstalować plik <filelink>repozytorium Flathub</filelink>.</text> <text>Teraz wystarczy <link>zainstalować aplikacje</link>!</text>"
+  },
+  "mx_linux": {
+    "distroName": "MX Linux",
+    "step-1": {
+      "name": "Włącz Flatpak za pomocą Menedżera oprogramowania",
+      "text": "<text>Obsługa Flatpak jest wbudowana od wersji MX 18. Wymagane jest jedynie aktywowanie repozytorium Flathub zgodnie z poniższymi instrukcjami:</text> <text>Otwórz <strong>MX Package Installer</strong> (otwórz menu i poszukaj w MX Tools), wybierz zakładkę „Flatpaks”, aby aktywować repozytorium, będziesz musiał wprowadzić hasło roota.</text>"
+    },
+    "step-2": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    }
+  },
+  "pisi_gnulinux": {
+    "distroName": "Pisi GNU/Linux",
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Pakiet flatpak jest dostępny na systemach Pisi 2.1 i nowszych. Aby go zainstalować, uruchom następujące polecenie jako root:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text> <text>Uwaga: graficzna instalacja aplikacji Flatpak może nie być możliwa w systemie Pisi GNU/Linux.</text>"
+    }
+  },
+  "endeavouros": {
+    "distroName": "EndeavourOS",
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text> <text>Uwaga: graficzna instalacja aplikacji Flatpak może nie być możliwa z EndeavourOS.</text>"
+    },
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na EndeavorOS, należy najpierw upewnić się, że instalacja jest aktualna, uruchamiając następujące polecenie w terminalu:</text> <codeUpdate></codeUpdate> <text>Następnie zainstalować Flatpak:</text> <code></code>"
+    }
+  },
+  "kde_neon": {
+    "distroName": "KDE neon",
+    "introduction": "<text>Obsługa Flatpak jest wbudowana w KDE neon 19 i nowsze - nie wymaga konfiguracji!</text>"
+  },
+  "gnu_guix": {
+    "distroName": "GNU Guix",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na GNU Guix, uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text> <text>Uwaga: graficzna instalacja aplikacji Flatpak może nie być możliwa w GNU Guix.</text>"
+    }
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak w Crystal Linux, należy najpierw upewnić się, że pakiety są aktualne. Uruchom następujące polecenie w terminalu:</text> <codeUpdate></codeUpdate> <text>Następnie zainstaluj Flatpak:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    },
+    "introduction": "<header>Flatpak jest domyślnie zainstalowany na Crystal Linux.</header> <text>Jeśli nie użyłeś jade_gui do zainstalowania crystal lub nie zdecydowałeś się go zainstalować, możesz skonfigurować Flatpak, wykonując następujące kroki.</text>"
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS",
+    "introduction": "<header>Flatpak jest domyślnie zainstalowany na Vanilla OS.</header> <text>Możesz użyć aplikacji Oprogramowanie lub przeglądać <link>Flathub</link>, aby zainstalować aplikacje.</text> <text>Jeśli z jakiegoś powodu Flathub nie jest dostępny, możesz skonfigurować go ręcznie za pomocą następującego polecenia:</text> <code></code>"
+  },
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na <strong>Ubuntu 18.10 (Cosmic Cuttlefish) lub nowszym</strong>, wystarczy uruchomić:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj <filelink>plik repozytorium Flathub</filelink> lub wykonaj:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Zainstaluj Bazaar",
+      "text": "<text>Po włączeniu Flathub zainstaluj Bazaar bezpośrednio z Flathub, uruchamiając:</text><code></code><text>Następnie uruchom go z pulpitu, aby graficznie instalować aplikacje Flatpak.</text>"
+    }
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "Włącz Flatpak za pomocą Menedżera oprogramowania",
+      "text": "<text>Flatpak jest zainstalowany domyślnie na Manjaro 20 lub nowszym.</text><text>Aby włączyć jego obsługę, należy przejść do <strong>Menedżera oprogramowania</strong> (Dodaj/Usuń programy)</text><text>Kliknąć menu [lub kropki w zależności od środowiska graficznego] po prawej stronie, z rozwijanego menu wybrać „Preferencje”</text><text>Przejść do zakładki „Flatpak” i przesunąć przełącznik na Włącz obsługę Flatpak (możliwe jest również włączenie sprawdzania aktualizacji, co jest zalecane).</text>"
+    },
+    "step-2": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    }
+  },
+  "alpine": {
+    "distroName": "Alpine",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Flatpak można zainstalować z repozytorium społeczności. Uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj plik repozytorium <filelink>Flathub</filelink> lub uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Zainstaluj Bazaar",
+      "text": "<text>Po włączeniu Flathub zainstaluj Bazaar bezpośrednio z Flathub, uruchamiając:</text><code></code><text>Następnie uruchom go z pulpitu, aby graficznie instalować aplikacje Flatpak.</text>"
+    }
+  },
+  "mageia": {
+    "distroName": "Mageia",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Pakiet flatpak jest dostępny dla Mageia 6 i nowszych. Aby zainstalować z DNF, uruchom następujące polecenie jako root:</text> <code></code> <text>Lub, aby zainstalować z <strong>urpmi</strong>, uruchom:</text> <codeUrpmi></codeUrpmi>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj plik repozytorium <filelink>Flathub</filelink> lub uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text> <text>Uwaga: graficzna instalacja aplikacji Flatpak może nie być możliwa z Mageia.</text>"
+    }
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Zainstaluj aplikacje",
+      "text": "<text>elementary OS 5.1 i nowsze są dostarczane z obsługą Flatpak po instalacji. W przypadku aplikacji nieobjętych opieką, przejdź do <link>Flathub</link>, aby zainstalować dowolną aplikację za pomocą dużego przycisku „Zainstaluj” i otwórz pobrany plik `.flatpakref` za pomocą Sideload.</text> <text>Uwaga: Po zainstalowaniu jednej aplikacji z repozytorium, takiego jak Flathub, wszystkie inne aplikacje z tego repozytorium również automatycznie pojawią się w AppCenter.</text>"
+    }
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text> <text>Uwaga: graficzna instalacja aplikacji Flatpak może nie być możliwa w Gentoo.</text>"
+    },
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na Gentoo, otwórz terminal i uruchom:</text> <code></code>"
+    }
+  },
+  "kubuntu": {
+    "distroName": "Kubuntu",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na Kubuntu, otwórz aplikację terminala i uruchom:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć uruchom:</text><code></code>"
+    },
+    "step-4": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Zainstaluj Bazaar",
+      "text": "<text>Po włączeniu Flathub zainstaluj Bazaar bezpośrednio z Flathub, uruchamiając:</text><code></code><text>Następnie uruchom go z pulpitu, aby graficznie instalować aplikacje Flatpak.</text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Pakiet flatpak jest dostępny w Debianie 10 (Buster) i nowszych. Aby go zainstalować, uruchom następujące polecenie jako root:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj plik repozytorium <filelink>Flathub</filelink> lub uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Zainstaluj Bazaar",
+      "text": "<text>Po włączeniu Flathub zainstaluj Bazaar bezpośrednio z Flathub, uruchamiając:</text><code></code><text>Następnie uruchom go z pulpitu, aby graficznie instalować aplikacje Flatpak.</text>"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na Solusie, otwórz aplikację Terminal i uruchom:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj plik repozytorium <filelink>Flathub</filelink> lub uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text>"
+    },
+    "introduction": "<text>Obsługa Flatpak jest wbudowana w Solus 4.7 i nowsze - nie wymaga instalacji! Aplikacje Flatpak można zainstalować za pomocą Bazaar.</text> <text>Jeśli Flatpak nie jest zainstalowany, postępuj zgodnie z poniższymi instrukcjami, aby rozpocząć.</text>",
+    "install-bazaar": {
+      "name": "Zainstaluj Bazaar",
+      "text": "<text>Po włączeniu Flathub zainstaluj Bazaar bezpośrednio z Flathub, uruchamiając:</text><code></code><text>Następnie uruchom go z pulpitu, aby graficznie instalować aplikacje Flatpak.</text>"
+    }
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>Obsługa Flatpak jest wbudowana w Pop!_OS 20.04 i nowsze - nie jest wymagana konfiguracja!</text>"
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj plik repozytorium <filelink>Flathub</filelink> lub uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Flatpak jest instalowany domyślnie w systemie Rocky Linux 8 i nowszych, gdy jest zainstalowany z oprogramowaniem zawierającym GNOME (Server with GUI, Workstation). Jeśli używasz takiego systemu, możesz pominąć ten krok. Aby zainstalować Flatpak na Rocky Linux, uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS Stream",
+    "introduction": "<text>Flatpak jest instalowany domyślnie w systemie CentOS Stream 8 i nowszych, gdy używane jest środowisko GNOME. Aby rozpocząć, wystarczy włączyć Flathub, który jest najlepszym sposobem na uzyskanie aplikacji Flatpak. Wystarczy pobrać i zainstalować plik <filelink>repozytorium Flathub</filelink>.</text> <text>Teraz wystarczy <link>zainstalować aplikacje</link>!</text>"
+  },
+  "raspberry_pi_os": {
+    "distroName": "Raspberry Pi OS",
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code> <text><strong>Ważna uwaga:</strong> Zaleca się korzystanie z 64-bitowego systemu operacyjnego Raspberry Pi, ponieważ nowsze aplikacje są częściej dostępne tylko dla tej platformy.</text>"
+    },
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Pakiet flatpak jest dostępny w systemie Raspberry Pi OS (wcześniej nazywanym Raspbian) Stretch i nowszych. Aby go zainstalować, uruchom następujące polecenie jako root:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy <link>zainstalować aplikacje</link>!</text> <text>Uwaga: graficzna instalacja aplikacji Flatpak może nie być możliwa w systemie Raspberry Pi OS.</text>"
+    }
+  },
+  "void_linux": {
+    "distroName": "Void Linux",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na Void Linux, uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    }
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS",
+    "introduction": "<header>Obsługa flatpak jest wbudowana w Zorin OS</header> <text>Możesz użyć aplikacji Software Store do pobierania aplikacji Flatpak.</text>"
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Pakiet flatpak jest dostępny w Pardus 2019 i nowszych. Aby go zainstalować, uruchom następujące polecenie jako root:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, pobierz i zainstaluj <filelink>plik repozytorium Flathub</filelink> lub wykonaj:</text><code></code>"
+    },
+    "step-4": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "install-bazaar": {
+      "name": "Zainstaluj Bazaar",
+      "text": "<text>Po włączeniu Flathub zainstaluj Bazaar bezpośrednio z Flathub, uruchamiając:</text><code></code><text>Następnie uruchom go z pulpitu, aby graficznie instalować aplikacje Flatpak.</text>"
+    }
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    },
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Aby zainstalować Flatpak na Deepin, uruchom następujące polecenie w terminalu:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć instalację, uruchom ponownie system. Teraz wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+    },
+    "step-3": {
+      "name": "Zainstaluj motywy Deepin",
+      "text": "<text>Aby zainstalować jasny i ciemny motyw, uruchom:</text> <code></code>"
+    }
+  },
+  "salix": {
+    "distroName": "Salix",
+    "introduction": "<header>Flatpak jest domyślnie instalowany na Salix od wersji 15.0 - nie jest wymagana konfiguracja! </header> <text>Flatpak jest wstępnie skonfigurowany z repozytorium Flathub, a narzędzia do integracji pulpitu są dołączone, aby umożliwić instalację jednym kliknięciem z Flathub.</text> <text>Wszystko, co musisz zrobić, to <link>zainstalować aplikacje</link>! </text>"
+  },
+  "slackware": {
+    "distroName": "Slackware",
+    "step-1": {
+      "name": "Zainstaluj Flatpak",
+      "text": "<text>Pakiet Flatpak jest dostępny w SlackBuilds. Aby go zainstalować (zakładając, że używasz Sbopkg/sqg), najpierw utwórz plik kolejki i uruchom poniższe polecenie jako root:</text><codeQueue></codeQueue><text>Następnie skompiluj go. Wczytaj plik kolejki, naciśnij 'Q' i poczekaj:</text><code></code>"
+    },
+    "step-2": {
+      "name": "Dodaj repozytorium Flathub",
+      "text": "<text>Flathub to najlepsze miejsce do pobierania aplikacji Flatpak. Aby go włączyć, uruchom:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Uruchom ponownie",
+      "text": "<text>Aby zakończyć konfigurację, uruchom ponownie system. Teraz wystarczy już tylko <link>zainstalować aplikacje</link>!</text><text>Uwaga: graficzna instalacja aplikacji Flatpak może nie być możliwa w systemie Slackware.</text>"
+    }
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE",
+    "introduction": "<header>Flatpak jest domyślnie zainstalowany w T2 SDE od wersji 26.6 — nie wymaga żadnej konfiguracji!</header><text>Flatpak jest fabrycznie skonfigurowany z repozytorium Flathub i zawiera narzędzia do integracji z pulpitem, umożliwiające instalację z Flathub za pomocą jednego kliknięcia.</text><text>Wystarczy tylko <link>zainstalować aplikacje</link></text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>Flatpak jest domyślnie zainstalowany w Nura!</header> <text>Wystarczy tylko <link>zainstalować aplikacje</link>!</text>"
+  }
+}

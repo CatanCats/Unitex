@@ -518,7 +518,8 @@ const TABS = [
     { id: "all", name: "📚 Books" }, { id: "free", name: "🆓 Free to read", free: true }, { id: "learn", name: "🎓 Learn", suffix: "textbook" },
     { id: "research", name: "🔬 Research papers", kind: "list", sources: PAPER_SOURCES, view: "papers", noun: "papers" }] },
   { id: "jobs",     name: "Jobs",     kind: "web", topic: "jobs", more: true },
-  { id: "apps",     name: "Apps",     kind: "web", topic: "apps" },
+  // Apps is Flathub's own front end (projects/flathub-website, built into appstore/), showing apps from every store.
+  { id: "apps",     name: "Apps",     kind: "frontend", app: "appstore", topic: "apps" },
   { id: "games",    name: "Games",    kind: "frontend", app: "arcade", more: true },
   { id: "alternatives", name: "Alternatives", kind: "web", topic: "opensource", more: true },
   { id: "travel",   name: "Travel",   kind: "web", topic: "travel", more: true },
@@ -1151,6 +1152,8 @@ const FRONTENDS = {
   // It has no search of its own: a search that names one of its categories opens that category.
   arcade: { name: "Games", path: q => { const c = ["action", "adventure", "arcade", "horror", "hypercasual", "io", "multiplayer", "puzzle", "racing", "shooting", "sports"]
     .find(c => new RegExp(`\\b${c}\\b`, "i").test(String(q || "").replace(/\.io\b/i, " io "))); return c ? `category/${c}` : ""; } },
+  // Flathub's front end; its API is answered in the browser from Unitex's app search (window.unitexApps below).
+  appstore: { name: "Apps", path: q => q ? `en/apps/search/?q=${encodeURIComponent(q)}` : "en/" },
   music: { name: "Beatbump", inHelper: "1.22.1", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
 };
 let frontendPath = null; // a page inside the front end to open next (a watch page, a channel…)
@@ -1237,6 +1240,16 @@ async function shopResults(q, c) {
   try { sessionStorage.setItem("unitex.shop.meta", JSON.stringify({ area: area === "books" ? "books" : area, nav: shopNav(c), home: !q })); sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); sessionStorage.setItem("unitex.shop.cats", JSON.stringify(cats)); } catch {}
   return items.length || cats.length ? items.length || 1 : 0;
 }
+// The Apps front end (Flathub's, appstore/) asks Unitex for apps: every app store at once (apps.js), or a chart
+// ("@apple:top-free", "@steam": landing.js). Each search is kept for 30 minutes in this tab.
+window.unitexApps = async q => {
+  const key = "unitex.apps.q." + q;
+  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 30 * 60e3) return c.list; } catch {}
+  const raw = SPECIAL_ROWS[q] ? await SPECIAL_ROWS[q]().catch(() => []) : (await settle(appSourcesFor(), q)).flatMap(x => x.r || []);
+  const list = raw.filter(x => x?.url && x.card).map(x => ({ ...x.card, url: x.url, icon: x.card.icon || x.image }));
+  if (list.length) try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), list })); } catch {}
+  return list;
+};
 // The shop's category tiles ask Unitex for that search (bridge.js).
 window.unitexFrontendSearch = q => searchFor(q);
 // A front end is the page: from under Unitex's bar to the bottom of the window, edge to edge.

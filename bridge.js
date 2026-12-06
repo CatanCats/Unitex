@@ -103,9 +103,23 @@
     const c = cats.find(c => "find-" + (c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store") === slug);
     if (c) { e.preventDefault(); e.stopPropagation(); window.parent.unitexFrontendSearch(c.q); }
   }, true);
+  // Apps (Flathub's front end): an app's Install button opens it in its own store (Google Play, the App Store,
+  // Steam…), from the card Unitex listed it with (src/unitex/answers.ts keeps them in this tab).
+  if (app === "appstore") addEventListener("click", e => {
+    const a = e.target.closest?.('a[href*="/install"]');
+    const m = a?.getAttribute("href").match(/\/apps\/([^/]+)\/install\/?$/);
+    if (!m) return;
+    let card; try { card = JSON.parse(sessionStorage.getItem("unitex.appstore.apps") || "{}")[decodeURIComponent(m[1])]; } catch {}
+    if (!card?.url) return;
+    e.preventDefault(); e.stopPropagation();
+    window.open(card.url, "_blank", "noopener");
+  }, true);
+  // Inside Unitex, Flathub's own header (its search, Publish, About, Log In) goes: Unitex's search is above it.
+  if (app === "appstore" && window.top !== window)
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "body>div>header,header.fixed{display:none!important}main.pt-\\[68px\\]{padding-top:0!important}" }));
   // One page, not a page in a page: the shop and the games site take Unitex's background (light theme; in the
   // dark theme they keep their own, since their text is dark).
-  if ((app === "shop" || app === "arcade") && window.top !== window) {
+  if ((app === "shop" || app === "arcade" || app === "appstore") && window.top !== window) {
     try {
       const bg = getComputedStyle(window.parent.document.body).backgroundColor, m = bg.match(/\d+/g)?.map(Number);
       if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 160)
@@ -144,7 +158,7 @@
 
   // Without the helper the front end can't reach its server: say so once, at the top.
   // (The shop needs no helper of its own: Unitex's page reads the stores before opening it.)
-  if (!ready() && app !== "shop" && app !== "arcade") addEventListener("DOMContentLoaded", () => {
+  if (!ready() && app !== "shop" && app !== "arcade" && app !== "appstore") addEventListener("DOMContentLoaded", () => {
     const bar = document.createElement("div");
     bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 14px;background:#fff3cd;color:#222;font:14px system-ui;text-align:center";
     bar.innerHTML = helper()

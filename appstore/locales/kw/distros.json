@@ -1,0 +1,409 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war <strong>Ubuntu 18.10 (Cosmic Cuttlefish) po diwettha</strong>, ygeri an app Termynal hag eksekutya:</text><code></code>"
+    },
+    "step-4": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    },
+    "step-3": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak yw leys yn defowt war Fedora Workstation, Fedora Silverblue, ha Fedora Kinoite. Rag dalleth, gallosegi yn sempel Flathub, le mayth an agwedh gwella dhe kavos appys Flatpak. Flathub yw ragselys avel rann an <repolink>Repositorys Parti Nessa</repolink>. Yn tereylys, ty gallos iskarga ha lea an restren <filelink>repositori Flathub</filelink>.</text><text>Lemmyn, <applink>lea appys</applink>!</text><text>An gorgevren a-ugh kodh oberi yn ewn war'n leyansow defowt GNOME ha KDE, mes mars i fyllel neb acheson ty allos addya dre dhorn an repositori Flathub gans owth eksekutya:</text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-2": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    },
+    "step-1": {
+      "name": "Gallosegi Flatpak ow devnydhya an Dyghtyer Medhelweyth",
+      "text": "<text>Flatpak yw leys yn defowt war Manjaro 20 po ughella.</text> <text>Rag gallosegi skoodhyans, mos dhe'n <strong>Dyghtyer Medhelweyth</strong> (Addya/Remova Towlennow)</text> <text>Klyckya war'n rol trylinen [po dyjynnow ow kregi war'n Kerghynnedh Desktop] a-dhyghow, y'n rol dewis \"Settyansow\"</text> <text>Mos dhe'n tabb \"Flatpak\" ha slynkya an skwychell dhe Gallosegi Skoodhyans Flatpak (yma maga ta galladow dhe gallosegi checkyansow nowedhyans, may komendys.)</text>"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>Skoodhyans Flatpak yw byldys yn Endless OS 3.0.0 ha diwettha—selyans vyth a res!</text>"
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war systemow a'n teylu Alt, ygeri an app Termynal hag eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Dastalleth dha devis rag kowlwul an leyans Flatpak. Lemmyn ty gallos <link>lea appys</link>!</text>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw unn le bryntin dhe kavos appys Flatpak. Rag gallosegi y;n war dha system Alt, eksekutya:</text> <code></code>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "step-3": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak, eksekutya a sew y'n termynal:</text> <code></code>"
+    },
+    "step-5": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth Linux. Ty gallos gul ma gans ow klyckya-dyghow termynal, hag ena ow klyckya \"Shut down Linux\". Lemmyn, <link>lea appys</link>!</text>"
+    },
+    "introduction": "<text>Appys Flatpak a yll bos leys war ChromeOS gans an gwiskas Crostini Linux. Y'n na kavadow rag oll devisyow ChromeOS, ytho ty kodh surhe dha devis yw kesplegadow kyns ow procedya. Unn rol devisyow kesplegadow yw gwithys <link>omma</link>.</text>",
+    "step-1": {
+      "name": "Gallosegi skoodhyans Linux",
+      "text": "<text>Mos dhe <settingslink>chrome://os-settings</settingslink>, ha mos war-woles dhe <strong>Developers</strong> ha gallosegi <em>Linux development environment</em>. ChromeOS a wra iskarga ha lea Linux.</text>"
+    },
+    "step-2": {
+      "name": "Dalleth unn termynal Linux",
+      "text": "<text>Tava an alhwedhen Hwilas/Lonchyer, jynnskrifa \"Terminal\", ha lonchya an app Terminal.</text>"
+    },
+    "step-4": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    }
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak yw leys yn defowt war Red Hat Enterprise Linux Workstation 9 ha diwettha. Rag dalleth, gallosegi yn sempel Flatpak, le may an agwedh gwella dhe kavos appys Flatpak. Yn sempel, iskarga ha lea an <filelink>restren repositori Flathub</filelink>.</text> <text>Rag lea Flatpak war Red Hat Enterprise Linux Workstation 8 po henavek, eksekutya anarghadow a sew yn unn termynal:</text>  <code></code> <text>Lemmyn, <link>lea appys</link>!</text> <text>An gorgevrennow a-ugh kodh oberi yn ewn war'n leys defowt Red Hat Enterprise Linux Workstation 9, mes mars i fyllel neb acheson ty gallos addya dre dhorn an repositori Flathub gans owth eksekutya:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Skoodhyans Flatpak yw byldys yn Linux Mint 18.3 ha diwettha—selyans vyth a res!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Flatpak yw kavadow y'n repositorys defowt a oll versyons mentenys openSSUE Leap hag openSUSE Tumbleweed.</text> <text>Mar ty preferya unn leyans grafek, ty gallos lea Flatpak ow devnydhya unn \"leyer 1-klyck\" a <link>software.opensuse.org</link>. Mar dha versyon lesrannans na diskwedhys yn defowt, klyckya <em>DIskwedhes</em> yn klass Lesranansow anskoodhys hag ena dewis dhyworth an rol.</text> <text>Yn tereylys, lea Flatpak dhyworth an linen arghadow ow devnydhya Zypper:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    }
+  },
+  "arch": {
+    "distroName": "Arch",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war Arch, ygeri an app Termynal hag eksekutya:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Unn fardel flatpak yw kavadow yn Debian 10 (Buster) ha diwettha. Rag lea y'n, eksekutya an arghadow a sew avel root:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    },
+    "step-3": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi y'n, iskarga ha lea an <filelink>restren repositori Flathub</filelink> po eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Flatpak yw leys yn defowt war Rocky Linux 8 ha diwettha, pan leys gans unn dewis medhelweyth ow komprehendya GNOME (Servell gans ynterfas, Workstation). Mar ty ow devnydhya unn system yndelma, ty gallos skyppya an tregh ma. Rag lea Flatpak war Rocky Linux, eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi y'n, iskarga ha lea an <filelink>restren repositori Flathub</filelink> po eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS Stream",
+    "introduction": "<text>Flatpak yw leys yn defowt war CentOS Stream 8 ha diwettha, pan ow devnydhya GNOME. Rag dalleth, gallosegi yn sempel Flathub, le may an agwedh gwella rag kavos appys Flatpak. Yn sempel, iskarga ha lea an <filelink>restren repositori Flathub</filelink>.</text> <text>Lemmyn, <link>lea appys</link>!</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>Flatpak yw leys yn defowt war AlmaLinux 8 ha diwettha, pan ow devnydhya GNOME. Rag dalleth, gallosegi yn sempel Flathub, le may an agwedh gwella rag kavos appys Flatpak. Yn sempel, iskarga ha lea an <filelink>restren repositori Flathub</filelink>.</text> <text>Lemmyn, <link>lea appys</link>!</text>"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war Gentoo, ygeri an app Termynal hag eksekutya:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text> <text>Notya: leyans grafek a appys Flatpak res na bos galladow gans Gentoo.</text>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    }
+  },
+  "kubuntu": {
+    "distroName": "Kubuntu",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war Kubuntu, ygeri Discover, mos dhe Settyansow, lea an \"backend\" Flatpak ha dastalleth Discover.</text>"
+    },
+    "step-3": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi y'n, ygeri Discover, mos dhe Settyansow, hag addya an repositori Flathub.</text>"
+    },
+    "step-4": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "introduction": "<text>Skoodhyans Flatpak yw byldys yn Solus 4.7 ha diwettha—selyans vyth a res! Appys Flatpak gallos bos leys ow devnydhay GNOME Medhelweyth ha/po KDE Discover.</text> <text>Mar Flatpak na leys, holya an danvonadow a-woles rag dalleth.</text>",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war Solus, ygeri an app Termynal hag eksekutya:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi y'n, iskarga ha lea an <filelink>restren repositori Flathub</filelink> po eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text> <text>Notya: leyans grafek a appys Flatpak yw kavadow hepken ow devnydhya GNOME Medhelweyth ha/po KDE Discover.</text>"
+    }
+  },
+  "alpine": {
+    "distroName": "Alpine",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Flatpak gallos bos leys a'n repositori kemeneth. Eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi y'n, iskarga ha lea an <filelink>restren repositori Flathub</filelink> po eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "mageia": {
+    "distroName": "Mageia",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Unn fardel flatpak yw kavadow rag Mageia 6 ha diwettha. Rag lea ow devnydhya DNF, eksekutya an arghadow a sew yn root:</text> <code></code> <text>Po, rag lea gans <strong>urpmi</strong>, eksekutya</text> <codeUrpmi></codeUrpmi>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi y'n, iskarga ha lea an <filelink>restren repositori Flathub</filelink> po eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text> <text>Notya: leyans grafek appys Flatpak yw angalladow martesen gans Mageai.</text>"
+    }
+  },
+  "openmandriva_lx": {
+    "distroName": "OpenMandriva Lx",
+    "introduction": "<header>Skoodhyans Flatpak yw byldys yn OpenMandriva rag oll versyons byw-skoodhys, ow dalleth dhyworth an versyon 'Rock 5.8', dres an versyon beta 'Cooker', ha finsya gans an versyon didorr 'ROME'.</header> <text>Flatpak dos gans an repositori ragselyans Flathub.</text>"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>Skoodhyans Flatpak yw byldys yn Pop!_OS 20.04 ha diwettha—selyans vyth a res!</text>"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Lea Appys",
+      "text": "<text>elementary OS 5.1 ha diwettha kavos skoodhyans Flatpak yn awtomatek. Rag appys andyghtys, mos dhe <link>Flathub</link> rag lea neb app ow devnydhya an boton bras \"Lea\", hag ygeri an restren iskargys `.flatpakref` ow devnydhya Sideload.</text> <text>Notya: Wosa ow lea unn app gans unn repositori avel Flathub, oll appys ken a'n repositori na a wra diskwedhes yn awtomatek yn AppCenter.</text>"
+    }
+  },
+  "raspberry_pi_os": {
+    "distroName": "Raspberry Pi OS",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Unn fardel flatpak yw kavadow yn Raspberry Pi OS (kriys kyns lemmyn Raspbian) Stretch ha diwettha. Rag lea y'n, eksekutya an arghadow a sew yn root:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi y'n, eksekutya:</text> <code></code> <text><strong>Noten bysi:</strong> Yth yw komendys dhe devnydhya Raspberry Pi OS 64-bytt dre reson appys yw moy gwirhaval dhe bos kavadow rag an bynk na hepken.</text>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text> <text>Notya: leyans grafek appys Flatpak yw angalladow martesen gans Raspberry Pi OS.</text>"
+    }
+  },
+  "void_linux": {
+    "distroName": "Void Linux",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war Void Linux, eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "nixos": {
+    "distroName": "NixOS",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak, gorra dewis NixOS <strong>services.flatpak.enable</strong> dhe <strong>true</strong> gans ow gorra a sew yn dha <strong>/etc/nixos/configuration.nix</strong>:</text> <code></code> <text>Dhanna, dasbyldya ha skwychella dhe'n selyans nowydh gans:</text> <codeRebuild></codeRebuild> <text>Rag moy manylyon redya an <doclink>kowethlyver NixOS</doclink>.</text>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS",
+    "introduction": "<text>Flatpak yw leys yn defowt war PureOS. Rag dalleth, gallosegi yn sempel Flathub, an agwedh gwella rag kavos appys Flatpak. Yn sempel, iskarga ha lea an <filelink>restren repositori Flathub</filelink>.</text> <text>Lemmyn, <link>lea appys</link>!</text>"
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS",
+    "introduction": "<header>Skoodhyans Flatpak yw byldys yn Zorin OS</header> <text>Ty gallos devnydhya an app Software Store rag iskarga appys Flatpak.</text>"
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war Deepin, eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Lea an themys Deepin",
+      "text": "<text>Rag lea themys gwynn ha du, eksekutya:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Unn fardel flatpak yw kavadow yn Pardus 2019 ha diwettha. Rag lea y'n, eksekutya an arghadow a sew yn root:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-4": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "mx_linux": {
+    "distroName": "MX Linux",
+    "step-1": {
+      "name": "Gallosegi Flatpak ow devnydhya an Dyghtyer Medhelweyth",
+      "text": "<text>Skoodhyans Flatpak yw byldys yn MX 18 ha diwettha. Yth yw rekwirys hepken dhe gallosegi an repositori Flathub gans ow holya an danvonadow ma:</text> <text>Ygeri <strong>MX Package Installer</strong> (ygeri an rol ha gweles yn MX Tools), dewis an tabb \"Flatpaks\", rag gallosegi an repositori ty res ynworra an ger-tremena root.</text>"
+    },
+    "step-2": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "pisi_gnulinux": {
+    "distroName": "Pisi GNI/Linux",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Unn fardel flatpak yw kavadow yn Pisi 2.1 ha diwettha. Rag lea y'n, eksekutya an arghadow a sew yn root:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text> <text>Notya: leyans grafek appys Flatpak yw angalladow martesen gans Pisi GNU/Linux.</text>"
+    }
+  },
+  "endeavouros": {
+    "distroName": "EndeavourOS",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war EndeavourOS, kynsa ty res surhe dha system yw nowedhys, eksekutya an arghadow a sew yn unn termynal:</text> <codeUpdate></codeUpdate> <text>Dhanna lea Flatpak:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text> <text>Notya: leyans grafek a appys Flatpak res na bos galladow gans EndeavourOS.</text>"
+    }
+  },
+  "kde_neon": {
+    "distroName": "KDE neon",
+    "introduction": "<text>Skoodhyans Flatpak yw byldys yn KDE neon 19 ha diwettha—selyans vyth a res!</text>"
+  },
+  "gnu_guix": {
+    "distroName": "GNU Guix",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war GNU Guix, eksekutya an arghadow a sew yn unn termynal:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text> <text>Notya: leyans grafek a appys Flatpak res na bos galladow gans GNU Guix.</text>"
+    }
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "introduction": "<header>Flatpak yw leys yn defowt war Crystal Linux.</header> <text>Mar ty na devnydhya jade_gui rag lea crystal po dewisys dhe na lea y'n, ty gallos selya Flatpak ow devnydhya an danvonadow a sew:</text>",
+    "step-1": {
+      "name": "Lea Flatpak",
+      "text": "<text>Rag lea Flatpak war Crystal Linux, ty res kynsa surhe dha fardellow yw nowedhys. Eksekutya an arghadow a sew yn unn termynal:</text> <codeUpdate></codeUpdate> <text>Dhanna lea Flatpak:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Addya an repositori Flathub",
+      "text": "<text>Flathub yw an le gwella rag kavos appys Flatpak. Rag gallosegi, eksekutya:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Dastalleth",
+      "text": "<text>Rag kowlwul selyans, dastalleth dha system. Lemmyn, <link>lea appys</link>!</text>"
+    }
+  },
+  "vanilla_os": {
+    "distroName": "Vanilla OS",
+    "introduction": "<header>Flatpak yw leys yn defowt war Vanilla OS.</header> <text>Ty gallos devnydhya an app Medhelweyth po peuri <link>Flathub</link> rag lea appys.</text> <text>Mar neb acheson Flathub yw ankavadow, ty gallos selya y'n dre dhorn ow devnydhya an arghadow a sew:</text> <code></code>"
+  },
+  "salix": {
+    "distroName": "Salix",
+    "introduction": "<header>Flatpak yw leys yn defowt war Salix a-dhia versyon 15.0—selyans vyth a res!</header> <text>Flatpak dos ragselys gans an repositori Flathub ha toulys yw provys rag gasa leyans 1-klyck a Flathub.</text> <text><link>Lea appys</link>!</text>"
+  }
+}

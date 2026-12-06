@@ -1,0 +1,89 @@
+{
+  "ubuntu": {
+    "distroName": "Ubuntu",
+    "step-1": {
+      "name": "I-install ang Flatpak",
+      "text": "<text>Para i-install ang Flatpak sa <strong>Ubuntu 18.10 (Cosmic Cuttlefish) o mas bago</strong>, buksan ang Terminal app at ilagay ang:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Idagdag ang repositoryo ng Flathub",
+      "text": "<text>Ang Flathub ang pinakamagandang lugar para makakuha ng mga Flatpak app. Para i-enable ito, patakbuhin ang:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Mag-restart",
+      "text": "<text>Para matapos ang setup, i-restart ang system mo. Kailangan mo na lang ngayon <link>mag-install ng mga app</link>!</text>"
+    }
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Naka-install na by default ang Flatpak sa Fedora Workstation, Fedora Silverblue, at Fedora Kinoite. Para magsimula, kailangan mo na lang i-enable ang Flathub, na pinakamagandang paraan para makakuha ng mga naka-Flatpak na app. Naka-preconfigure ang Flathub bilang parte ng mga <repolink>Third-Party na Repositoryo</repolink>. Pwede mo ring i-download at i-install ang <filelink>file ng repositoryo ng Flathub</filelink>.</text> <text>Kailangan mo na lang ngayon <applink>mag-install ng mga app</applink>!</text> <text>Gagana dapat sa default na installation ng Fedora GNOME at KDE ang mga link sa itaas, pero kung hindi sila gumagana, pwede mong manu-manong idagdag ang Flathub remote sa pamamagitan ng pagpapatakbo ng:</text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "I-enable ang Flatpak sa pamamagitan ng Software Manager",
+      "text": "<text>Naka-install bilang default ang Flatpak sa Manjaro 20 at mas bago.</text> <text>Para i-enable ang support, mag-navigate sa <strong>Software Manager</strong> (Add/Remove Programs)</text> <text>I-click ang tatlong linyang menu [o mga dot depende sa Desktop Environmeng] sa kanan, sa drop down menu piliin ang \"Preferences\"</text> <text>Mag-navigate sa \"Flatpak\" tab at i-slide ang toggle para I-enable ang Flatpak support (posible rin ang pag-enable ng pagsusuri ng mga update, na lubos na inirerekomenda).</text>"
+    },
+    "step-2": {
+      "name": "Mag-restart",
+      "text": "<text>Para tapusin ang setup, i-restart ang iyong sistema. Ang kailangan mo na lang gawin ngayon ay <link>mag-install ng mga app</link>!</text>"
+    }
+  },
+  "chrome_os": {
+    "step-3": {
+      "text": "<text>Para i-install ang Flatpak, patakbuhin ang sumusunod sa terminal:</text> <code></code>",
+      "name": "I-install ang Flatpak"
+    },
+    "step-5": {
+      "text": "<text>Para tapusin ang setup, i-restart ang Linux. Maari mo ito gawin sa pamamagitan ng pag-right click ng Terminal, at i-click ang \"I-shut down ang Linux\". Ang kailangan mo na kang gawin ay <link>mag-install ng mga app</link>!</text>",
+      "name": "Mag-restart"
+    },
+    "distroName": "ChromeOS",
+    "introduction": "<text>Mai-install ang mga Flatpak application sa ChromeOS gamit ang Crostini Linux compatibility layer. Hindi ito available para sa lahat ng mga ChromeOS device, kaya kailangan mong siguraduhin na compatible ang iyong device bago magpatuloy. Ang listahan ng mga compatible na device ay pinapanatili <link>dito</link>.</text>",
+    "step-1": {
+      "name": "I-enable ang Linux Support",
+      "text": "<text>Pumunta sa <settingslink>chrome://os-settings</settingslink>, at mag-scroll pababa sa <strong>Mga Developer</strong> at buksan ang <em>Linux Development Environment</em>. Maaring magtagal ang ChromeOS sa pag-download at pag-install ng Linux.</text>"
+    },
+    "step-2": {
+      "name": "Magsimula ng Linux terminal",
+      "text": "<text>Buksan ang Search/Launcher key, i-type ang \"Terminal\", at buksan ang Terminal app.</text>"
+    },
+    "step-4": {
+      "name": "Idagdag ang Flathub repository",
+      "text": "<text>Ang Flathub ang pinakamagandang lugar para makakuha ng mga Flatpak app. Para i-enable ito, patakbuhin ang:</text> <code></code>"
+    }
+  },
+  "alt_linux": {
+    "step-3": {
+      "text": "<text>I-restart ang iyong device para kumpletuhin ang pag-install ng Flatpak. Ngayon ay <link>makaka-install ka na ng mga app</link>!</text>",
+      "name": "Mag-restart"
+    },
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "I-install ang Flatpak",
+      "text": "<text>Para i-install ang Flatpak sa mga operating system ng pamilya ng Alt, buksan ang terminal at patakbuhin:</text><code></code>"
+    },
+    "step-2": {
+      "name": "Idagdag ang Flathub repository",
+      "text": "<text>Ang Flathub ang pinakamandang lugar para kumuha ng mga Flatpak app. Para i-enable ito sa iyong Alt system, patakbuhin ang:</text> <code></code>"
+    }
+  },
+  "endless_os": {
+    "distroName": "Endless OS",
+    "introduction": "<text>Kasama ang Flatpak support sa Endless OS 3.0.0 at mas bago—walang setup na kinakailangan!</text>"
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Naka-install bilang default sa Red Hat Enterprise Linux 9 at mas bago ang Flatpak. Para makapagsimula, ang kailangan mo lang gawin ay paganahin ang Flathub, na ang pinakamagandang paraan sa pagkuha ng mga Flatpak app. I-download lang ang <filelink>Flathub repository file</filelink>.</text> <text>Para i-install ang Flatpak sa Red Hat Enterprise Linux 8 at mas luma, patakbuhin ang sumusunod sa terminal:</text>. <code></code> <text>Ang kailangan mo lang gawin ay <link>mag-install ng mga app</link>!</text> <text>Ang mga link sa itaas ay gagana sa default na Red Hat Enterprise Linux Workstation 9 na installation, ngunit kung mabigo sila dahil sa anumang dahilan maaari mong manwal na idagdag ang Flathub remote sa pamamagitan ng pagtakbo ng:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>May kasamang support sa Flatpak ang Linux Mint 18.3 at mas bago—walang kailangan na pag-set up!</text>"
+  },
+  "opensuse": {
+    "distroName": "openSUSE",
+    "step-1": {
+      "name": "I-install ang Flatpak"
+    }
+  }
+}

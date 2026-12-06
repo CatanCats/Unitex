@@ -1,0 +1,432 @@
+{
+  "endless_os": {
+    "introduction": "<text>Flatpak desteği Endless OS 3.0.0 ve daha yeni sürümlerine entegre edilmiştir—kurulum gerekmez!</text>",
+    "distroName": "Endless OS"
+  },
+  "ubuntu": {
+    "step-4": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu bitirmek için, sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    },
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Flatpak'ı <strong>Ubuntu 18.10 (Cosmic Cuttlefish) ve üzeri sürümlere</strong> kurmak için Terminal uygulamasını açın ve aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirip kurun ya da terminalde aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "distroName": "Ubuntu"
+  },
+  "fedora": {
+    "distroName": "Fedora",
+    "introduction": "<text>Flatpak, Fedora Workstation, Fedora Silverblue ve Fedora Kinoite sürümlerinde otomatik olarak yüklüdür. Başlamak için Flathub'u aktifleştirmelisiniz, ki bu Flatpak uygulamalarını almak için en iyi yoldur. Flathub, <repolink>Üçüncü Parti Depolar</repolink>'ın bir parçası olarak otomatik olarak ayarlanmıştır. Onun yerine, <filelink>Flathub depo dosyalarını</filelink> yükleyerek indirebilirsiniz.</text> <text>Şimdi tek yapmanız gereken <applink>uygulamalar yüklemek</applink>!</text> <text>Yukarıdaki bağlantılar varsayılan GNOME ve KDE Fedora sürümlerinde çalışmalıdır, olur da hata alırsanız elle Flathub uzak deposunu çalıştırmak için bu komutu girebilirsiniz:</text> <code></code>"
+  },
+  "manjaro": {
+    "distroName": "Manjaro",
+    "step-1": {
+      "name": "Flatpak'ı Yazılım Yöneticisi ayrıcalığıyla etkinleştir",
+      "text": "<text>Flatpak, Manjaro 20 ve üzeri sürümlerde varsayılan olarak kurulu gelir.</text><text>Bu özelliği etkinleştirmek için <strong>Yazılım Yöneticisi</strong>'ni (Program Ekle/Kaldır) açın.</text><text>Sağdaki üç çizgili menüye [masaüstü ortamınıza göre üç nokta olabilir] tıklayın, açılan menüden \"Tercihler\"i seçin.</text><text>\"Flatpak\" sekmesine gidin ve Flatpak desteğini etkinleştirmek için anahtarı kaydırın (güncelleştirmeleri kontrol et bölümü de olabilir, etkinleştirilmesi tavsiye edilir).</text>"
+    },
+    "step-2": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu bitirmek için, sisteminizi yeniden önyükleyin. Artık tek yapmanız gereken <link>uygulamalar yüklemek</link>!</text>"
+    }
+  },
+  "alt_linux": {
+    "distroName": "ALT Linux",
+    "step-1": {
+      "name": "Flatpak'ı yükle",
+      "text": "<text>Flatpak'ı Alt ailesinin işletim sistemlerinde indirmek için Terminal uygulamasını açın ve çalıştırın:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flatpak uygulamalarını indirmek için Flathub harika bir yer. Alt sisteminizde etkinleştirmek için şunu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Flatpak kurulumunu tamamlamak için cihazınızı yeniden başlatın. Artık <link>uygulama yükleyebilirsiniz</link>!</text>"
+    }
+  },
+  "chrome_os": {
+    "distroName": "ChromeOS",
+    "introduction": "<text>Flatpak uygulamaları, Crostini Linux uyumluluk katmanı aracılığıyla ChromeOS'a yüklenebilir. Bu özellik tüm ChromeOS cihazlarında mevcut değildir; bu nedenle devam etmeden önce cihazınızın uyumlu olup olmadığını kontrol etmelisiniz. Uyumlu cihazların listesi <link>burada bulunmaktadır</link>.</text>",
+    "step-1": {
+      "name": "Linux desteğini etkinleştir",
+      "text": "<text>Şuraya gidin: <settingslink>chrome://os-settings</settingslink>, aşağı kaydırıp <strong>Geliştiriciler</strong> ögesine gelin ve <em>Linux geliştirme ortamı</em> seçeneğini açın. ChromeOS'un Linux'u indirmesi ve kurması biraz zaman alacaktır.</text>"
+    },
+    "step-2": {
+      "name": "Linux uçbirimi başlat",
+      "text": "<text>Arama/Başlatıcı tuşuna basın, \"Terminal\" yazın ve Terminal uygulamasını başlatın.</text>"
+    },
+    "step-4": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Flatpak'ı kurmak için terminalde aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-5": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için Linux'u yeniden başlatın. Bu işlemi terminale sağ tıklayıp, \"Linux'u kapat\" seçeneğine basarak yapabilirsiniz. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    }
+  },
+  "linux_mint": {
+    "distroName": "Linux Mint",
+    "introduction": "<text>Flatpak desteği Linux Mint 18.3 ve üzeri sürümlerde yerleşik olarak gelir — kuruluma ihtiyaç yoktur!</text>"
+  },
+  "opensuse": {
+    "step-1": {
+      "name": "Flatpak kur",
+      "text": "<text>Flatpak, şu an desteklenen tüm openSUSE Leap ve openSUSE Tumbleweed sürümlerinin varsayılan depolarında mevcuttur.</text> <text>Grafik arayüz üzerinden kurulum yapmak isterseniz, <link>software.opensuse.org</link> adresindeki \"tek tıkla kurulum\" seçeneğini kullanarak Flatpak'ı kurabilirsiniz. Dağıtım sürümünüz varsayılan olarak görünmüyorsa, Desteklenmeyen dağıtımlar kategorisi altındaki <em>Göster</em> seçeneğine tıklayıp listeden seçin.</text> <text>Alternatif olarak, Zypper kullanarak komut satırından Flatpak'ı kurabilirsiniz:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    },
+    "distroName": "openSUSE",
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirip kurun ya da bir terminalde aşapıdaki komutu çalıştırın:</text> <code></code>"
+    }
+  },
+  "arch": {
+    "step-1": {
+      "name": "Flatpak yükle",
+      "text": "<text>Flatpak'ı Arch'a kurmak için Terminal uygulamasını açın ve şu komutu çalıştırın:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    },
+    "distroName": "Arch"
+  },
+  "debian": {
+    "distroName": "Debian",
+    "step-1": {
+      "name": "Flatpak yükle",
+      "text": "<text>Flatpak paketi Debian 10 (Buster) ve üzeri sürümlerde mevcuttur. Kurmak için aşağıdaki komutu yönetici (root) yetkisiyle çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirip kurun ya da bir terminalde aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için, sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    }
+  },
+  "rocky_linux": {
+    "distroName": "Rocky Linux",
+    "step-1": {
+      "name": "Flatpak yükle",
+      "text": "<text>Flatpak, GNOME içeren bir yazılım seçimiyle (Grafik Arayüzlü Sunucu, İş İstasyonu) kurulduğunda Rocky Linux 8 ve üzeri sürümlerde varsayılan olarak kuruludur. Böyle bir sistem kullanıyorsanız bu adımı atlayabilirsiniz. Flatpak'i Rocky Linux'a yüklemek için terminalde şu komutu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları indirmeye başlamak</link>!</text>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirin ve kurun ya da aşağıdaki komutu terminalde çalıştırın:</text><code></code>"
+    }
+  },
+  "nixos": {
+    "step-2": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak uygulamaları kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirip kurun veya şunu çalıştırın:</text> <code></code>"
+    },
+    "step-1": {
+      "text": "<text>Flatpak'i kurmak için NixOS seçeneği olan <strong>services.flatpak.enable</strong> ayarını <strong>true</strong> olarak belirleyip aşağıdakini <strong>/etc/nixos/configuration.nix</strong> dosyanıza ekleyin:</text> <code></code> <text>Ardından, aşağıdaki komutla sistemi yeniden derleyin ve yeni yapılandırmaya geçin:</text> <codeRebuild></codeRebuild> <text>Daha fazla ayrıntı için <doclink>NixOS belgelerine</doclink> bakın.</text>",
+      "name": "Flatpak'ı indir"
+    },
+    "distroName": "NixOS",
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamalar kurmaya başlamak</link>!</text>"
+    }
+  },
+  "pisi_gnulinux": {
+    "distroName": "Pisi GNU/Linux",
+    "step-1": {
+      "text": "<text>Pisi 2.1 ve üzeri sürümlerde Flatpak paketi mevcuttur. Kurmak için yönetici yetkisiyle aşağıdaki komutu çalıştırın:</text><code></code>",
+      "name": "Flatpak'ı kur"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text> <text>Not: Pisi GNU/Linux üzerinde Flatpak uygulamalarını grafik arayüz üzerinden kurmak mümkün olmayabilir.</text>"
+    }
+  },
+  "endeavouros": {
+    "distroName": "EndeavourOS",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>EndeavourOS üzerinde Flatpak'ı kurmak için öncelikle sisteminizin güncel olduğundan emin olun. Bunun için terminalde aşağıdaki komutu çalıştırın:</text> <codeUpdate></codeUpdate> <text>Ardından Flatpak'ı kurun:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları indirmeye başlamak</link>!</text> <text>Not: EndeavourOS üzerinde Flatpak uygulamalarını grafik arayüz üzerinden kurmak mümkün olmayabilir.</text>"
+    }
+  },
+  "gnu_guix": {
+    "step-1": {
+      "text": "<text>GNU Guix üzerinde Flatpak'ı kurmak için terminalde aşağıdaki komutu çalıştırın:</text> <code></code>",
+      "name": "Flatpak'ı kur"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text> <text>Not: GNU Guix üzerinde Flatpak uygulamalarını grafik arayüz ile kurmak mümkün olmayabilir.</text>"
+    },
+    "distroName": "GNU Guix"
+  },
+  "red_hat_enterprise_linux": {
+    "distroName": "Red Hat Enterprise Linux",
+    "introduction": "<text>Flatpak, Red Hat Enterprise Linux Workstation 9 ve üzeri sürümlerde varsayılan olarak yüklüdür. Başlamak için tek yapmanız gereken, Flatpak uygulamalarını edinmenin en iyi yolu olan Flathub'ı etkinleştirmektir. <filelink>Flathub depo dosyasını</filelink> indirip yüklemeniz yeterlidir.</text> <text>Flatpak'i Red Hat Enterprise Linux Workstation 8 veya daha eski bir sürüme yüklemek için terminalde şu komutu çalıştırın:</text> <code></code> <text>Artık tek yapmanız gereken <link>uygulamaları yüklemek</link>!</text> <text>Yukarıdaki bağlantılar varsayılan Red Hat Enterprise Linux Workstation 9 kurulumunda çalışmalıdır; ancak herhangi bir nedenle başarısız olursa, aşağıdaki komutu çalıştırarak Flathub uzak deposunu manuel olarak ekleyebilirsiniz:</text> <codeAddRemote></codeAddRemote>"
+  },
+  "alpine": {
+    "distroName": "Alpine",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Flatpak'ı topluluk deposundan kurabilirsiniz. Bir terminalde aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirip kurun ya da bir terminalde aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu bitirmek için, sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    }
+  },
+  "centos": {
+    "distroName": "CentOS Stream",
+    "introduction": "<text>CentOS Stream 8 ve daha yeni sürümlerde GNOME kullanılırken Flatpak varsayılan olarak yüklü gelir. Başlamak için yapmanız gereken tek şey, Flatpak uygulamalarını kurmanın en iyi yolu olan Flathub'ı etkinleştirmektir. <filelink>Flathub depo dosyasını</filelink></text><text>indirip kurmanız yeterlidir. Şimdi yapmanız gereken tek şey <link>uygulamaları kurmak</link>!</text>"
+  },
+  "almalinux": {
+    "distroName": "AlmaLinux",
+    "introduction": "<text>AlmaLinux 8 ve daha yeni sürümlerde GNOME kullanılırken Flatpak varsayılan olarak yüklü gelir. Başlamak için yapmanız gereken tek şey, Flatpak uygulamalarını kurmanın en iyi yolu olan Flathub'ı etkinleştirmektir. <filelink>Flathub depo dosyasını</filelink></text><text>indirip kurmanız yeterlidir. Şimdi yapmanız gereken tek şey <link>uygulamaları kurmak</link>!</text>"
+  },
+  "gentoo": {
+    "distroName": "Gentoo",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Gentoo üzerinde Flatpak'ı kurmak için terminal uygulamasını açın ve aşağıdaki komutu çalıştırın:</text><code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için aşağıdaki komutu çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text> <text>Not: Gentoo üzerinde Flatpak uygulamalarını grafik arayüz ile kurmak mümkün olmayabilir.</text>"
+    }
+  },
+  "kubuntu": {
+    "step-3": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için Discover'ı açın, ayarlara gidin ve Flathub deposunu ekleyin.</text>"
+    },
+    "distroName": "Kubuntu",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Kubuntu üzerinde Flatpak kurmak için Discover'ı açın, ayarlara gidin, Flatpak arka ucunu (backend) indirin ve Discover'ı yeniden başlatın.</text>"
+    },
+    "step-4": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    }
+  },
+  "solus": {
+    "distroName": "Solus",
+    "introduction": "<text>Solus 4.7 ve üzeri sürümlerde Flatpak yerleşik olarak bulunur — kurulum gerektirmez! Flatpak uygulamalarını GNOME Yazılım ve/veya KDE Discover üzerinden indirebilirsiniz.</text><text>Eğer Flatpak yüklü değilse, başlamak için aşağıda ki talimatları takip edin.</text>",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Solus'ta Flatpak kurmak için Terminal uygulamasını açın ve çalıştırın:</text><code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak uygulamalarını yüklemek için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirin ve kurun ya da aşağıdaki komutu terminalde çalıştırın:</text><code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text><text>Not: Flatpak uygulamalarının grafik arayüzü üzerinden kurulumu yalnızca GNOME Yazılım Merkezi ve/veya KDE Discover aracılığıyla mümkündür.</text>"
+    }
+  },
+  "mageia": {
+    "step-2": {
+      "text": "<text>Flathub, Flatpak paketlerini kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirin ve kurun ya da aşağıdaki komutu terminalde çalıştırın:</text><code></code>",
+      "name": "Flathub deposunu ekle"
+    },
+    "distroName": "Mageia",
+    "step-3": {
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları indirmeye başlamak</link>!</text> <text>Not: Mageia üzerinde Flatpak uygulamalarını grafik arayüz üzerinden kurmak mümkün olmayabilir.</text>",
+      "name": "Yeniden başlat"
+    },
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Flatpak paketi Mageia 6 ve üzeri sürümlerde mevcuttur. DNF ile kurmak için aşağıdaki komutu yönetici (root) olarak çalıştırın:</text> <code></code> <text>Ya da <strong>urpmi</strong> ile kurmak için şu komutu çalıştırın:</text><codeUrpmi></codeUrpmi>"
+    }
+  },
+  "openmandriva_lx": {
+    "introduction": "<header>Flatpak desteği, kararlı/sabit 'Rock 5.0' sürümünden başlayarak geliştirme sürümü 'Cooker' ve yuvarlanan (rolling) sürüm 'ROME' dâhil olmak üzere, aktif olarak desteklenen tüm OpenMandriva sürümlerinde yerleşik olarak bulunmaktadır.</header> <text>Flatpak, önceden yapılandırılmış Flathub deposuyla birlikte gelir.</text>",
+    "distroName": "OpenMandriva Lx"
+  },
+  "pop_os": {
+    "distroName": "Pop!_OS",
+    "introduction": "<text>Pop!_OS 20.04 ve üzeri sürümlerde Flatpak desteği yerleşik olarak gelir — kuruluma ihtiyac yok!</text>"
+  },
+  "elementary_os": {
+    "distroName": "elementary OS",
+    "step-1": {
+      "name": "Uygulamaları kur",
+      "text": "<text>elementary OS 5.1 ve üzeri sürümler, doğrudan Flatpak desteğiyle birlikte gelir. Derlenmemiş (non-curated) uygulamalar için <link>Flathub</link> sayfasına gidip büyük \"Install\" butonunu kullanarak dilediğiniz uygulamayı indirebilir ve indirilen .flatpakref dosyasını Sideload ile açabilirsiniz.</text> <text>Not: Flathub gibi uzak bir kaynaktan bir uygulama yükledikten sonra, o kaynaktaki diğer tüm uygulamalar da otomatik olarak AppCenter'da görünmeye başlayacaktır.</text>"
+    }
+  },
+  "raspberry_pi_os": {
+    "distroName": "Raspberry Pi OS",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Flatpak paketi Raspberry Pİ OS (önceden Rasbian olarak isimlendiriliyordu) Stretch ve üzeri sürümlerde mevcuttur. Kurmak için aşağıdaki komutu yönetici yetkisi (root) ile çalıştırın:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için şunu çalıştırın:</text> <code></code> <text> <strong>Önemli not:</strong> Yeni uygulamaların yalnızca bu platform için sunulma olasılığı daha yüksek olduğundan Raspberry Pi OS 64-bit kullanılması önerilir.</text>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları yüklemektir</link>!</text> <text>Not: Raspberry Pi OS ile Flatpak uygulamalarının grafik arayüz üzerinden kurulumu mümkün olmayabilir.</text>"
+    }
+  },
+  "void_linux": {
+    "distroName": "Void Linux",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Void Linux üzerinde Flatpak kurmak için aşağıdaki komutu terminalde çalıştırın:</text> <code></code>"
+    },
+    "step-2": {
+      "text": "<text>Flathub, Flatpak paketlerini kurmak için en iyi seçenektir. Etkinleştirmek için çalıştırın:</text> <code></code>",
+      "name": "Flathub deposunu ekle"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    }
+  },
+  "pureos": {
+    "distroName": "PureOS",
+    "introduction": "<text>Flatpak, PureOS üzerinde varsayılan olarak kuruludur. Başlamak için yapmanız gereken tek şey, Flatpak uygulamalarını kurmanın en iyi yolu olan Flathub'ı etkinleştirmektir. <filelink>Flathub depo dosyasını</filelink> indirip kurmanız yeterlidir.</text> <text>Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+  },
+  "zorin_os": {
+    "distroName": "Zorin OS",
+    "introduction": "<header>Zorin OS üzerinde Flatpak desteği yerleşik olarak gelir</header> <text>Flatpak uygulamalarını indirmek için Yazılım Mağazası uygulamasını kullanabilirsiniz.</text>"
+  },
+  "deepin": {
+    "distroName": "Deepin",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Deepin üzerinde Flatpak kurmak için aşağıdaki komutu terminalde çalıştırın:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub, Flatpak paketlerini kurmak için en iyi seçenektir. Etkinleştirmek için çalıltırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Deepin temalarını kurun",
+      "text": "<text>Aydınlık ve karanlık temaları kurmak için çalıştırın:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text>"
+    }
+  },
+  "pardus": {
+    "distroName": "Pardus",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Pardus 2019 ve üstü sürümlerde Flatpak paketi mevcuttur. Kurmak için aşağıdaki komutu yönetici yetkisiyle (root) çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak paketlerini kurmak için en iyi seçenektir. Etkinleştirmek için <filelink>Flathub depo dosyasını</filelink> indirin ve kurun ya da çalıştırın:</text> <code></code>"
+    },
+    "step-4": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gerekrn <link>uygulamaları indirmeye başlamak</link>!</text>"
+    }
+  },
+  "mx_linux": {
+    "distroName": "MX Linux",
+    "step-1": {
+      "name": "Yazılım Yöneticisi aracılığıyla Flatpak'ı etkinleştirin",
+      "text": "<text>Flatpak desteği MX 18 ve sonraki sürümlerde yerleşik olarak gelmektedir. Yalnızca şu talimatları izleyerek Flathub deposunu etkinleştirmeniz gerekir:</text> <text> <strong>MX Paket Yöneticisi</strong>'ni açın (menüyü açıp MX Araçları bölümüne bakın), \"Flatpaks\" sekmesini seçin, depoyu etkinleştirmek için yönetici (root) parolasını girmeniz gerekecektir.</text>"
+    },
+    "step-2": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamalar indirmeye başlamak</link>!</text>"
+    }
+  },
+  "kde_neon": {
+    "distroName": "KDE neon",
+    "introduction": "<text>KDE neon 19 ve sonraki sürümlerde Flatpak desteği yerleşiktir — kuruluma ihtiyaç yoktur!</text>"
+  },
+  "crystal_linux": {
+    "distroName": "Crystal Linux",
+    "introduction": "<header>Flatpak, Crystal Linux'ta varsayılan olarak kurulu gelir.</header> <text>Crystal Linux'u kurarken jade_gui'yi kullanmadıysanız veya Flatpak'ı kurmamayı seçtiyseniz, aşağıdaki adımları izleyerek Flatpak'ı kurabilirsiniz.</text>",
+    "step-1": {
+      "name": "Flatpak'ı kur",
+      "text": "<text>Crystal Linux üzerinde Flatpak'ı kurmak için öncelikle paketlerinizin güncel olduğundan emin olun. Aşağıdaki komudu terminalde çalıştırın:</text> <codeUpdate></codeUpdate> <text>Ardından Flatpak'ı kurun:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekleyin",
+      "text": "<text>Flathub Flatpak pakrtlerini kurmak için en iyi seçenektir. Etkinleştirmek için:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları indirmeye başlamak</link>!</text>"
+    }
+  },
+  "vanilla_os": {
+    "introduction": "<header>Flatpak, Vanilla OS'ta varsayılan olarak kurulu gelir.</header> <text>Uygulamaları yüklemek için Yazılım uygulamasını kullanabilir veya <link>Flathub</link>'a göz atabilirsiniz.</text> <text>Herhangi bir nedenle Flathub kullanılamıyorsa, aşağıdaki komutu kullanarak manuel olarak yapılandırabilirsiniz:</text> <code></code>",
+    "distroName": "Vanilla OS"
+  },
+  "salix": {
+    "introduction": "<header>Salix 15.0 ve sonraki sürümlerde Flatpak varsayılan olarak kurulu gelir — kurulum gerekmez!</header> <text>Flatpak, Flathub deposu önceden yapılandırılmış olarak gelir ve Flathub'dan tek tıklamayla uygulama yüklemeye olanak tanıyan masaüstü tümleştirme araçları dahildir.</text> <text>Tek yapmanız gereken <link>uygulamaları yüklemeye başlamak</link>!</text>",
+    "distroName": "Salix"
+  },
+  "slackware": {
+    "distroName": "Slacware",
+    "step-1": {
+      "name": "Flatpak'ı kurun",
+      "text": "<text>Flatpak paketi SlackBuilds üzerinde mevcuttur. Kurmak için (Sbopkg/sqg kullandığınızı varsayarak) öncelikle queuefile oluşturun ve aşağıdaki komutları yönetici yetkisiyle (root) çalıştırın:</text><codeQueue></codeQueue> <text>Ardından derleyin. Queuefile'ı yükleyin, 'Q' tuşuna basın ve bekleyin:</text> <code></code>"
+    },
+    "step-2": {
+      "name": "Flathub deposunu ekle",
+      "text": "<text>Flathub, Flatpak uygulamalarını kurmak için en iyi seçenektir. Etkinleştirmek için çalıştırın:</text> <code></code>"
+    },
+    "step-3": {
+      "name": "Yeniden başlat",
+      "text": "<text>Kurulumu tamamlamak için sisteminizi yeniden başlatın. Artık tek yapmanız gereken <link>uygulamaları kurmaya başlamak</link>!</text> <text>Not: Slackware üzerinde Flatpak uygulamalarını grafik arayüz üzerinden kurmak mümkün olmayabilir.</text>"
+    }
+  },
+  "t2_sde": {
+    "distroName": "T2 SDE",
+    "introduction": "<header>Flatpak, 26.6 sürümünden itibaren T2 SDE ile varsayılan olarak kurulu gelir — herhangi bir kurulum gerekmez!</header> <text>Flatpak, Flathub deposu önceden yapılandırılmış olarak gelir ve Flathub üzerinden tek tıklamayla uygulama yüklemeye olanak tanıyan masaüstü tümleştirme araçları dahildir.</text> <text>Tek yapmanız gereken <link>uygulamaları yüklemeye başlamak</link>!</text>"
+  },
+  "nura": {
+    "distroName": "Nura",
+    "introduction": "<header>Flatpak, Nura üzerinde varsayılan olarak kuruludur!</header> <text>Tek yapmanız gereken <link>uygulamalar indirmeye başlamak</link>!</text>"
+  }
+}
