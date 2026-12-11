@@ -31,8 +31,6 @@ const FILTER_SHEETS = {
     ["Year", "range", "yearMin", "yearMax", "year"], ["Odometer", "step", "kmMax", "km", "up to"], ["Fuel type", "chips", "fuel"], ["Transmission", "chips", "gearbox"], ["Drive type", "chips", "drive"], ["Seller", "chips", "seller"], ["Location", "place", "where"]] },
   shopping: { title: "Refine", sections: [
     ["Customer reviews", "chips", "rating"], ["Brand", "text", "brand"], ["Price", "range", "min", "max", "goods"], ["Condition", "chips", "condition"]] },
-  marketplace: { title: "Filters", sections: [
-    ["Location", "place", "where"], ["Price", "range", "min", "max", "goods"], ["Condition", "chips", "condition"], ["Options", "checks", "extras"]] },
   reviews: { title: "Filters", sections: [["Looking for", "chips", "kind"], ["What matters most", "text", "care"]] },
   recipes: { title: "Filter recipes", sections: [
     ["Meal type", "chips", "meal"], ["Cuisine", "chips", "cuisine"], ["Dietary", "chips", "diet"], ["Cooking time", "chips", "time"], ["Difficulty", "chips", "difficulty"], ["Leave out an ingredient", "text", "without"]] },
@@ -47,7 +45,7 @@ const FILTER_SHEETS = {
 // The few pills the results bar keeps, the way the sites do; everything else is behind Filters.
 const QUICK_PILLS = {
   houses: ["deal", "where", "type", "beds", "min", "max"], jobs: ["where", "classification", "worktype", "listed"], cars: ["deal", "make", "model", "body", "max", "where"],
-  shopping: ["brand", "min", "max", "condition", "rating"], marketplace: ["where", "min", "max", "condition"], recipes: ["meal", "cuisine", "diet", "time"], movies: ["kind", "genre", "minRating"],
+  shopping: ["brand", "min", "max", "condition", "rating"], recipes: ["meal", "cuisine", "diet", "time"], movies: ["kind", "genre", "minRating"],
   events: ["where", "when", "category", "price"], apps: ["platform", "license", "kind"], opensource: ["replaces", "platform", "lic"],
 };
 

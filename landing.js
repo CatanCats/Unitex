@@ -15,11 +15,6 @@ const LANDINGS = {
     cats: [["🎧", "Headphones", "wireless headphones"], ["💻", "Laptops", "laptop"], ["📱", "Phones", "smartphone"], ["📺", "TVs", "4k tv"], ["🍳", "Kitchen", "air fryer"], ["🎮", "Gaming", "gaming console"],
       ["🧸", "Toys", "toys"], ["🏋️", "Fitness", "fitness equipment"], ["🛋️", "Home", "home decor"], ["💄", "Beauty", "skincare"], ["🍼", "Baby", "baby products"], ["🔧", "Tools", "cordless drill"]],
     rows: () => [["Popular in headphones", "wireless headphones"], ["Popular in kitchen", "air fryer"], ["Popular in tech", "bluetooth speaker"], ["Popular in home", "robot vacuum"]], use: /^helper_(amazon|ebay)$/ },
-  marketplace: {
-    title: "Find it second-hand", sub: () => `Gumtree, eBay and the marketplaces${homePlace() ? ` near ${homePlace()}` : ""}.`,
-    cats: [["🛋️", "Furniture", "second hand couch"], ["🚲", "Bikes", "second hand bike"], ["📱", "Phones", "used iphone"], ["🍼", "Baby", "second hand pram"], ["🔧", "Tools", "used tools"],
-      ["🌱", "Garden", "second hand outdoor furniture"], ["🎮", "Gaming", "used playstation"], ["🆓", "Free stuff", "free stuff"]],
-    rows: () => [["Furniture", "second hand furniture"], ["Bikes", "second hand bike"]], use: /^(helper_ebay|store_)/ },
   houses: {
     title: "Find your next home", sub: () => `realestate.com.au, Domain and the other property sites${homePlace() ? `, starting with ${homePlace()}` : ""}. Pick a suburb in Where to change it.`,
     cats: () => [["🏠", "Houses for sale", inPlace("house for sale")], ["🔑", "Houses for rent", inPlace("house for rent")], ["🏢", "Apartments for rent", inPlace("apartment for rent")],
@@ -423,7 +418,7 @@ const AU_STATE_NAMES = [["NSW", "New South Wales"], ["VIC", "Victoria"], ["QLD",
 
 // How each site shows its categories: Amazon's picture cards, Eventbrite's circles, IMDb's chips…
 const SITE_CATS = {
-  shopping: "amazon", marketplace: null, houses: "pills", cars: null, jobs: "pills", recipes: "circles", movies: "imdb", events: "circles",
+  shopping: "amazon", houses: "pills", cars: null, jobs: "pills", recipes: "circles", movies: "imdb", events: "circles",
 };
 function siteCats(topic, L, cats) {
   const style = SITE_CATS[topic.id];

@@ -35,7 +35,7 @@ const cleanTitle = (t, ...names) => {
   return (parts.length > 1 && last.length <= 30 && (own || STORE_WORDS.test(last)) ? parts.slice(0, -1).join(" - ") : String(t || "")).trim() || t;
 };
 
-const CARD_KINDS = { houses: "house", shopping: "product", marketplace: "product", reviews: "product", cars: "car", jobs: "job", recipes: "recipe", movies: "show", events: "event", apps: "app", games: "app", opensource: "app" };
+const CARD_KINDS = { houses: "house", shopping: "product", reviews: "product", cars: "car", jobs: "job", recipes: "recipe", movies: "show", events: "event", apps: "app", games: "app", opensource: "app" };
 
 // Turns an ordinary result from one of the topic's sites into a card.
 // What one listing's address looks like on each kind of site (eBay /itm/123, Gumtree /s-ad/…, Amazon /dp/…).
@@ -130,7 +130,6 @@ const CARD_SOURCES = {
 const MODES = {
   houses:      { name: "House-hunting mode", icon: "🏠", noun: "homes",    priceLabel: "Price" },
   shopping:    { name: "Shopping mode",      icon: "🛒", noun: "products", priceLabel: "Price" },
-  marketplace: { name: "Second-hand mode",   icon: "♻️", noun: "items",    priceLabel: "Price" },
   cars:        { name: "Car-buying mode",    icon: "🚗", noun: "cars",     priceLabel: "Price" },
   jobs:        { name: "Job-hunting mode",   icon: "💼", noun: "jobs" },
   recipes:     { name: "Cooking mode",       icon: "🍳", noun: "recipes" },
@@ -252,7 +251,7 @@ function formMatches(c) {
       if (v.deal === "new" && k.condition && !isNewCondition(k.condition)) return false;
       if (v.deal === "used" && k.condition && isNewCondition(k.condition)) return false;
       return true;
-    case "shopping": case "marketplace":
+    case "shopping":
       if (v.brand && !has(t, v.brand)) return false;
       return true;
     case "recipes":
@@ -809,7 +808,7 @@ function drawCards() {
       modeOn && listButton(topic)));
   const main = el("section", { className: "mode-main" }, (query || listOpen) && top,
     modeOn && listPanel(topic),
-    ["shopping", "marketplace", "reviews"].includes(topic.id) && !helperVersion() && el("p", { className: "shop-note" }, "Amazon, eBay, Google Shopping, Bing Shopping and the big stores in your country need ", el("a", { href: "install.html", textContent: "Unitex Helper" }), ". Without it, products only come from store pages found in search results."),
+    ["shopping", "reviews"].includes(topic.id) && !helperVersion() && el("p", { className: "shop-note" }, "Amazon, eBay, Google Shopping, Bing Shopping and the big stores in your country need ", el("a", { href: "install.html", textContent: "Unitex Helper" }), ". Without it, products only come from store pages found in search results."),
     ["apps", "games", "opensource"].includes(topic.id) && !helperVersion() && el("p", { className: "shop-note" }, topic.id === "opensource" ? "Flathub needs " : "Google Play and Flathub need ", el("a", { href: "install.html", textContent: "Unitex Helper" }),
       topic.id === "opensource" ? ". Without it, alternatives come from Unitex's own list and GitHub." : ". Without it, apps come from the App Store and Mac App Store, plus Steam, F-Droid and the Microsoft Store when a public relay answers."),
     !query ? renderLanding(topic)
@@ -959,16 +958,6 @@ const TOPIC_FORMS = {
       kind: { type: "seg", label: "Type", options: opt([["", "All"], ["apps", "Apps"], ["games", "Games"]]) } },
     build: v => words(v.license === "open" && "open source", v.license === "free" && "free", v.what || (v.kind === "games" ? "games" : "apps"), v.kind === "games" && v.what && "game", v.platform && `for ${v.platform}`),
     filters: v => ({ ratingSel: v.rating || undefined }) },
-
-  marketplace: { title: "♻️ Find it second-hand", fields: {
-      what: { label: "What", placeholder: "e.g. road bike", wide: true },
-      where: { label: "Near", placeholder: "Suburb or city" },
-      condition: { type: "seg", label: "Condition", options: opt([["", "Any"], ["new", "New"], ["used", "Used"]]) },
-      min: { label: "Min price", placeholder: "$", type: "number" },
-      max: { label: "Max price", placeholder: "$", type: "number" },
-      extras: { type: "checks", label: "Options", options: opt(["Free", "Pickup only", "Delivery"]) } },
-    build: v => words("second hand", v.condition, v.what, (v.extras || []).map(e => e.toLowerCase()), v.where && `near ${v.where}`),
-    filters: v => ({ min: priceNum(v.min), max: priceNum(v.max) }) },
 
   reviews: { title: "★ Check reviews before you buy", fields: {
       what: { label: "Product or service", placeholder: "e.g. robot vacuum", wide: true },

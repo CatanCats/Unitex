@@ -70,7 +70,7 @@ function siteCard(c, topic, url) {
   const k = c.card;
   const title = cardLink(c, topic, url, cardTitle(c));
   // Shop products get PriceBuddy's "Track price" (pricetrack.js).
-  const track = k.price && ["shopping", "products", "marketplace"].includes(topic.id) && window.trackButton
+  const track = k.price && ["shopping", "products"].includes(topic.id) && window.trackButton
     && trackButton({ title: cardTitle(c), url: c.url, price: k.price, image: c.image, thumb: c.image, via: k.site || host(c.url), store: k.site || host(c.url) });
   const art = (cls, ...kids) => el("article", { className: `xcard sc sc-${k.kind} ${cls || ""}` }, ...kids, track || null, saveButton(c, topic));
   switch (k.kind) {

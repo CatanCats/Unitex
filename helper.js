@@ -537,12 +537,6 @@ const STORES = {
   US: [["walmart", "Walmart", "https://www.walmart.com/search?q={q}"], ["bestbuy", "Best Buy", "https://www.bestbuy.com/site/searchpage.jsp?st={q}"], ["target", "Target", "https://www.target.com/s?searchTerm={q}"]],
   CA: [["bestbuyca", "Best Buy Canada", "https://www.bestbuy.ca/en-ca/search?search={q}"], ["walmartca", "Walmart Canada", "https://www.walmart.ca/en/search?q={q}"]],
 };
-const SECONDHAND_STORES = {
-  AU: [["gumtree", "Gumtree", "https://www.gumtree.com.au/s-{dq}/k0"]],
-  NZ: [["trademe", "Trade Me", "https://www.trademe.co.nz/a/search?search_string={q}"]],
-  UK: [["gumtreeuk", "Gumtree", "https://www.gumtree.com/search?search_category=all&q={q}"]],
-  CA: [["kijiji", "Kijiji", "https://www.kijiji.ca/b-canada/{dq}/k0l0"]],
-};
 const storeReader = ([, name, url]) => ({ name, async run(q) {
   const u = url.replace("{q}", encodeURIComponent(q)).replace("{dq}", encodeURIComponent(q.trim().toLowerCase().replace(/\s+/g, "-")));
   const res = await helperFetch(u);
@@ -551,7 +545,7 @@ const storeReader = ([, name, url]) => ({ name, async run(q) {
 
 // The Shopping filters, filled into each store's own search like a person would: price range and condition.
 function shopChoices() {
-  const v = typeof formState === "function" && ["shopping", "marketplace"].includes(topicId) ? formState(topicId) : {};
+  const v = typeof formState === "function" && topicId === "shopping" ? formState(topicId) : {};
   const n = x => +String(x || "").replace(/[^\d.]/g, "") || 0;
   return { min: n(v.min), max: n(v.max), condition: v.condition || "" };
 }

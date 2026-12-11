@@ -182,7 +182,6 @@ function detectIntent(q) {
   if (/\b(jobs?|careers?|hiring|vacanc(y|ies)|internships?|graduate programs?|part[- ]time work|full[- ]time work)\b/.test(s)) return ["jobs", "", "Jobs"];
   const make = s.match(new RegExp(`\\b(${CAR_MAKES})\\b`))?.[1];
   if (make && (/^(mg|ram|mini|ford)$/.test(make) ? CAR_WORD.test(s) : CAR_WORD.test(s) || /\b(new|price|buy|cheap)\b/.test(s) && !/\b(stock|share|mg|gb|tb|ram|ssd|pc|laptop|phone)\b/.test(s)) || /\b(used|second[- ]?hand) (car|ute|suv|van)s?\b|\bcars? for sale\b/.test(s)) return ["shopping", "cars", "Cars"];
-  if (/\b(second[- ]?hand|pre[- ]?owned|preloved|gumtree|marketplace)\b/.test(s)) return ["shopping", "secondhand", "Second-hand"];
   if (/\b(tickets?|concerts?|gigs?|festivals?|what'?s on|events? (in|near|this|tonight|today))\b/.test(s)) return ["all", "events", "Events"];
   if (/\b(recipes?|how to (cook|make|bake))\b/.test(s)) return ["all", "recipes", "Recipes"];
   if (/\b(flights?|hotels?|accommodation|airbnb|holiday packages?)\b/.test(s)) return ["travel", "", "Travel"];

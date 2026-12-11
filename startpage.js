@@ -50,13 +50,6 @@ const START = {
       if (!g.make && !g.body && !g.model && v.what) g.model = v.what;
       heroSubmit("cars", { ...g, deal: m === "new" ? "new" : "used", where: v.where || g.where, ...(m === "electric" ? { fuel: "Electric", deal: "any" } : {}) });
     } },
-  marketplace: { h1: "Find it second-hand.", h2: "Gumtree, eBay, Marketplace and local sellers.", colour: ["#3c3241", "#72ef36"],
-    modes: [["all", "Everything", "♻️"], ["free", "Free stuff", "🆓", true], ["cheap", "Under $50", "💰", true], ["wanted", "Wanted", "🔎"]],
-    inputs: () => [["what", "What are you looking for?"], ["where", "Suburb or city"]],
-    go(m, v) {
-      if (m === "wanted") return searchFor(sp("wanted", v.what, v.where && `near ${v.where}`));
-      heroSubmit("marketplace", { what: v.what, where: v.where, ...(m === "free" ? { extras: ["Free"] } : m === "cheap" ? { max: "50" } : {}) });
-    } },
   shopping: { h1: "Shop every store at once.", h2: "Amazon, eBay and the big stores side by side.", colour: ["#131921", "#febd69"], nav: false, cats: "side",
     modes: [["all", "All", "🛍️"], ["deals", "Deals", "🏷️", true], ["best", "Best sellers", "🏆", true], ["new", "New releases", "🆕", true], ["gifts", "Gift ideas", "🎁", true], ["reviews", "Reviews", "★"]],
     inputs: () => [["what", "Search every store, e.g. noise cancelling headphones"]],
@@ -184,7 +177,7 @@ function withSide(start, ...rest) { return [start, ...rest]; }
 // Each area's banner: its own colours (a photo from its shelves replaces it once one has been read).
 const START_BANNERS = {
   houses: "linear-gradient(120deg, #23402f, #4f7a55 55%, #2c5d73)", cars: "linear-gradient(120deg, #0b2341, #2368c4)", shopping: "linear-gradient(120deg, #131921, #232f3e 60%, #37475a)",
-  marketplace: "linear-gradient(120deg, #3c3241, #5a4a63)", recipes: "linear-gradient(120deg, #7a1020, #c8102e)", movies: "linear-gradient(120deg, #000, #2b2b2b)",
+  recipes: "linear-gradient(120deg, #7a1020, #c8102e)", movies: "linear-gradient(120deg, #000, #2b2b2b)",
   events: "linear-gradient(120deg, #1e0a3c, #d1410c)", jobs: "linear-gradient(120deg, #0d3880, #1c4fb0 60%, #e60278)", apps: "linear-gradient(120deg, #01875f, #34a853)",
   opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
 };

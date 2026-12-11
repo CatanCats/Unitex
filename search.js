@@ -8,7 +8,7 @@ let tab = params.get("tab") || "all";
 let sub = params.get("sub") || "";
 let topicId = "all"; // set from the tab and sub-filter in go()
 // Old links: ?topic=houses → Shopping › Houses, ?tab=places → Maps, ?tab=papers → Books › Research papers.
-const OLD_TOPICS = { houses: ["shopping", "houses"], cars: ["shopping", "cars"], marketplace: ["shopping", "secondhand"], shopping: ["shopping", "products"], reviews: ["shopping", "products"],
+const OLD_TOPICS = { houses: ["shopping", "houses"], cars: ["shopping", "cars"], marketplace: ["shopping", "products"], shopping: ["shopping", "products"], reviews: ["shopping", "products"],
   jobs: ["jobs", ""], apps: ["apps", ""], travel: ["travel", ""], recipes: ["all", "recipes"], events: ["all", "events"], movies: ["all", "movies"], learn: ["all", "learn"], opensource: ["alternatives", ""], games: ["games", ""], academic: ["books", "research"] };
 if (params.get("topic") && OLD_TOPICS[params.get("topic")] && !params.get("tab")) [tab, sub] = OLD_TOPICS[params.get("topic")];
 if (tab === "places") tab = "maps";
@@ -473,7 +473,7 @@ for (const [tabId, sources] of Object.entries({ news: NEWS_SOURCES, images: IMAG
 }
 // Shopping: with the helper, stores' and engines' shopping pages are read and become product cards:
 // Amazon, eBay, Google Shopping, Bing Shopping and the big stores in your country (STORES in helper.js).
-const SHOP_FOR = { shopping: ["amazon", "ebay", "googleshop", "bingshop", "@stores"], marketplace: ["ebay", "@secondhand", "amazon"], reviews: ["amazon"] };
+const SHOP_FOR = { shopping: ["amazon", "ebay", "googleshop", "bingshop", "@stores"], reviews: ["amazon"] };
 function cardSourcesFor(topic) {
   const out = {};
   if (CARD_SOURCES[topic]) out[topic] = CARD_SOURCES[topic];
@@ -481,14 +481,13 @@ function cardSourcesFor(topic) {
   if (topic === "apps") Object.assign(out, appSourcesFor());
   if (topic === "opensource") Object.assign(out, altSourcesFor());
   Object.assign(out, sectionSourcesFor(topic));
-  const used = topic === "marketplace";
   for (const id of SHOP_FOR[topic] || []) {
     if (id.startsWith("@")) {
-      for (const st of (id === "@stores" ? STORES : SECONDHAND_STORES)[regionId] || []) out["store_" + st[0]] = { ...storeReader(st), enabled: () => !!helperVersion() };
+      for (const st of STORES[regionId] || []) out["store_" + st[0]] = { ...storeReader(st), enabled: () => !!helperVersion() };
       continue;
     }
     const src = STORE_SOURCES[id];
-    out["helper_" + id] = { name: src.name, paged: src.paged, enabled: () => !!helperVersion(), run: (q, o = {}) => src.run(q, { ...o, region: regionId, used }) };
+    out["helper_" + id] = { name: src.name, paged: src.paged, enabled: () => !!helperVersion(), run: (q, o = {}) => src.run(q, { ...o, region: regionId }) };
   }
   return out;
 }
@@ -503,8 +502,7 @@ const TABS = [
   // AI is NextChat itself (projects/nextchat, its own static export in ai/), shown inside the page.
   { id: "ai",       name: "AI",       kind: "frontend", app: "ai" },
   { id: "shopping", name: "Shopping", kind: "web", shop: true, subs: [
-    { id: "products", name: "🛍️ Products", topic: "shopping", kind: "frontend", app: "shop" }, { id: "houses", name: "🏠 Houses", topic: "houses", kind: "frontend", app: "shop" }, { id: "cars", name: "🚗 Cars", topic: "cars", kind: "frontend", app: "shop" },
-    { id: "secondhand", name: "♻️ Second-hand", topic: "marketplace", kind: "frontend", app: "shop" }] },
+    { id: "products", name: "🛍️ Products", topic: "shopping", kind: "frontend", app: "shop" }, { id: "houses", name: "🏠 Houses", topic: "houses", kind: "frontend", app: "shop" }, { id: "cars", name: "🚗 Cars", topic: "cars", kind: "frontend", app: "shop" } ] },
   { id: "images",   name: "Images",   kind: "images", sources: IMAGE_SOURCES, noun: "images" },
   // Videos is Materialious itself (projects/materialious, built into youtube/), shown inside the page.
   { id: "videos",   name: "Videos",   kind: "frontend", app: "youtube" },
@@ -809,7 +807,7 @@ function renderNotice() {
 // ---------- topic box ----------
 
 // What the sites row is called on each topic.
-const SITES_LABEL = { houses: "Property sites", jobs: "Job sites", cars: "Car sites", marketplace: "Marketplaces", shopping: "Stores", travel: "Travel sites", reviews: "Review sites",
+const SITES_LABEL = { houses: "Property sites", jobs: "Job sites", cars: "Car sites", shopping: "Stores", travel: "Travel sites", reviews: "Review sites",
   recipes: "Recipe sites", movies: "Film & TV sites", events: "Ticket sites", learn: "Learning sites", academic: "Research sites", opensource: "Alternative sites", games: "Game stores & reviews" };
 // Sites Unitex reads itself (not only through the engines): their own result shows next to the site.
 const SITE_READERS = { "realestate.com.au": "listing_realestate", "domain.com.au": "listing_domain", "seek.com.au": "jobsite_seek", "seek.co.nz": "jobsite_seek",
@@ -1124,7 +1122,7 @@ function drawResults(rest, c) {
 // Searches from the All tab open in the mode they need (Houses, Jobs, Shopping…), like the engines'
 // verticals; "Search the whole web instead" turns it off for that search.
 let userPicked = new URLSearchParams(location.search).has("tab"), wholeWebFor = "", autoMode = null, autoFor = "";
-const DEPARTMENTS = [["all", "", "All"], ["shopping", "products", "Shopping"], ["shopping", "houses", "Houses"], ["shopping", "cars", "Cars"], ["shopping", "secondhand", "Second-hand"],
+const DEPARTMENTS = [["all", "", "All"], ["shopping", "products", "Shopping"], ["shopping", "houses", "Houses"], ["shopping", "cars", "Cars"],
   ["jobs", "", "Jobs"], ["travel", "", "Travel"], ["all", "events", "Events"], ["all", "recipes", "Recipes"], ["all", "movies", "Movies & TV"], ["games", "", "Games"], ["alternatives", "", "Alternatives"], ["images", "", "Images"], ["videos", "", "Videos"], ["news", "", "News"], ["maps", "", "Maps"], ["books", "", "Books"]];
 function renderDepartment() {
   const d = $("dept");
@@ -1194,9 +1192,9 @@ const SHOP_AREAS = {
     query: (q, c) => c.suffix ? `${q} ${c.suffix}` : q, keep: (x, c) => !c.free || x.free,
     shelves: c => BOOK_SHELVES[c.sub] || BOOK_SHELVES.all, cats: () => BOOK_CATS, none: () => "No books found." },
 };
-// Every other area in the shop (Products, Houses, Cars, Second-hand, Recipes, Events, Movies & TV) is its topic:
+// Every other area in the shop (Products, Houses, Cars, Recipes, Events, Movies & TV) is its topic:
 // its readers (cardSourcesFor), its own searches, and its start page's shelves and categories (LANDINGS).
-const SHOP_WORDS = { shopping: ["🛍️", "Keep shopping for", "products"], houses: ["🏠", "Homes like", "homes"], cars: ["🚗", "More like", "cars"], marketplace: ["♻️", "Keep looking for", "listings"],
+const SHOP_WORDS = { shopping: ["🛍️", "Keep shopping for", "products"], houses: ["🏠", "Homes like", "homes"], cars: ["🚗", "More like", "cars"],
   recipes: ["🍳", "More", "recipes"], events: ["🎟️", "More", "events"], movies: ["🎬", "More like", "shows"] };
 const MOVIE_SHELVES = [["Streaming today", "@tvmaze:web"], ["On TV today", "@tvmaze:tv"], ["Top rated movies", "best movies of all time"], ["Popular TV", "popular tv series"]];
 function shopArea(c) {

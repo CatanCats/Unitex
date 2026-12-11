@@ -40,15 +40,6 @@ const TOPICS = [
     "*": [["facebook.com/marketplace", "Facebook Marketplace", "https://www.facebook.com/marketplace/search/?query={q}"]],
   }},
 
-  { id: "marketplace", name: "Second-hand", hint: "e.g. second-hand road bike", sites: {
-    AU: [["gumtree.com.au"], ["ebay.com.au", "eBay", "https://www.ebay.com.au/sch/i.html?_nkw={q}"]],
-    NZ: [["trademe.co.nz", "Trade Me"]],
-    UK: [["ebay.co.uk", "eBay", "https://www.ebay.co.uk/sch/i.html?_nkw={q}"], ["gumtree.com"], ["vinted.co.uk"]],
-    US: [["ebay.com", "eBay", "https://www.ebay.com/sch/i.html?_nkw={q}"], ["craigslist.org"], ["offerup.com"], ["mercari.com"], ["poshmark.com"]],
-    CA: [["kijiji.ca"], ["ebay.ca", "eBay", "https://www.ebay.ca/sch/i.html?_nkw={q}"]],
-    "*": [["facebook.com/marketplace", "Facebook Marketplace", "https://www.facebook.com/marketplace/search/?query={q}"], ["etsy.com", "Etsy", "https://www.etsy.com/search?q={q}"], ["depop.com"]],
-  }},
-
   { id: "shopping", name: "Shopping", hint: "e.g. noise cancelling headphones", sites: {
     AU: [["staticice.com.au"], ["getprice.com.au"], ["amazon.com.au", "Amazon", "https://www.amazon.com.au/s?k={q}"], ["jbhifi.com.au"], ["officeworks.com.au"]],
     NZ: [["pricespy.co.nz"], ["pbtech.co.nz"]],
