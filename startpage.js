@@ -163,7 +163,7 @@ function sideMenu(topic, tiles) {
   const shade = el("div", { id: "side-shade", className: "side-shade", onclick: close });
   const drawer = el("aside", { id: "side-drawer", className: "side-drawer", ariaLabel: `${topic.name} menu` },
     el("div", { className: "side-drawer-head" }, el("b", { textContent: `${topic.name}: Categories` }), el("button", { type: "button", className: "side-close", ariaLabel: "Close menu", textContent: "✕", onclick: close })),
-    ...tiles.map(([emoji, label, q]) => el("button", { type: "button", className: "side-item", onclick() { close(); searchFor(q); } }, el("span", { ariaHidden: "true", textContent: emoji }), label)));
+    ...tiles.map(([emoji, label, q]) => el("button", { type: "button", className: "side-item", onclick() { close(); if (!window.openAreaCategory?.(label, q)) searchFor(q); } }, el("span", { ariaHidden: "true", textContent: emoji }), label)));
   document.body.append(shade, drawer);
   const btn = el("button", { type: "button", className: "burger", ariaLabel: "Menu", title: "Menu", ariaExpanded: "false", ariaControls: "side-drawer", onclick() {
     drawer.classList.add("open"); shade.classList.add("open"); btn.setAttribute("aria-expanded", "true"); drawer.querySelector(".side-item")?.focus();

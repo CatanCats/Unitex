@@ -94,15 +94,51 @@
     const [t, ...s] = a.getAttribute("href").split("/category/go-")[1].split("-");
     e.preventDefault(); e.stopPropagation(); window.parent.unitexGo(t, s.join("-"));
   }, true);
-  // The shop's category tiles (Unitex's categories on its home page) run that search in Unitex.
+  // A category link in the shop (Unitex's categories: its menu, breadcrumbs, tiles) opens that category's page,
+  // filled with what the stores have in it (search.js, openAreaCategory).
   if (app === "shop") addEventListener("click", e => {
     const a = e.target.closest?.('a[href*="/category/find-"]');
-    if (!a || !window.parent?.unitexFrontendSearch) return;
-    const slug = a.getAttribute("href").split("/category/")[1];
+    if (!a || !window.parent?.openAreaCategory) return;
+    const slug = a.getAttribute("href").split("/category/")[1].replace(/[/?#].*$/, "");
     let cats = []; try { cats = JSON.parse(sessionStorage.getItem("unitex.shop.cats") || "[]"); } catch {}
     const c = cats.find(c => "find-" + (c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store") === slug);
-    if (c) { e.preventDefault(); e.stopPropagation(); window.parent.unitexFrontendSearch(c.q); }
+    if (c && window.parent.openAreaCategory(c.name, c.q)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  // A product's page in the shop: its reviews, read from the store's own page in the background once it's opened
+  // (search.js, unitexReviews), under the product: the rating, how many reviews, and the reviews themselves.
+  if (app === "shop" && window.parent?.unitexReviews) {
+    const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const stars = n => n == null ? "" : `<span style="color:#f59e0b;letter-spacing:1px" aria-label="${n} out of 5">${"★".repeat(Math.round(n))}${"☆".repeat(5 - Math.round(n))}</span>`;
+    let shown = "";
+    setInterval(() => {
+      const m = location.pathname.match(/\/product\/(u[a-z0-9]+)/);
+      const page = document.querySelector("vsf-product-detail > div");
+      if (!m || !page) { if (!m) shown = ""; return; }
+      if (shown === m[1] && page.querySelector(".unitex-reviews")) return;
+      shown = m[1];
+      let items = []; try { items = JSON.parse(sessionStorage.getItem("unitex.shop.results") || "[]"); } catch {}
+      const it = items.find(x => x?.url && "u" + hash(x.url) === m[1]);
+      if (!it) return;
+      page.querySelector(".unitex-reviews")?.remove();
+      const box = document.createElement("section");
+      box.className = "unitex-reviews";
+      box.style.cssText = "margin:48px 0 32px;padding-top:24px;border-top:1px solid #e5e7eb";
+      const site = esc(it.site || "the store");
+      box.innerHTML = `<h3 style="font-size:1.4rem;font-weight:500;margin:0 0 12px">Reviews</h3><p style="color:#6b7280">Reading the reviews at ${site}…</p>`;
+      page.appendChild(box);
+      const slug = m[1];
+      window.parent.unitexReviews(it.url).then(r => {
+        if (shown !== slug || !box.isConnected) return;
+        if (!r) { box.innerHTML = `<h3 style="font-size:1.4rem;font-weight:500;margin:0 0 12px">Reviews</h3><p style="color:#6b7280">${window.parent.helperVersion?.() ? `No reviews could be read from ${site}.` : "Reviews are read from each store with Unitex Helper."} <a href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:underline">See it at ${site} ↗</a></p>`; return; }
+        box.innerHTML = `<h3 style="font-size:1.4rem;font-weight:500;margin:0 0 8px">Reviews</h3>` +
+          (r.rating != null ? `<p style="display:flex;gap:10px;align-items:center;font-size:1.1rem;margin:0 0 18px">${stars(r.rating)}<b>${r.rating.toFixed(1)} out of 5</b>${r.count ? `<span style="color:#6b7280">${Number(r.count).toLocaleString()} ratings at ${site}</span>` : ""}</p>` : "") +
+          r.reviews.map(v => `<article style="padding:14px 0;border-bottom:1px solid #f0f0f0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${stars(v.stars)}<b>${esc(v.title)}</b></div>` +
+            `<div style="color:#6b7280;font-size:.85rem;margin:4px 0">${esc([v.author, v.date].filter(Boolean).join(" · "))}</div><p style="margin:6px 0 0;line-height:1.55">${esc(v.body.length > 900 ? v.body.slice(0, 900) + "…" : v.body)}</p></article>`).join("") +
+          `<p style="margin-top:14px"><a href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:underline">All reviews at ${site} ↗</a></p>`;
+      });
+    }, 500);
+  }
   // Apps (Flathub's front end): an app's Install button opens it in its own store (Google Play, the App Store,
   // Steam…), from the card Unitex listed it with (src/unitex/answers.ts keeps them in this tab).
   if (app === "appstore") addEventListener("click", e => {

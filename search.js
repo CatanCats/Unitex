@@ -1225,11 +1225,18 @@ window.unitexGo = (t, s) => { tab = t; sub = s; userPicked = true; go(); };
 async function shopResults(q, c) {
   const a = shopArea(c), area = c.id === "books" ? "books" : c.topic;
   let items, cats = [];
-  if (q) {
+  if (q && shopCategory?.q === q) {
+    // A category page: everything found goes under that category, and the area's categories are the shop's menu.
+    const name = shopCategory.name;
+    items = (await shopFind(a, c, q)).map(it => ({ ...it, group: name }));
+    cats = a.cats(c).map(([emoji, n, cq]) => ({ name: n, q: cq, emoji }));
+  } else if (q) {
+    shopCategory = null;
     if (area === "books") store.set("unitex.area.books", [q, ...a.recent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8));
     else rememberAreaSearch(area, q);
     items = await shopFind(a, c, q);
   } else {
+    shopCategory = null;
     const key = `unitex.shop.home.${area}.${c.sub || ""}`, cached = (() => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } })();
     const shelves = [...a.recent().slice(0, 2).map(r => [a.recentTitle(r), r]), ...a.shelves(c)];
     if (cached && Date.now() - cached.t < 30 * 60e3 && cached.shelves === JSON.stringify(shelves)) items = cached.items;
@@ -1254,6 +1261,61 @@ window.unitexApps = async q => {
 };
 // The shop's category tiles ask Unitex for that search (bridge.js).
 window.unitexFrontendSearch = q => searchFor(q);
+// Reviews for one product, read from its own page at the store (through the helper) only when its page is opened in
+// the shop, in the background (bridge.js asks). Kept for the session. { rating, count, reviews: [{ author, title,
+// body, stars, date }] }, or null when the page couldn't be read or has none.
+window.unitexReviews = async url => {
+  const key = "unitex.reviews." + url;
+  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c) return c.r; } catch {}
+  if (!helperVersion()) return null;
+  const res = await helperFetch(url, 20000).catch(() => null);
+  const r = res?.html ? readReviews(res.html) : null;
+  try { sessionStorage.setItem(key, JSON.stringify({ r })); } catch {}
+  return r;
+};
+function readReviews(html) {
+  const d = new DOMParser().parseFromString(html, "text/html");
+  const num = v => { const m = String(v ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+  const txt = n => (n?.textContent || "").replace(/\s+/g, " ").trim();
+  let rating = null, count = null; const reviews = [];
+  // The page's own product data (schema.org JSON-LD: most stores have it).
+  const walk = o => {
+    if (!o || typeof o !== "object") return;
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (o.aggregateRating && rating == null) { rating = num(o.aggregateRating.ratingValue); count = num(o.aggregateRating.reviewCount ?? o.aggregateRating.ratingCount); }
+    for (const rv of [].concat(o.review || [])) if (rv && (rv.reviewBody || rv.description)) reviews.push({ author: typeof rv.author === "string" ? rv.author : rv.author?.name || "", title: rv.name || rv.headline || "",
+      body: String(rv.reviewBody || rv.description), stars: num(rv.reviewRating?.ratingValue), date: rv.datePublished || "" });
+    for (const v of Object.values(o)) if (v && typeof v === "object") walk(v);
+  };
+  for (const sc of d.querySelectorAll('script[type="application/ld+json"]')) { try { walk(JSON.parse(sc.textContent)); } catch {} }
+  // Microdata.
+  rating ??= num(d.querySelector('[itemprop="ratingValue"]')?.getAttribute("content") || txt(d.querySelector('[itemprop="ratingValue"]')));
+  count ??= num(d.querySelector('[itemprop="reviewCount"], [itemprop="ratingCount"]')?.getAttribute("content") || txt(d.querySelector('[itemprop="reviewCount"], [itemprop="ratingCount"]')));
+  // Amazon.
+  rating ??= num(d.querySelector("#acrPopover")?.getAttribute("title") || txt(d.querySelector('[data-hook="rating-out-of-text"]')));
+  count ??= num(txt(d.querySelector("#acrCustomerReviewText")));
+  for (const rv of d.querySelectorAll('[data-hook="review"]')) reviews.push({ author: txt(rv.querySelector(".a-profile-name")),
+    title: txt([...rv.querySelectorAll('[data-hook="review-title"] > span, [data-hook="review-title"]')].filter(n => !n.classList.contains("a-letter-space") && !n.querySelector("span")).pop()),
+    body: txt(rv.querySelector('[data-hook="review-body"]')), stars: num(txt(rv.querySelector('[data-hook="review-star-rating"] .a-icon-alt, [data-hook="cmps-review-star-rating"] .a-icon-alt'))),
+    date: txt(rv.querySelector('[data-hook="review-date"]')).replace(/^Reviewed in .*? on /, "") });
+  // eBay.
+  rating ??= num(txt(d.querySelector(".ux-summary__start--rating, .x-star-rating .clipped, .reviews-header .ebay-review-start-rating")));
+  for (const rv of d.querySelectorAll(".ebay-review-section, .reviews .review-item")) reviews.push({ author: txt(rv.querySelector(".review-item-author")), title: txt(rv.querySelector(".review-item-title")),
+    body: txt(rv.querySelector(".review-item-content")), stars: num(rv.querySelector(".star-rating")?.getAttribute("aria-label")), date: txt(rv.querySelector(".review-item-date")) });
+  const seen = new Set(), list = reviews.filter(r => r.body && r.body.length > 3 && !seen.has(r.body) && seen.add(r.body)).slice(0, 10);
+  if (rating != null && (rating <= 0 || rating > 5)) rating = rating > 5 && rating <= 10 ? rating / 2 : null;
+  return rating == null && !list.length ? null : { rating, count, reviews: list };
+}
+// A category (from the ☰ sidebar, or a category link inside the shop) opens the shop's own category page, filled
+// with what the stores have in that category. Returns false where the area isn't the shop (it's a search there).
+let shopCategory = null; // { name, q } while a category page is open
+window.openAreaCategory = (name, q) => {
+  if (cur().app !== "shop" || cur().id === "books") return false;
+  const slug = "find-" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store");
+  shopCategory = { name, q }; frontendPath = `category/${slug}`;
+  query = q; rememberAreaSearch(topicId, q); go(); window.scrollTo({ top: 0 });
+  return true;
+};
 // A front end is the page: from under Unitex's bar to the bottom of the window, edge to edge.
 function sizeFrontend() {
   const frame = $("results").querySelector("iframe.frontend");

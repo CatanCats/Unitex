@@ -53,7 +53,7 @@ for r, params in routes.items():
 PY
 NEXT_TELEMETRY_DISABLED=1 NEXT_STATIC_LOCALES=en npx next build
 rm -rf out/assets/fonts out/mockServiceWorker.js  # fonts for Flathub's share pictures (made on its server)
-BRIDGE='<script src="/Unitex/bridge.js?v=113"></script>'
+BRIDGE='<script src="/Unitex/bridge.js?v=114"></script>'
 find out -name "*.html" -exec sed -i "0,/<head>/s##<head>$BRIDGE#" {} +
 rm -rf "$ROOT/appstore"; cp -r out "$ROOT/appstore"
 echo "built $ROOT/appstore"
