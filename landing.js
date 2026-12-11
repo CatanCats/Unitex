@@ -12,8 +12,14 @@ const inPlace = (s, p = homePlace()) => p ? `${s} in ${p}` : s;
 const LANDINGS = {
   shopping: {
     title: "Shop every store at once", sub: () => "Amazon, eBay, Google Shopping and the big stores in your country, side by side.",
-    cats: [["🎧", "Headphones", "wireless headphones"], ["💻", "Laptops", "laptop"], ["📱", "Phones", "smartphone"], ["📺", "TVs", "4k tv"], ["🍳", "Kitchen", "air fryer"], ["🎮", "Gaming", "gaming console"],
-      ["🧸", "Toys", "toys"], ["🏋️", "Fitness", "fitness equipment"], ["🛋️", "Home", "home decor"], ["💄", "Beauty", "skincare"], ["🍼", "Baby", "baby products"], ["🔧", "Tools", "cordless drill"]],
+    // The 4th item is the stores' own category (opened, not searched, when the category's page opens in the shop):
+    // eBay's category number and Amazon's department with that department's name for it.
+    cats: [["🎧", "Headphones", "wireless headphones", { ebay: 112529, amazon: "electronics", word: "headphones" }], ["💻", "Laptops", "laptop", { ebay: 177, amazon: "computers", word: "laptops" }],
+      ["📱", "Phones", "smartphone", { ebay: 9355, amazon: "electronics", word: "mobile phones" }], ["📺", "TVs", "4k tv", { ebay: 11071, amazon: "electronics", word: "televisions" }],
+      ["🍳", "Kitchen", "air fryer", { ebay: 20667, amazon: "kitchen", word: "kitchen appliances" }], ["🎮", "Gaming", "gaming console", { ebay: 1249, amazon: "videogames", word: "video games" }],
+      ["🧸", "Toys", "toys", { ebay: 220, amazon: "toys", word: "toys" }], ["🏋️", "Fitness", "fitness equipment", { ebay: 15273, amazon: "sporting", word: "fitness" }],
+      ["🛋️", "Home", "home decor", { ebay: 10033, amazon: "kitchen", word: "home decor" }], ["💄", "Beauty", "skincare", { ebay: 26395, amazon: "beauty", word: "beauty" }],
+      ["🍼", "Baby", "baby products", { ebay: 2984, amazon: "baby", word: "baby" }], ["🔧", "Tools", "cordless drill", { ebay: 631, amazon: "tools", word: "tools" }]],
     rows: () => [["Popular in headphones", "wireless headphones"], ["Popular in kitchen", "air fryer"], ["Popular in tech", "bluetooth speaker"], ["Popular in home", "robot vacuum"]], use: /^helper_(amazon|ebay)$/ },
   houses: {
     title: "Find your next home", sub: () => `realestate.com.au, Domain and the other property sites${homePlace() ? `, starting with ${homePlace()}` : ""}. Pick a suburb in Where to change it.`,

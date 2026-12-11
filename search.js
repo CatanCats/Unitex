@@ -487,7 +487,7 @@ function cardSourcesFor(topic) {
       continue;
     }
     const src = STORE_SOURCES[id];
-    out["helper_" + id] = { name: src.name, paged: src.paged, enabled: () => !!helperVersion(), run: (q, o = {}) => src.run(q, { ...o, region: regionId }) };
+    out["helper_" + id] = { name: src.name, paged: src.paged, enabled: () => !!helperVersion(), run: (q, o = {}) => src.run(q, { ...o, region: regionId, cat: shopCategory?.q === q ? shopCategory.cat : null }) };
   }
   return out;
 }
@@ -975,7 +975,8 @@ document.addEventListener("unitex-saved-changed", () => { if (MODES[topicId] && 
 // onEach gets the answers so far every time one more source answers, so results show as they arrive.
 const settleCache = new Map();
 function runCached(n, s, q, page) {
-  const key = [n, q, page, topicId, regionId, [...offSites].join(",")].join("|");
+  // (A category page reads the stores' own category, not a search: kept apart from the same words searched.)
+  const key = [n, q, page, topicId, regionId, [...offSites].join(","), shopCategory?.q === q ? "cat:" + shopCategory.name : ""].join("|");
   const hit = settleCache.get(key);
   if (hit && Date.now() - hit.t < 120000) return hit.p;
   // No ads, whatever the source: anything an ad server links to or that's marked sponsored is dropped.
@@ -1228,7 +1229,9 @@ async function shopResults(q, c) {
   if (q && shopCategory?.q === q) {
     // A category page: everything found goes under that category, and the area's categories are the shop's menu.
     const name = shopCategory.name;
-    items = (await shopFind(a, c, q)).map(it => ({ ...it, group: name }));
+    // With the stores' own category, only the stores that have it are read, at that category (not a search).
+    const use = shopCategory.cat ? new RegExp(`^helper_(${["amazon", "ebay"].filter(k => shopCategory.cat[k]).join("|")})$`) : undefined;
+    items = (await shopFind(a, c, q, undefined, use)).map(it => ({ ...it, group: name }));
     cats = a.cats(c).map(([emoji, n, cq]) => ({ name: n, q: cq, emoji }));
   } else if (q) {
     shopCategory = null;
@@ -1308,11 +1311,13 @@ function readReviews(html) {
 }
 // A category (from the ☰ sidebar, or a category link inside the shop) opens the shop's own category page, filled
 // with what the stores have in that category. Returns false where the area isn't the shop (it's a search there).
-let shopCategory = null; // { name, q } while a category page is open
+let shopCategory = null; // { name, q, cat } while a category page is open
 window.openAreaCategory = (name, q) => {
   if (cur().app !== "shop" || cur().id === "books") return false;
   const slug = "find-" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store");
-  shopCategory = { name, q }; frontendPath = `category/${slug}`;
+  // The stores' own category for it (Shopping's categories have one: landing.js).
+  const cat = shopArea(cur()).cats(cur()).find(x => x[1] === name)?.[3] || null;
+  shopCategory = { name, q, cat }; frontendPath = `category/${slug}`;
   query = q; rememberAreaSearch(topicId, q); go(); window.scrollTo({ top: 0 });
   return true;
 };
