@@ -156,15 +156,15 @@ function startPage(topic, tiles) {
   // them), then this area's categories.
   const areas = document.getElementById("area-tiles-wrap");
   const sec = el("section", { className: `start start-site site-${topic.id}`, style: `--site:${accent}` }, banner, areas, row && viewAll(row, "Categories"));
-  // The categories in a sidebar (Amazon's "Shop by department"): a ☰ button at the top left, under the Unitex logo
-  // in the header, slides it in over the left of the page.
+  // The categories in a sidebar (Amazon's "Shop by department"): a ☰ button in the top left corner of the banner
+  // picture slides it in over the left of the page.
   dropSideMenu();
-  if (cfg.cats === "side" && tiles?.length) document.querySelector(".rtop")?.append(sideMenu(topic, tiles));
+  if (cfg.cats === "side" && tiles?.length) banner.prepend(sideMenu(topic, tiles));
   return sec;
 }
 // Only on a start page that has one (search.js drops it once you search).
-function dropSideMenu() { for (const x of document.querySelectorAll(".rtop .burger-row, #side-drawer, #side-shade")) x.remove(); }
-// The ☰ button (in the header, under the Unitex logo) and the sidebar it opens (one at a time, on <body>, over the page; closes on ✕, the shade, Esc or a pick).
+function dropSideMenu() { for (const x of document.querySelectorAll(".burger-row, #side-drawer, #side-shade")) x.remove(); }
+// The ☰ button (on the banner picture, top left) and the sidebar it opens (one at a time, on <body>, over the page; closes on ✕, the shade, Esc or a pick).
 function sideMenu(topic, tiles) {
   const close = () => { drawer.classList.remove("open"); shade.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
   const shade = el("div", { id: "side-shade", className: "side-shade", onclick: close });

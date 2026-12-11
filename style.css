@@ -2307,8 +2307,10 @@ body.plain-frontend #tabs, body.plain-frontend #subtabs { display: none !importa
 
 /* An area's categories in a sidebar: the ☰ button at the top left (under the Unitex logo) slides it in over the page. */
 .start-card.no-modes { padding-top: 14px; }
-.rtop:has(.burger-row) { flex-wrap: wrap; row-gap: 8px; }
-.rtop .burger-row { display: flex; flex-basis: 100%; }
+.start-banner:has(.burger-row) { position: relative; }
+.start-banner .burger-row { position: absolute; top: 16px; left: 16px; z-index: 2; }
+.start-banner .burger { border-color: rgb(255 255 255 / .35); background: rgb(0 0 0 / .28); color: #fff; backdrop-filter: blur(6px); }
+.start-banner .burger:hover { background: rgb(0 0 0 / .45); }
 .burger { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--fg); cursor: pointer; }
 .burger:hover { background: var(--accent-soft); }
 .side-shade { position: fixed; inset: 0; z-index: 900; background: rgb(0 0 0 / .45); opacity: 0; pointer-events: none; transition: opacity .2s; }
