@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unitex admin</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.5 Inter, system-ui, sans-serif; background: #f5f5fa; color: #1b1b25; }
+  form { width: min(360px, 90vw); padding: 28px; border-radius: 18px; background: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / .12); }
+  h1 { margin: 0 0 18px; font-size: 1.3rem; }
+  input { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #d0d0dd; border-radius: 10px; font: inherit; }
+  button { margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #5b5bd6; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  p { margin: 10px 0 0; color: #c0392b; font-size: .9rem; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<!-- The page editor (admin.js) is turned on in this browser once the password is right. The site is static, so this
+     only keeps the editor out of the way of visitors: it is not a lock on anything. -->
+<form id="f" autocomplete="off">
+  <h1>Unitex admin</h1>
+  <input id="pw" type="password" placeholder="Enter password" aria-label="Password" autofocus>
+  <button type="submit">Enter</button>
+  <p id="msg" role="alert"></p>
+</form>
+<script>
+const HASH = "af2526a1db21d63e8fc4edb96677f47f02c8f73421d84ed1270ce717007dc022";
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (await sha256(document.getElementById("pw").value) === HASH) {
+    localStorage.setItem("unitex.admin", "1");
+    location.href = location.pathname.replace(/admin(\/.*)?$/, "");
+  } else document.getElementById("msg").textContent = "Wrong password.";
+});
+</script>
+</body>
+</html>

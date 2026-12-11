@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unitex offline</title>
+<style>
+  body { margin: 0; font: 16px/1.6 Inter, system-ui, sans-serif; background: #f5f5fa; color: #1b1b25; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 20px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; } .sub { color: #666; margin: 0 0 28px; }
+  .dl { display: inline-block; padding: 14px 26px; border-radius: 12px; background: #5b5bd6; color: #fff; font-weight: 600; text-decoration: none; }
+  ol li { margin: 8px 0; } code { background: #e9e9f2; padding: 1px 6px; border-radius: 6px; }
+  .note { margin-top: 28px; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid #e3e3ee; color: #444; font-size: .95rem; }
+  a.back { color: #5b5bd6; }
+  @media (prefers-color-scheme: dark) { body { background: #111118; color: #eee; } .sub, .note { color: #bbb; } .note { background: #1b1b25; border-color: #2c2c3a; } code { background: #2a2a38; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Unitex offline</h1>
+  <p class="sub">The whole of Unitex in one download, running from your own computer.</p>
+  <!-- GitHub's archive of the latest code: always the current version, nothing to rebuild. -->
+  <a class="dl" href="https://github.com/CatanCats/Unitex/archive/refs/heads/main.zip">Download Unitex (.zip)</a>
+  <ol>
+    <li>Unzip it: you get a folder called <code>Unitex-main</code>.</li>
+    <li>Open its <code>offline</code> folder and start Unitex:<br>
+      <b>Windows:</b> double-click <code>Start Unitex (Windows).bat</code> (nothing to install).<br>
+      <b>Mac:</b> double-click <code>Start Unitex (Mac).command</code> (if macOS won't open it: right-click › Open).<br>
+      <b>Linux:</b> run <code>offline/start-unitex-linux.sh</code> (needs Python 3).</li>
+    <li>Your browser opens Unitex at <code>http://localhost:8766/Unitex/</code>. Leave the small window open while you use it.</li>
+  </ol>
+  <p class="note">Unitex's pages and its shop, videos, apps, games and AI chat all run from the download. Searching, the news
+    and the shops still read the web, so they need an internet connection, and the Unitex Helper extension works with it too.
+    The download also has Unitex's source code (the <code>projects</code> folder), so it is fairly large.</p>
+  <p><a class="back" href="./">← Back to Unitex</a></p>
+</main>
+</body>
+</html>
