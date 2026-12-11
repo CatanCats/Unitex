@@ -141,7 +141,7 @@ const ago = t => {
 let feedId = NEWS_SECTIONS.some(s => s.id === store.get("unitex.feed")) ? store.get("unitex.feed") : "top";
 const PAGE = 24;
 let shown = PAGE;
-let onScreen = []; // the stories on screen, in the order they were shown
+let onScreen = []; // the stories on screen (the stories themselves), in the order they were shown
 // A story stays the same story when its link changes (Google News → the article) or another source merges in.
 const storyId = i => storyKey(i.title || "") || i.url;
 let current = { stories: [], report: [], pending: 0, at: 0 };
@@ -187,9 +187,11 @@ function renderNews() {
     // Stories already on screen keep their places (the news keeps updating in the background);
     // newer ones go after them, so nothing jumps while you read or press "Show more".
     if (onScreen.length) {
+      // A story on screen that has since dropped out of the feed (merged with another source's copy under a
+      // different title, aged out…) stays as it is too, so a refresh never re-deals the cards.
       const byId = new Map(order.map(i => [storyId(i), i]));
-      const kept = onScreen.map(u => byId.get(u)).filter(Boolean), keptSet = new Set(kept);
-      order = [...kept, ...order.filter(i => !keptSet.has(i))];
+      const kept = onScreen.map(o => byId.get(storyId(o)) || o), keptIds = new Set(onScreen.map(storyId));
+      order = [...kept, ...order.filter(i => !keptIds.has(storyId(i)))];
     }
     const now = order.slice(0, shown), had = [...list.querySelectorAll(":scope > li[data-url]")].map(li => li.dataset.url);
     if (had.length && now.slice(0, had.length).every((i, n) => storyId(i) === had[n])) {
@@ -197,7 +199,7 @@ function renderNews() {
       list.querySelector(":scope > .more-row")?.remove();
       list.append(...now.slice(had.length).map(i => card(i, false)));
     } else list.replaceChildren(...now.map((i, n) => card(i, n === 0)));
-    onScreen = now.map(storyId);
+    onScreen = now;
     fixGoogleNewsLinks(list); // straight to the article, not through news.google.com
     list.querySelector(":scope > .more-row")?.remove();
     if (order.length > shown) list.append(el("li", { className: "more-row" }, el("button", { type: "button", className: "show-more", textContent: "Show more news", onclick() { shown += PAGE; renderNews(); } })));
