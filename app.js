@@ -204,8 +204,43 @@ function renderNews() {
     list.querySelector(":scope > .more-row")?.remove();
     if (order.length > shown) list.append(el("li", { className: "more-row" }, el("button", { type: "button", className: "show-more", textContent: "Show more news", onclick() { shown += PAGE; renderNews(); } })));
   }
+  placeNews(); // at once, so new cards never show up anywhere else first
   renderNewsStatus();
 }
+
+// Masonry: each card goes into the column that is shortest so far, in the order the cards come, so there are no
+// gaps and cards added by "Show more news" never move the ones above them. The list is a grid of 4px rows; each card
+// is placed at its column's height and spans as many rows as it is tall. Laid out again when a card's height changes
+// (a picture loads) or the window is resized.
+const NEWS_ROW = 4, NEWS_GAP = 12;
+let newsLayoutQueued = false;
+function layoutNews() {
+  if (newsLayoutQueued) return;
+  newsLayoutQueued = true;
+  requestAnimationFrame(() => { newsLayoutQueued = false; placeNews(); });
+}
+function placeNews() {
+  {
+    const list = $("news-list");
+    const cols = getComputedStyle(list).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    const heights = Array(cols).fill(0);
+    for (const li of list.children) {
+      const span = Math.max(1, Math.ceil((li.getBoundingClientRect().height + NEWS_GAP) / NEWS_ROW));
+      if (cols === 1 || li.matches(".featured, .more-row, .empty, .source")) {
+        const top = Math.max(...heights);
+        li.style.gridColumn = "1 / -1"; li.style.gridRow = `${top + 1} / span ${span}`;
+        heights.fill(top + span);
+      } else {
+        const c = heights.indexOf(Math.min(...heights));
+        li.style.gridColumn = String(c + 1); li.style.gridRow = `${heights[c] + 1} / span ${span}`;
+        heights[c] += span;
+      }
+      newsSizes.observe(li);
+    }
+  }
+}
+const newsSizes = new ResizeObserver(layoutNews);
+addEventListener("resize", layoutNews);
 
 function renderNewsStatus() {}
 
