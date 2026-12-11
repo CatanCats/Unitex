@@ -861,6 +861,7 @@ function renderTabs() {
   // Apps is plain Flathub: its own header and search, without Unitex's tabs or search above it.
   const plain = cur().app === "appstore";
   document.body.classList.toggle("plain-frontend", plain);
+  if (!start && typeof dropSideMenu === "function") dropSideMenu();
   $("tabs").hidden = start || plain; $("area-tiles-wrap").hidden = !start;
   if (start) tiles.replaceChildren(...areaChips(([t]) => TABS.some(x => x.id === t), (t, s) => t === tab && (!s || s === sub || (!sub && s === TABS.find(x => x.id === t)?.subs?.[0]?.id))).map(a => {
     a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const u = new URL(a.href); tab = u.searchParams.get("tab"); sub = u.searchParams.get("sub") || ""; userPicked = true; go(); };

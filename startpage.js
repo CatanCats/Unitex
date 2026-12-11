@@ -156,16 +156,31 @@ function startPage(topic, tiles) {
   // them), then this area's categories.
   const areas = document.getElementById("area-tiles-wrap");
   const sec = el("section", { className: `start start-site site-${topic.id}`, style: `--site:${accent}` }, banner, areas, row && viewAll(row, "Categories"));
-  // The categories as a menu down the side (Amazon's "Shop by department").
-  if (cfg.cats === "side" && tiles?.length) sec.side = el("nav", { className: "start-side", ariaLabel: `${topic.name} categories` },
-    el("h3", { textContent: "Categories" }),
-    ...tiles.map(([emoji, label, q]) => el("button", { type: "button", className: "start-side-item", onclick: () => searchFor(q) }, el("span", { ariaHidden: "true", textContent: emoji }), label)));
+  // The categories in a sidebar (Amazon's "Shop by department"): a ☰ button at the top left, under the Unitex logo
+  // in the header, slides it in over the left of the page.
+  dropSideMenu();
+  if (cfg.cats === "side" && tiles?.length) document.querySelector(".rtop")?.append(sideMenu(topic, tiles));
   return sec;
 }
-// What follows a start page, with its side menu beside it when it has one.
-function withSide(start, ...rest) {
-  return start?.side ? [start, el("div", { className: "start-body" }, start.side, el("div", { className: "start-main" }, ...rest))] : [start, ...rest];
+// Only on a start page that has one (search.js drops it once you search).
+function dropSideMenu() { for (const x of document.querySelectorAll(".rtop .burger-row, #side-drawer, #side-shade")) x.remove(); }
+// The ☰ button (in the header, under the Unitex logo) and the sidebar it opens (one at a time, on <body>, over the page; closes on ✕, the shade, Esc or a pick).
+function sideMenu(topic, tiles) {
+  const close = () => { drawer.classList.remove("open"); shade.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  const shade = el("div", { id: "side-shade", className: "side-shade", onclick: close });
+  const drawer = el("aside", { id: "side-drawer", className: "side-drawer", ariaLabel: `${topic.name} menu` },
+    el("div", { className: "side-drawer-head" }, el("b", { textContent: `${topic.name}: Categories` }), el("button", { type: "button", className: "side-close", ariaLabel: "Close menu", textContent: "✕", onclick: close })),
+    ...tiles.map(([emoji, label, q]) => el("button", { type: "button", className: "side-item", onclick() { close(); searchFor(q); } }, el("span", { ariaHidden: "true", textContent: emoji }), label)));
+  document.body.append(shade, drawer);
+  const btn = el("button", { type: "button", className: "burger", ariaLabel: "Menu", title: "Menu", ariaExpanded: "false", ariaControls: "side-drawer", onclick() {
+    drawer.classList.add("open"); shade.classList.add("open"); btn.setAttribute("aria-expanded", "true"); drawer.querySelector(".side-item")?.focus();
+  } });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>';
+  if (!window.sideEsc) { window.sideEsc = true; addEventListener("keydown", e => { if (e.key === "Escape") document.querySelector(".side-drawer.open .side-close")?.click(); }); }
+  return el("div", { className: "burger-row" }, btn);
 }
+// What follows a start page (kept for callers; the sidebar is now a drawer).
+function withSide(start, ...rest) { return [start, ...rest]; }
 // Each area's banner: its own colours (a photo from its shelves replaces it once one has been read).
 const START_BANNERS = {
   houses: "linear-gradient(120deg, #23402f, #4f7a55 55%, #2c5d73)", cars: "linear-gradient(120deg, #0b2341, #2368c4)", shopping: "linear-gradient(120deg, #131921, #232f3e 60%, #37475a)",

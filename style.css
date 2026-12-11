@@ -2305,18 +2305,18 @@ body.start-hero-on .rtop .searchbar { visibility: hidden; }
 body.plain-frontend .rtop .searchbar { visibility: hidden; }
 body.plain-frontend #tabs, body.plain-frontend #subtabs { display: none !important; }
 
-/* An area's categories as a menu down the side (Shopping, Jobs), beside what follows the start. */
+/* An area's categories in a sidebar: the ☰ button at the top left (under the Unitex logo) slides it in over the page. */
 .start-card.no-modes { padding-top: 14px; }
-.start-body { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 18px; }
-.start-main { min-width: 0; }
-.start-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; border: 1px solid var(--border); border-radius: var(--u-r, 16px); background: var(--card); max-height: calc(100vh - 24px); overflow-y: auto; }
-.start-side h3 { margin: 4px 10px 8px; font-size: 1rem; }
-.start-side-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 10px; background: none; color: var(--fg); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; }
-.start-side-item:hover { background: var(--accent-soft); }
-.start-side-item > span { width: 22px; text-align: center; }
-@media (max-width: 800px) {
-  .start-body { grid-template-columns: minmax(0, 1fr); }
-  .start-side { position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; max-height: none; }
-  .start-side h3 { display: none; }
-  .start-side-item { flex: 0 0 auto; }
-}
+.rtop:has(.burger-row) { flex-wrap: wrap; row-gap: 8px; }
+.rtop .burger-row { display: flex; flex-basis: 100%; }
+.burger { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--fg); cursor: pointer; }
+.burger:hover { background: var(--accent-soft); }
+.side-shade { position: fixed; inset: 0; z-index: 900; background: rgb(0 0 0 / .45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.side-shade.open { opacity: 1; pointer-events: auto; }
+.side-drawer { position: fixed; top: 0; left: 0; bottom: 0; z-index: 901; width: min(320px, 85vw); overflow-y: auto; background: var(--card); color: var(--fg); box-shadow: 4px 0 30px rgb(0 0 0 / .25); transform: translateX(-105%); transition: transform .25s ease; padding-bottom: 20px; }
+.side-drawer.open { transform: none; }
+.side-drawer-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; background: #232f3e; color: #fff; font-size: 1.05rem; }
+.side-close { border: 0; background: none; color: inherit; font-size: 1.2rem; cursor: pointer; padding: 4px 8px; }
+.side-item { display: flex; width: 100%; align-items: center; gap: 12px; padding: 13px 20px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.side-item:hover, .side-item:focus-visible { background: var(--accent-soft); outline: none; }
+.side-item > span { width: 24px; text-align: center; }
