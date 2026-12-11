@@ -1289,7 +1289,7 @@ async function showFrontend(app, q) {
   let reload = false;
   const hero = shopHero(app, q, cur());
   document.body.classList.toggle("start-hero-on", !!hero);
-  const li = (...kids) => { return el("li", { className: "frontend-li" }, hero, ...kids); };
+  const li = (...kids) => el("li", { className: "frontend-li" }, ...withSide(hero, ...kids));
   if (f.prepare) {
     const id = ++runId, c = cur();
     $("results").replaceChildren(li(el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : c.id === "shopping" && c.sub === "products" ? "Searching the stores…" : `Finding ${c.noun || (c.subName || c.name).replace(/^\S+ /, "").toLowerCase()}…` })));

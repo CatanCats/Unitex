@@ -14,6 +14,8 @@ const placeIn = v => (v.where || v.address || "").trim() || (typeof homePlace ==
 const inP = (s, v) => { const p = placeIn(v); return p ? `${s} in ${p}` : s; };
 const sp = (...p) => p.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 
+// nav: false hides the sections row (the first mode is used); cats: "side" puts the categories in a menu down the side
+// (startPage(...).side, placed by the caller beside what follows), "none" leaves them out.
 // mode = [id, label, icon, instant?]. An instant mode searches as soon as it is picked (Top charts, Free, This weekend…); the others
 // wait for you to type (Buy, Rent, Sold, Find agents, Address…). tile colours: [background, accent].
 const START = {
@@ -27,7 +29,7 @@ const START = {
       if (m === "address") return heroSubmit("houses", { deal: "sold", address: v.address || v.where });
       heroSubmit("houses", { deal: m, where, address });
     } },
-  jobs: { h1: "Find work you'll love.", h2: "SEEK, Indeed, LinkedIn and Jora at once.", colour: ["#0d3880", "#e60278"],
+  jobs: { h1: "Find work you'll love.", h2: "SEEK, Indeed, LinkedIn and Jora at once.", colour: ["#0d3880", "#e60278"], nav: false, cats: "side",
     modes: [["jobs", "Jobs", "💼"], ["remote", "Remote", "🏡", true], ["casual", "Casual", "🕐", true], ["companies", "Companies", "🏢"], ["salary", "Salary guide", "💰"], ["advice", "Career advice", "🎓"]],
     inputs: () => [["what", "Job title or keywords"], ["where", "Suburb, city or region"]],
     go(m, v) {
@@ -36,7 +38,7 @@ const START = {
       if (m === "advice") return goWeb(sp("career advice", v.what));
       heroSubmit("jobs", { what: v.what, where: v.where, ...(m === "remote" ? { extras: ["Remote"] } : m === "casual" ? { worktype: ["Casual"] } : {}) });
     } },
-  cars: { h1: "Find your next car.", h2: "Used, new, electric, reviews and finance.", colour: ["#0b2341", "#2368c4"],
+  cars: { h1: "Find your next car.", h2: "Used, new, electric, reviews and finance.", colour: ["#0b2341", "#2368c4"], nav: false, cats: "none",
     modes: [["used", "Used", "🚗"], ["new", "New", "✨"], ["electric", "Electric", "⚡", true], ["reviews", "Reviews", "⭐"], ["compare", "Compare", "⚖️"], ["finance", "Finance", "💳", true], ["news", "News", "📰", true]],
     inputs: () => [["what", "Make, model or body type, e.g. Toyota Corolla"], ["where", "City or state"]],
     go(m, v) {
@@ -55,7 +57,7 @@ const START = {
       if (m === "wanted") return searchFor(sp("wanted", v.what, v.where && `near ${v.where}`));
       heroSubmit("marketplace", { what: v.what, where: v.where, ...(m === "free" ? { extras: ["Free"] } : m === "cheap" ? { max: "50" } : {}) });
     } },
-  shopping: { h1: "Shop every store at once.", h2: "Amazon, eBay and the big stores side by side.", colour: ["#131921", "#febd69"],
+  shopping: { h1: "Shop every store at once.", h2: "Amazon, eBay and the big stores side by side.", colour: ["#131921", "#febd69"], nav: false, cats: "side",
     modes: [["all", "All", "🛍️"], ["deals", "Deals", "🏷️", true], ["best", "Best sellers", "🏆", true], ["new", "New releases", "🆕", true], ["gifts", "Gift ideas", "🎁", true], ["reviews", "Reviews", "★"]],
     inputs: () => [["what", "Search every store, e.g. noise cancelling headphones"]],
     go(m, v) {
@@ -146,14 +148,23 @@ function startPage(topic, tiles) {
   // Filters and a Search button in the site's colour. The categories are the first row under it.
   const banner = el("div", { className: "start-banner", style: `--banner:${START_BANNERS[topic.id] || START_BANNERS.default}` },
     el("h1", { textContent: cfg.h1.replace(/\.$/, "") }), el("p", { className: "start-sub", textContent: cfg.h2 }),
-    el("div", { className: "start-card" }, navEl, form));
+    el("div", { className: "start-card" + (cfg.nav === false ? " no-modes" : "") }, cfg.nav !== false && navEl, form));
   const pic = startPicture(topic.id);
   if (pic) banner.style.backgroundImage = `linear-gradient(rgb(0 0 0 / .25), rgb(0 0 0 / .35)), url("${pic.replace(/"/g, "%22")}")`;
-  const row = tileEls.length > 0 && el("div", { className: "quick start-tiles", ariaLabel: "Categories" }, ...tileEls);
+  const row = !cfg.cats && tileEls.length > 0 && el("div", { className: "quick start-tiles", ariaLabel: "Categories" }, ...tileEls);
   // Just below the search: the area tiles (Shopping, Houses, Jobs…: the way to the other areas; search.js makes
   // them), then this area's categories.
   const areas = document.getElementById("area-tiles-wrap");
-  return el("section", { className: `start start-site site-${topic.id}`, style: `--site:${accent}` }, banner, areas, row && viewAll(row, "Categories"));
+  const sec = el("section", { className: `start start-site site-${topic.id}`, style: `--site:${accent}` }, banner, areas, row && viewAll(row, "Categories"));
+  // The categories as a menu down the side (Amazon's "Shop by department").
+  if (cfg.cats === "side" && tiles?.length) sec.side = el("nav", { className: "start-side", ariaLabel: `${topic.name} categories` },
+    el("h3", { textContent: "Categories" }),
+    ...tiles.map(([emoji, label, q]) => el("button", { type: "button", className: "start-side-item", onclick: () => searchFor(q) }, el("span", { ariaHidden: "true", textContent: emoji }), label)));
+  return sec;
+}
+// What follows a start page, with its side menu beside it when it has one.
+function withSide(start, ...rest) {
+  return start?.side ? [start, el("div", { className: "start-body" }, start.side, el("div", { className: "start-main" }, ...rest))] : [start, ...rest];
 }
 // Each area's banner: its own colours (a photo from its shelves replaces it once one has been read).
 const START_BANNERS = {

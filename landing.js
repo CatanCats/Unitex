@@ -155,8 +155,9 @@ function renderLanding(topic) {
   const savedHere = saved.all().filter(s => s.topic === topic.id), viewedHere = viewedItems().filter(s => s.topic === topic.id);
   const rows = [...(mine[0] ? [[`Because you searched “${mine[0]}”`, mine[0], null]] : []), ...L.rows().map(([t, q, use]) => [t, q, use || L.use])];
   return el("div", { className: `landing site-${topic.id}` },
-    // Opens like the home page: headline, the site's own sections, one big search, big category tiles.
-    startPage(topic, cats) || el("div", { className: "landing-head" }, el("h2", { textContent: L.title }), el("span", { textContent: L.sub() }), filterButton(topic.id, "head-filters")),
+    // Opens like the home page: headline, the site's own sections, one big search, big category tiles (or a
+    // categories menu down the side, beside everything under it).
+    ...withSide(startPage(topic, cats) || el("div", { className: "landing-head" }, el("h2", { textContent: L.title }), el("span", { textContent: L.sub() }), filterButton(topic.id, "head-filters")),
     topic.id === "shopping" && siteCats(topic, L, cats),
     // Price tracking: a port of PriceBuddy (pricetrack.js).
     topic.id === "shopping" && window.renderPriceTracker && (b => (renderPriceTracker(b), b))(el("div", { className: "pb-host" })),
@@ -165,7 +166,7 @@ function renderLanding(topic) {
     // Your own things first, like Amazon's "Keep shopping for" and "Your browsing history".
     tilesRow("Recently viewed", viewedHere),
     tilesRow("Your saved " + MODES[topic.id].noun, savedHere),
-    ...rows.map(([t, q, use]) => landingRowEl(topic, t, q, loadRow(topic, q, use))));
+    ...rows.map(([t, q, use]) => landingRowEl(topic, t, q, loadRow(topic, q, use)))));
 }
 // Small picture tiles for things you opened or saved.
 function tilesRow(title, items) {
