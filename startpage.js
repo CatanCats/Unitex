@@ -19,7 +19,7 @@ const sp = (...p) => p.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 // mode = [id, label, icon, instant?]. An instant mode searches as soon as it is picked (Top charts, Free, This weekend…); the others
 // wait for you to type (Buy, Rent, Sold, Find agents, Address…). tile colours: [background, accent].
 const START = {
-  houses: { h1: "Find your next home.", h2: "Buy, rent, sold, agents and addresses.", colour: ["#fff", "#e4002b"],
+  houses: { h1: "Find your next home.", h2: "Buy, rent, sold, agents and addresses.", colour: ["#fff", "#e4002b"], cats: "side",
     modes: [["buy", "Buy", "🏠"], ["rent", "Rent", "🔑"], ["new", "Build", "🏗️"], ["sold", "Sold", "🏷️"], ["address", "Address", "📍"], ["agents", "Agents", "🤝"]],
     inputs: m => m === "address" ? [["address", "Street address, e.g. 12 Smith Street, Brunswick"]] : [["where", m === "agents" ? "Suburb or postcode to find agents in" : "Suburb, postcode or street address"]],
     go(m, v) {
@@ -59,7 +59,7 @@ const START = {
       if (w) return searchFor(m === "deals" ? sp(v.what, w) : sp(w, v.what || "popular products"));
       heroSubmit("shopping", { what: v.what });
     } },
-  recipes: { h1: "What's for dinner?", h2: "Recipes from the best food sites.", colour: ["#fff", "#c8102e"],
+  recipes: { h1: "What's for dinner?", h2: "Recipes from the best food sites.", colour: ["#fff", "#c8102e"], cats: "side",
     modes: [["all", "All recipes", "🍳"], ["quick", "Quick dinners", "⏱️", true], ["healthy", "Healthy", "🥗", true], ["veg", "Vegetarian", "🌱", true], ["bake", "Baking", "🍰", true], ["slow", "Slow cooker", "🥘", true], ["plan", "Meal planner", "📅"]],
     inputs: () => [["what", "Dish, ingredient or keyword"]],
     go(m, v) {
@@ -68,7 +68,7 @@ const START = {
       if (w) return searchFor(sp(w, v.what, "recipe"));
       heroSubmit("recipes", { what: v.what });
     } },
-  movies: { h1: "Find something to watch.", h2: "Top rated, popular, coming soon and where to stream.", colour: ["#121212", "#f5c518"],
+  movies: { h1: "Find something to watch.", h2: "Top rated, popular, coming soon and where to stream.", colour: ["#121212", "#f5c518"], cats: "side",
     modes: [["all", "Everything", "🎬"], ["rated", "Top rated", "⭐", true], ["popular", "Popular", "🔥", true], ["coming", "Coming soon", "🗓️", true], ["tv", "TV shows", "📺", true], ["awards", "Awards", "🏆", true], ["news", "News", "📰", true]],
     inputs: () => [["what", "Title, actor or vibe, e.g. Severance"]],
     go(m, v) {
@@ -77,7 +77,7 @@ const START = {
       if (w) return searchFor(sp(w, v.what || (m === "tv" ? "" : "movies")));
       heroSubmit("movies", { what: v.what });
     } },
-  events: { h1: "See what's on.", h2: "Music, comedy, markets and more near you.", colour: ["#fff", "#d1410c"],
+  events: { h1: "See what's on.", h2: "Music, comedy, markets and more near you.", colour: ["#fff", "#d1410c"], cats: "side",
     modes: [["all", "All events", "🎟️"], ["today", "Today", "☀️", true], ["weekend", "This weekend", "🎉", true], ["free", "Free", "🆓", true], ["online", "Online", "💻", true], ["music", "Music", "🎸", true], ["family", "Family", "👨‍👩‍👧", true]],
     inputs: () => [["what", "What, e.g. live music"], ["where", "City or suburb"]],
     go(m, v) {
