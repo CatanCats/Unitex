@@ -257,10 +257,14 @@ for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, aiWarmUp, { ca
 
 // The maps the Maps tab can start on (tabs.js mapsHome; chosen there or in Settings › Maps).
 const CAPITAL_AT = { AU: [-33.87, 151.21, 4], NZ: [-36.85, 174.76, 5], UK: [51.51, -0.13, 5], US: [40.71, -74.0, 4], CA: [43.65, -79.38, 4], "*": [0, 0, 2] };
+// Bing's embed won't draw a map past a certain width (an empty bar is left at the side), so it's asked for one at
+// most 1200 wide, in the window's shape, and its frame is stretched to fill the window (tabs.js, mapsHome).
+const BING_MAX_W = 1200;
+const bingSize = () => { const w = Math.min(BING_MAX_W, Math.max(400, innerWidth)); return { w, h: Math.round(Math.max(300, innerHeight) * w / Math.max(400, innerWidth)), scale: Math.max(400, innerWidth) / w }; };
 const START_MAPS = {
   // Bing's embed draws a map of exactly w × h, so it's asked for the window's size (no gap at the side).
   bing: { name: "Bing Maps", kinds: [["r", "Road"], ["a", "Aerial"], ["h", "Hybrid"]],
-    url: (at, k) => `https://www.bing.com/maps/embed?h=${Math.max(400, innerHeight)}&w=${Math.max(400, innerWidth)}&cp=${at[0]}~${at[1]}&lvl=${at[2]}&typ=d&sty=${k}&src=SHELL&FORM=MBEDV8` },
+    url: (at, k) => `https://www.bing.com/maps/embed?h=${bingSize().h}&w=${bingSize().w}&cp=${at[0]}~${at[1]}&lvl=${at[2]}&typ=d&sty=${k}&src=SHELL&FORM=MBEDV8` },
   google: { name: "Google Maps", kinds: [["m", "Map"], ["k", "Satellite"], ["h", "Hybrid"], ["p", "Terrain"]],
     url: (at, k, place) => `https://maps.google.com/maps?q=${encodeURIComponent(place || `${at[0]},${at[1]}`)}&t=${k}&z=${at[2]}&output=embed` },
   osm: { name: "OpenStreetMap", kinds: [["mapnik", "Standard"], ["cyclosm", "Cycling"], ["transportmap", "Public transport"], ["hot", "Humanitarian"]],

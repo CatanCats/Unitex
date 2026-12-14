@@ -2338,9 +2338,9 @@ body.map-full .map-layers { z-index: 6; }
 /* The map switch keeps its size whatever the map's name ("Bing Maps (Using OpenStreetMap)" is cut short). */
 .map-layers .map-type:first-child { width: 156px; text-overflow: ellipsis; }
 /* Google's map has its zoom buttons in the bottom right corner: the switch sits well left of them. */
-.map-start[data-map="google"] .map-layers { right: 153px; bottom: 44px; }
+.map-start[data-map="google"] .map-layers { right: 153px; }
 /* Google's place card is in the map's top left corner: on Google, Unitex's logo and search start right of it. */
 body.map-full[data-startmap="google"] .rtop { padding-left: 290px; }
 body.map-full[data-startmap="google"] #notice { left: 290px; }
 /* Bing: its links under the map fall below the window's edge instead of making the frame scroll. */
-body.map-full .map-start[data-map="bing"] .map-start-frame { height: calc(100vh + 48px) !important; }
+.map-start[data-map="bing"] .map-layers { bottom: 44px; }

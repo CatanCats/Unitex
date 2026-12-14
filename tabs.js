@@ -186,7 +186,13 @@ function mapsHome() {
   // empty bar down the right side); the frame is a little taller than the window so they sit below its edge.
   const frame = el("iframe", { className: "map-start-frame frontend", title: "Map", referrerPolicy: "no-referrer-when-downgrade", allowFullscreen: true, scrolling: "no" });
   frame.setAttribute("scrolling", "no");
-  const show = () => { frame.src = START_MAPS[which].url(at, kind, place); box.dataset.map = which; document.body.dataset.startmap = which; };
+  const show = () => {
+    frame.src = START_MAPS[which].url(at, kind, place); box.dataset.map = which; document.body.dataset.startmap = which;
+    // Bing: the frame is exactly the size asked for, scaled up to the window.
+    frame.dataset.fit = "1"; // sized here and by style.css, not by sizeFrontend()
+    if (which === "bing") { const b = bingSize(); for (const [k, v] of [["width", b.w + "px"], ["height", b.h + "px"], ["transform", `scale(${b.scale})`], ["transform-origin", "0 0"]]) frame.style.setProperty(k, v, "important"); frame.width = b.w; frame.height = b.h; }
+    else { for (const k of ["width", "height", "transform", "transform-origin"]) frame.style.removeProperty(k); frame.removeAttribute("width"); frame.removeAttribute("height"); }
+  };
   // Bing's map is drawn at the window's size: a new size asks for it again.
   let sized = innerWidth + "x" + innerHeight, resizeT = 0;
   addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!frame.isConnected || which !== "bing" || sized === innerWidth + "x" + innerHeight) return; sized = innerWidth + "x" + innerHeight; show(); }, 400); });
