@@ -858,18 +858,19 @@ function renderTabs() {
   if (topicOn) tabsRow[0].setAttribute("aria-selected", "false");
   fill($("tabs"), ...tabsRow, topicOn && topicButton(topicOn), active && tabButton(active), el("div", { className: "more-wrap" }, moreBtn, menu));
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
-  const start = !query && cur().view !== "maps" && cur().app !== "appstore"; // Maps' start is the map, filling the page; Apps is plain Flathub
+  // Maps' start is the map, filling the window under the floating header; Apps is plain Flathub; Translate has
+  // a small "View more" link at its foot instead of the area tiles.
+  const start = !query && cur().view !== "maps" && cur().app !== "appstore" && cur().kind !== "translate";
+  const mapFull = !query && cur().view === "maps";
+  document.body.classList.toggle("map-full", mapFull);
   let tiles = $("area-tiles");
   if (!tiles) { tiles = el("div", { id: "area-tiles", className: "quick area-tiles", ariaLabel: "Areas" }); const w = viewAll(tiles); w.id = "area-tiles-wrap"; $("tabs").before(w); }
   // Apps is plain Flathub: its own header and search, without Unitex's tabs or search above it.
   const plain = cur().app === "appstore";
   document.body.classList.toggle("plain-frontend", plain);
   if (!start && typeof dropSideMenu === "function") dropSideMenu();
-  $("tabs").hidden = start || plain; $("area-tiles-wrap").hidden = !start;
-  if (start) tiles.replaceChildren(...areaChips(([t]) => TABS.some(x => x.id === t), (t, s) => t === tab && (!s || s === sub || (!sub && s === TABS.find(x => x.id === t)?.subs?.[0]?.id))).map(a => {
-    a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const u = new URL(a.href); tab = u.searchParams.get("tab"); sub = u.searchParams.get("sub") || ""; userPicked = true; go(); };
-    return a;
-  }));
+  $("tabs").hidden = start || plain || mapFull || (!query && cur().kind === "translate"); $("area-tiles-wrap").hidden = !start;
+  if (start) tiles.replaceChildren(...areaTileEls());
   if (start) tiles.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   document.body.dataset.tab = tab;
 
@@ -886,6 +887,13 @@ function renderTabs() {
   }));
   box.className = "subtabs" + (t.shop ? " departments" : "");
   box.hidden = false;
+}
+// The home page's area tiles (Shopping, Houses, Jobs…), each opening that area here.
+function areaTileEls() {
+  return areaChips(([t]) => TABS.some(x => x.id === t), (t, s) => t === tab && (!s || s === sub || (!sub && s === TABS.find(x => x.id === t)?.subs?.[0]?.id))).map(a => {
+    a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const u = new URL(a.href); tab = u.searchParams.get("tab"); sub = u.searchParams.get("sub") || ""; userPicked = true; go(); };
+    return a;
+  });
 }
 // ---------- answer card ----------
 
@@ -1499,6 +1507,9 @@ async function go() {
     $("results").replaceChildren(el("li", { className: "area-li" }, host));
     const draw = window.renderTranslateTab;
     if (draw) draw(query, host); else fill(host, el("p", { className: "hint", textContent: "This area didn't load. Reload the page." }));
+    const more = el("a", { className: "view-more-link", href: "./", textContent: "View more", onclick(e) {
+      e.preventDefault(); more.replaceWith(el("div", { className: "quick area-tiles view-more-tiles", ariaLabel: "Areas" }, ...areaTileEls())); } });
+    host.append(more);
     return;
   }
   if (!query && c.view === "maps") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "places-li" }, mapsHome())); document.body.classList.add("frontend-on"); sizeFrontend(); return; }

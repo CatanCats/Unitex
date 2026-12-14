@@ -180,7 +180,7 @@ function mapFor(p) {
 function mapsHome() {
   const place = typeof homePlace === "function" && recentPlaces?.().length ? homePlace() : "";
   let at = CAPITAL_AT[regionId] || CAPITAL_AT["*"];
-  let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "google";
+  let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "bing";
   let kind = store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0];
   const frame = el("iframe", { className: "map-start-frame frontend", title: "Map", referrerPolicy: "no-referrer-when-downgrade", allowFullscreen: true });
   const show = () => { frame.src = START_MAPS[which].url(at, kind, place); };

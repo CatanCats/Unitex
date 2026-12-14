@@ -431,7 +431,7 @@
     const credit = el("div", { className: "tr-credit" });
 
     host.append(el("div", { className: "tr-wrap" },
-      el("div", { className: "tr-engines" }, el("span", { className: "tr-engine-l" }, "Translator"), engSel, localBox),
+      el("div", { className: "tr-engines" }, engSel, localBox),
       el("div", { className: "tr-langs" }, srcSel, swapBtn, tgtSel),
       el("div", { className: "tr-panes" },
         el("div", { className: "tr-pane" }, input, el("div", { className: "tr-bar" }, srcPron, el("span", { className: "tr-acts" }, count, clearBtn, srcPlay))),

@@ -2322,3 +2322,16 @@ body.plain-frontend #tabs, body.plain-frontend #subtabs { display: none !importa
 .side-item { display: flex; width: 100%; align-items: center; gap: 12px; padding: 13px 20px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .side-item:hover, .side-item:focus-visible { background: var(--accent-soft); outline: none; }
 .side-item > span { width: 24px; text-align: center; }
+
+/* Maps before a search: the map fills the window; Unitex's bar (logo, search, Saved, settings, theme) floats on
+   top of it like the map's own controls, the way the map/kind switch does in its corner. */
+body.map-full { overflow: hidden; }
+body.map-full .rtop { position: fixed; inset: 0 0 auto 0; z-index: 6; background: none; backdrop-filter: none; border: 0; pointer-events: none; }
+body.map-full .rtop > * { pointer-events: auto; }
+body.map-full .rtop .brand, body.map-full .rtop .icon-btn, body.map-full .rtop .saved-btn, body.map-full .rtop .searchbar { box-shadow: 0 1px 6px rgb(0 0 0 / 0.3); }
+body.map-full .rtop .brand { padding: 6px 12px 6px 6px; border-radius: 12px; background: var(--card); }
+body.map-full .rtop .icon-btn, body.map-full .rtop .saved-btn { background: var(--card); }
+body.map-full #tabs, body.map-full #subtabs, body.map-full #area-tiles-wrap { display: none !important; }
+body.map-full #notice { position: fixed; top: 76px; left: 16px; z-index: 6; margin: 0; max-width: min(560px, calc(100vw - 32px)); box-shadow: 0 1px 6px rgb(0 0 0 / 0.3); }
+body.map-full .map-start-frame { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh !important; min-height: 0; margin: 0; border-radius: 0; }
+body.map-full .map-layers { z-index: 6; }

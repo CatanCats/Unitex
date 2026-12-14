@@ -77,12 +77,16 @@
   .tr-row { grid-template-columns: minmax(0, 1fr) auto; }
   .tr-row .tr-means { grid-column: 1 / -1; grid-row: 2; }
 }
-/* Translator picker (Google, Bing, LibreTranslate on this computer) and the CAPTCHA Solve button. */
-.tr-engines { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-bottom: 6px; font-size: 0.9rem; }
-.tr-engine-l { color: var(--muted); font-weight: 600; }
-.tr-select.tr-engine { width: auto; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); text-align: left; text-align-last: left; }
-.tr-local-box { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+/* Translator picker (Google, Bing, LibreTranslate on this computer): the same underlined field as the languages. */
+.tr-engines { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 8px 16px; margin-bottom: 4px; }
+.tr-select.tr-engine { width: min(340px, 100%); }
+.tr-local-box { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.9rem; }
 .tr-local-box[hidden] { display: none; }
-.tr-local { width: 210px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; }
+.tr-local { width: 210px; padding: 9px 10px; border: 0; border-bottom: 2px solid var(--border); border-radius: 0; background: transparent; color: var(--fg); font: inherit; font-weight: 600; text-align: center; }
+.tr-local:focus { outline: none; border-bottom-color: var(--accent); }
 .tr-solve { padding: 4px 12px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-fg, #fff); font: inherit; font-weight: 700; cursor: pointer; }
 .tr-msg .tr-link { font-style: normal; }
+/* Translate's foot: a small "View more" link that opens the area tiles. */
+.view-more-link { display: block; width: fit-content; margin: 28px auto 8px; color: var(--muted); font-size: 0.78rem; text-decoration: underline; }
+.view-more-link:hover { color: var(--accent); }
+.view-more-tiles { margin-top: 28px !important; padding-top: 4px; }

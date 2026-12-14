@@ -258,10 +258,10 @@ for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, aiWarmUp, { ca
 // The maps the Maps tab can start on (tabs.js mapsHome; chosen there or in Settings › Maps).
 const CAPITAL_AT = { AU: [-33.87, 151.21, 4], NZ: [-36.85, 174.76, 5], UK: [51.51, -0.13, 5], US: [40.71, -74.0, 4], CA: [43.65, -79.38, 4], "*": [0, 0, 2] };
 const START_MAPS = {
-  google: { name: "Google Maps", kinds: [["m", "Map"], ["k", "Satellite"], ["h", "Hybrid"], ["p", "Terrain"]],
-    url: (at, k, place) => `https://maps.google.com/maps?q=${encodeURIComponent(place || `${at[0]},${at[1]}`)}&t=${k}&z=${at[2]}&output=embed` },
   bing: { name: "Bing Maps", kinds: [["r", "Road"], ["a", "Aerial"], ["h", "Hybrid"]],
     url: (at, k) => `https://www.bing.com/maps/embed?h=800&w=1600&cp=${at[0]}~${at[1]}&lvl=${at[2]}&typ=d&sty=${k}&src=SHELL&FORM=MBEDV8` },
+  google: { name: "Google Maps", kinds: [["m", "Map"], ["k", "Satellite"], ["h", "Hybrid"], ["p", "Terrain"]],
+    url: (at, k, place) => `https://maps.google.com/maps?q=${encodeURIComponent(place || `${at[0]},${at[1]}`)}&t=${k}&z=${at[2]}&output=embed` },
   osm: { name: "OpenStreetMap", kinds: [["mapnik", "Standard"], ["cyclosm", "Cycling"], ["transportmap", "Public transport"], ["hot", "Humanitarian"]],
     url: (at, k) => { const d = 180 / 2 ** at[2]; return `https://www.openstreetmap.org/export/embed.html?bbox=${at[1] - d * 1.6},${at[0] - d * 0.8},${at[1] + d * 1.6},${at[0] + d * 0.8}&layer=${k}`; } },
 };
