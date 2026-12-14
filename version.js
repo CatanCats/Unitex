@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.23.0";
+const HELPER_LATEST = "1.23.1";
 const HELPER_CHANGES = {
+  "1.23.1": "Smaller: Lingva's bundled translation server is gone (Translate uses Google, Bing or your own LibreTranslate).",
   "1.23.0": "Translate: Bing Translator, and a LibreTranslate running on your own computer.",
   "1.22.1": "Fixes \"Cannot load extension with file or directory name _app\" when loading the helper in Chrome.",
   "1.22.0": "Carries Beatbump's own front end for the Music area.",
