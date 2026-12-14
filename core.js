@@ -259,7 +259,7 @@ for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, aiWarmUp, { ca
 const CAPITAL_AT = { AU: [-33.87, 151.21, 4], NZ: [-36.85, 174.76, 5], UK: [51.51, -0.13, 5], US: [40.71, -74.0, 4], CA: [43.65, -79.38, 4], "*": [0, 0, 2] };
 const START_MAPS = {
   // Bing's embed draws a map of exactly w × h, so it's asked for the window's size (no gap at the side).
-  bing: { name: "Bing Maps (Using OpenStreetMap)", kinds: [["r", "Road"], ["a", "Aerial"], ["h", "Hybrid"]],
+  bing: { name: "Bing Maps", kinds: [["r", "Road"], ["a", "Aerial"], ["h", "Hybrid"]],
     url: (at, k) => `https://www.bing.com/maps/embed?h=${Math.max(400, innerHeight)}&w=${Math.max(400, innerWidth)}&cp=${at[0]}~${at[1]}&lvl=${at[2]}&typ=d&sty=${k}&src=SHELL&FORM=MBEDV8` },
   google: { name: "Google Maps", kinds: [["m", "Map"], ["k", "Satellite"], ["h", "Hybrid"], ["p", "Terrain"]],
     url: (at, k, place) => `https://maps.google.com/maps?q=${encodeURIComponent(place || `${at[0]},${at[1]}`)}&t=${k}&z=${at[2]}&output=embed` },

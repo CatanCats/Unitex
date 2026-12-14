@@ -182,7 +182,10 @@ function mapsHome() {
   let at = CAPITAL_AT[regionId] || CAPITAL_AT["*"];
   let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "bing";
   let kind = store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0];
-  const frame = el("iframe", { className: "map-start-frame frontend", title: "Map", referrerPolicy: "no-referrer-when-downgrade", allowFullscreen: true });
+  // No scroll bar inside the map's frame: Bing's embed puts links under its map, which made a scroll bar (an
+  // empty bar down the right side); the frame is a little taller than the window so they sit below its edge.
+  const frame = el("iframe", { className: "map-start-frame frontend", title: "Map", referrerPolicy: "no-referrer-when-downgrade", allowFullscreen: true, scrolling: "no" });
+  frame.setAttribute("scrolling", "no");
   const show = () => { frame.src = START_MAPS[which].url(at, kind, place); box.dataset.map = which; document.body.dataset.startmap = which; };
   // Bing's map is drawn at the window's size: a new size asks for it again.
   let sized = innerWidth + "x" + innerHeight, resizeT = 0;
