@@ -43,35 +43,6 @@ function renderTopics() {
 // ---------- areas: Shopping, Houses, Jobs… each in the colours of the site people know it from ----------
 
 // [tab, sub, name, icon, the sites it reads, tile colour, text colour, accent]
-// ---------- custom search ----------
-// "Custom search" under the box opens a full-size "Custom" button beside the Unitex button: pick which
-// engines and indexes Unitex asks. The results page uses the same choice ("unitex.off").
-
-const CUSTOM_SOURCES = [
-  ["Search engines (with Unitex Helper)", HELPER_ENGINES.map(e => ["helper_" + e.id, e.name])],
-  ["Open indexes", [["wikipedia", "Wikipedia"], ["duckduckgo", "DuckDuckGo answers"], ["qwant", "Qwant"], ["mwmbl", "Mwmbl"], ["stract", "Stract"], ["marginalia", "Marginalia"], ["alexandria", "Alexandria"], ["wiby", "Wiby"], ["reddit", "Reddit"], ["hackernews", "Hacker News"]]],
-];
-const customOff = () => new Set(store.get("unitex.off", []));
-const allCustom = () => CUSTOM_SOURCES.flatMap(([, list]) => list.map(([k]) => k));
-function renderCustom() {
-  const open = store.get("unitex.custom", false), off = customOff();
-  const on = allCustom().filter(k => !off.has(k)).length;
-  $("custom-link").hidden = open;
-  $("custom-btn").hidden = !open;
-  if (!open) { $("custom-pop").hidden = true; return; }
-  $("custom-btn").replaceChildren(el("span", { textContent: "⚙" }), el("span", { textContent: `Custom · ${on} of ${allCustom().length}` }), el("span", { textContent: "▾", ariaHidden: "true" }));
-  fill($("custom-pop"),
-    ...CUSTOM_SOURCES.map(([group, list]) => el("div", { className: "pgroup" }, el("h4", { textContent: group }), el("div", { className: "custom-list" },
-      ...list.map(([k, name]) => el("label", { className: "f-check" }, el("input", { type: "checkbox", checked: !off.has(k), onchange() {
-        const now = customOff(); this.checked ? now.delete(k) : now.add(k); store.set("unitex.off", [...now]); renderCustom(); } }), " " + name))))),
-    el("div", { className: "custom-foot" },
-      el("button", { type: "button", className: "chip", textContent: "Everything on", onclick: () => { const now = customOff(); allCustom().forEach(k => now.delete(k)); store.set("unitex.off", [...now]); renderCustom(); } }),
-      el("button", { type: "button", className: "custom-hide", textContent: "Hide custom search", onclick: () => { store.set("unitex.custom", false); renderCustom(); $("q").focus(); } })));
-}
-$("custom-link").onclick = () => { store.set("unitex.custom", true); selectEngine("unitex"); renderCustom(); $("custom-pop").hidden = false; $("custom-btn").setAttribute("aria-expanded", "true"); };
-$("custom-btn").onclick = e => { e.stopPropagation(); const pop = $("custom-pop"); pop.hidden = !pop.hidden; $("custom-btn").setAttribute("aria-expanded", String(!pop.hidden)); };
-document.addEventListener("click", e => { if (!$("custom-pop").hidden && !e.target.closest("#custom-pop, #custom-btn, #custom-link")) { $("custom-pop").hidden = true; $("custom-btn").setAttribute("aria-expanded", "false"); } });
-
 // ---------- picker ----------
 
 function renderPicker(filter = "") {
@@ -301,7 +272,6 @@ if (initial && initial !== "%s") {
 } else {
   renderEngine();
   renderTopics();
-  renderCustom();
   renderAlternatives($("alts"), $("q").value);
   renderTabs();
   // Unitex Helper marks the page when it loads; give it a moment so the first read includes it.

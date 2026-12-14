@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { SafeUrl } from '@angular/platform-browser';
 import { gql } from 'apollo-angular';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { combineLatest, Observable, of } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 
 import { environment } from '../../../../environments/environment';
 import { GetCollectionsQuery } from '../../../common/generated-types';
 import { DataService } from '../../providers/data/data.service';
+import { SEARCH_PRODUCTS } from '../product-list/product-list.graphql';
 
 @Component({
     selector: 'vsf-home-page',
@@ -17,6 +18,8 @@ import { DataService } from '../../providers/data/data.service';
 export class HomePageComponent implements OnInit {
 
     collections$: Observable<GetCollectionsQuery['collections']['items']>;
+    // Unitex: each shelf (Recommended › Chicken dinners, Pasta night…) as a row of product cards.
+    rows$: Observable<Array<{ collection: any; products: any[] }>>;
     heroImage: SafeUrl;
 
     constructor(private dataService: DataService) {
@@ -26,6 +29,12 @@ export class HomePageComponent implements OnInit {
         this.collections$ = this.dataService.query<GetCollectionsQuery>(GET_COLLECTIONS, {
             options: { take: 50 },
         }).pipe(map(({collections}) => collections.items));
+        this.rows$ = this.collections$.pipe(
+            map(cols => cols.filter(c => c.parent?.id === 'groups')),
+            switchMap(cols => cols.length ? combineLatest(cols.map(collection =>
+                this.dataService.query<any>(SEARCH_PRODUCTS, { input: { collectionSlug: collection.slug, take: 8, groupByProduct: true } })
+                    .pipe(map(r => ({ collection, products: r.search.items }))))) : of([])),
+            map(rows => rows.filter(r => r.products.length)));
         this.heroImage = this.getHeroImageUrl();
     }
 

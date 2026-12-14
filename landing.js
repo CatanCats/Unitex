@@ -9,6 +9,25 @@ const homePlace = () => recentPlaces()[0] || CAPITAL[regionId] || "";
 const inPlace = (s, p = homePlace()) => p ? `${s} in ${p}` : s;
 
 // [emoji, label, search]; rows: [title, search, which sources]
+// The sites' own category pages for an area's categories, by site (sitereaders.js reads these instead of a search;
+// a page that can't be read falls back to the site's search for the same words).
+const AR = p => `https://www.allrecipes.com/recipes/${p}/`, GF = p => `https://www.bbcgoodfood.com/recipes/collection/${p}-recipes`;
+const CATEGORY_PAGES = { recipes: {
+  "Vegetarian": { allrecipes: AR("87/everyday-cooking/vegetarian"), bbcgoodfood: GF("vegetarian") },
+  "Vegan": { allrecipes: AR("1227/everyday-cooking/vegan"), bbcgoodfood: GF("vegan") },
+  "Healthy": { allrecipes: AR("84/healthy-recipes"), bbcgoodfood: GF("healthy"), taste: "https://www.taste.com.au/healthy" },
+  "Quick dinners": { allrecipes: AR("1947/everyday-cooking/quick-and-easy"), bbcgoodfood: GF("quick"), taste: "https://www.taste.com.au/quick-easy" },
+  "Under 30 min": { allrecipes: AR("1947/everyday-cooking/quick-and-easy"), bbcgoodfood: GF("quick"), taste: "https://www.taste.com.au/quick-easy" },
+  "Slow cooker": { allrecipes: AR("253/everyday-cooking/slow-cooker"), bbcgoodfood: GF("slow-cooker") },
+  "Baking": { bbcgoodfood: GF("baking"), taste: "https://www.taste.com.au/baking" },
+  "Desserts": { allrecipes: AR("79/desserts"), bbcgoodfood: GF("dessert") },
+  "Chicken": { allrecipes: AR("201/meat-and-poultry/chicken"), bbcgoodfood: GF("chicken") },
+  "Beef": { allrecipes: AR("200/meat-and-poultry/beef"), bbcgoodfood: GF("beef") },
+  "Pasta": { allrecipes: AR("95/pasta-and-noodles"), bbcgoodfood: GF("pasta") },
+  "Seafood": { allrecipes: AR("93/seafood"), bbcgoodfood: GF("seafood") },
+  "Soups": { allrecipes: AR("94/soups-stews-and-chili"), bbcgoodfood: GF("soup") },
+  "Breakfast": { allrecipes: AR("78/breakfast-and-brunch"), bbcgoodfood: GF("breakfast") },
+} };
 const LANDINGS = {
   shopping: {
     title: "Shop every store at once", sub: () => "Amazon, eBay, Google Shopping and the big stores in your country, side by side.",

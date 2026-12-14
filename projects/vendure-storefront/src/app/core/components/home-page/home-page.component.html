@@ -32,8 +32,18 @@
         </div>
     </div>
 </div>
-<div class="max-w-6xl mx-auto px-4 pt-12">
-    <div class="box-content py-2 px-2 relative overflow-x-auto xl:overflow-visible">
+<div class="max-w-6xl mx-auto px-4 pt-12" *ngIf="rows$ | async as rows">
+    <!-- Unitex: the shelves as rows of products; without any, the shelves' cards. -->
+    <section *ngFor="let row of rows" class="mb-12">
+        <div class="flex items-baseline justify-between mb-4">
+            <h2 class="text-2xl font-light tracking-tight text-gray-900">{{ row.collection.name }}</h2>
+            <a class="text-sm font-medium text-primary-600 hover:text-primary-500" [routerLink]="['/category', row.collection.slug]">See all &rsaquo;</a>
+        </div>
+        <div class="grid grid-flow-col auto-cols-[minmax(170px,220px)] gap-x-6 overflow-x-auto pb-2">
+            <vsf-product-card *ngFor="let product of row.products" [product]="product"></vsf-product-card>
+        </div>
+    </section>
+    <div *ngIf="!rows.length" class="box-content py-2 px-2 relative overflow-x-auto xl:overflow-visible">
         <div
             class="grid justify-items-center grid-cols-2 md:grid-cols-3 gap-y-8 gap-x-8 sm:px-6 lg:px-8 xl:relative xl:px-0 xl:space-x-0 xl:gap-x-8">
             <vsf-collection-card *ngFor="let collection of collections$ | async"

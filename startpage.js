@@ -65,6 +65,10 @@ const START = {
     go(m, v) {
       if (m === "plan") return goWeb(sp("weekly meal plan", v.what));
       const w = { quick: "quick 30 minute dinner", healthy: "healthy", veg: "vegetarian", bake: "baking", slow: "slow cooker" }[m];
+      // A section on its own (Vegetarian, Baking…) opens that category's page, read from the recipe sites' own
+      // category pages (CATEGORY_PAGES in landing.js); with words typed, it searches inside it.
+      const label = { quick: "Quick dinners", healthy: "Healthy", veg: "Vegetarian", bake: "Baking", slow: "Slow cooker" }[m];
+      if (w && !v.what && window.openAreaCategory?.(label, sp(w, "recipe"))) return;
       if (w) return searchFor(sp(w, v.what, "recipe"));
       heroSubmit("recipes", { what: v.what });
     } },

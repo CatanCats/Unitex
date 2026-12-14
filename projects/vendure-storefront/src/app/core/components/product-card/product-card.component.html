@@ -9,7 +9,7 @@
         <div class="text-sm text-gray-700">
             {{ product.productName }}
         </div>
-        <div class="text-sm font-medium text-gray-900">
+        <div class="text-sm font-medium text-gray-900" *ngIf="product.priceWithTax.max > 0">
             <ng-template [ngIf]="product.priceWithTax.min === product.priceWithTax.max" [ngIfElse]="range">
                 {{ product.priceWithTax.min | formatPrice }}
             </ng-template>

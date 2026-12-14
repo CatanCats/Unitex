@@ -222,6 +222,12 @@ function sectionSourcesFor(topic) {
   const table = SECTION_SITES[topic];
   for (const [id, name, url, when] of [...(table[regionId] || []), ...(table["*"] || [])]) {
     out["site_" + id] = { name, when, enabled: () => !!helperVersion() && (!when || when(query)), async run(q) {
+      // A category page (Recipes › Vegetarian): the site's own page for it, else its search.
+      const page = typeof shopCategory === "object" && shopCategory?.q === q ? shopCategory.cat?.[id] : null;
+      if (page) {
+        const got = await helperFetch(page).then(r => cardsFromPage(r.html, r.url || page, kind, name), () => []);
+        if (got.length) return got.map(c => ({ ...c, card: { ...c.card, searchedIn: "" } }));
+      }
       const u = await url(q);
       if (!u) throw new Error("add a place to search it");
       const res = await helperFetch(u);

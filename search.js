@@ -1230,7 +1230,9 @@ async function shopResults(q, c) {
     // A category page: everything found goes under that category, and the area's categories are the shop's menu.
     const name = shopCategory.name;
     // With the stores' own category, only the stores that have it are read, at that category (not a search).
-    const use = shopCategory.cat ? new RegExp(`^helper_(${["amazon", "ebay"].filter(k => shopCategory.cat[k]).join("|")})$`) : undefined;
+    // (Recipes: the sites with a category page of their own, CATEGORY_PAGES in landing.js.)
+    const keys = shopCategory.cat ? Object.keys(shopCategory.cat).filter(k => k !== "word") : [];
+    const use = keys.length ? new RegExp(`^(helper|site)_(${keys.join("|")})$`) : undefined;
     items = (await shopFind(a, c, q, undefined, use)).map(it => ({ ...it, group: name }));
     cats = a.cats(c).map(([emoji, n, cq]) => ({ name: n, q: cq, emoji }));
   } else if (q) {
@@ -1316,7 +1318,7 @@ window.openAreaCategory = (name, q) => {
   if (cur().app !== "shop" || cur().id === "books") return false;
   const slug = "find-" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store");
   // The stores' own category for it (Shopping's categories have one: landing.js).
-  const cat = shopArea(cur()).cats(cur()).find(x => x[1] === name)?.[3] || null;
+  const cat = shopArea(cur()).cats(cur()).find(x => x[1] === name)?.[3] || (typeof CATEGORY_PAGES === "object" && CATEGORY_PAGES[cur().topic]?.[name]) || null;
   shopCategory = { name, q, cat }; frontendPath = `category/${slug}`;
   query = q; rememberAreaSearch(topicId, q); go(); window.scrollTo({ top: 0 });
   return true;

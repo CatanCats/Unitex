@@ -87,6 +87,30 @@
     const relabel = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) for (const [re, to] of words) if (re.test(n.data)) n.data = n.data.replace(re, to); };
     addEventListener("DOMContentLoaded", () => { relabel(document.body); new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => n.nodeType === 3 ? relabel(n.parentNode || document.body) : n.nodeType === 1 && relabel(n)))).observe(document.body, { childList: true, subtree: true, characterData: true }); });
   }
+  // Apps (Flathub's front end) inside Unitex: no Flathub header (logo, its own search, Publish/About/Log In);
+  // Unitex's search bar above searches the apps. Its colours are Unitex's: Flathub's colour variables hold
+  // OKLCH numbers ("L C H"), so Unitex's colours are turned into those.
+  if (app === "appstore" && window.top !== window) {
+    let css = "header.fixed{display:none!important}main.pt-\\[68px\\]{padding-top:0!important}";
+    try {
+      const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const oklch = c => {
+        cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+        const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+        const h = (Math.atan2(B, A) * 180 / Math.PI + 360) % 360;
+        return `${(L * 100).toFixed(2)}% ${Math.hypot(A, B).toFixed(4)} ${h.toFixed(2)}`;
+      };
+      const ps = getComputedStyle(window.parent.document.body), v = n => ps.getPropertyValue(n).trim();
+      const light = (() => { const m = ps.backgroundColor.match(/\d+(\.\d+)?/g)?.map(Number); return !m || (m[0] > 1 ? 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] > 160 : m[0] > 0.6); })();
+      const set = { "--flathub-celestial-blue": v("--accent"), "--flathub-celestial-blue-dark": v("--accent"), "--flathub-celestial-blue-light": v("--accent") };
+      if (light) Object.assign(set, { "--flathub-lotion": v("--bg"), "--flathub-white": v("--card") });
+      else Object.assign(set, { "--flathub-dark-gunmetal": v("--bg"), "--flathub-arsenic": v("--card") });
+      css += ":root,.light,.dark{" + Object.entries(set).filter(([, c]) => c).map(([k, c]) => `${k}:${oklch(c)}!important`).join(";") + "}";
+    } catch {}
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: css }));
+  }
   // The area's sections in the shop's menu (Products, Houses, Cars…) open that section in Unitex.
   if (app === "shop") addEventListener("click", e => {
     const a = e.target.closest?.('a[href*="/category/go-"]');
