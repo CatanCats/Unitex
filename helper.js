@@ -433,7 +433,20 @@ const PRICE_TEXT = /(?:[A-Z]{1,3}\s?)?[$£€]\s?\d[\d,]*(?:\.\d\d)?/;
 // The shop's own name first: when an engine (Google/Bing Shopping) found it, use the shop's website.
 const shopName = (site, url) => site && !/^(Google|Bing) Shopping$/.test(site) ? site : (() => { try { const p = new URL(url).hostname.replace(/^www\./, "").split("."); const r = p.length >= 3 && p[p.length - 2].length <= 3 ? p[p.length - 3] : p[p.length - 2]; return r.charAt(0).toUpperCase() + r.slice(1); } catch { return site; } })();
 const product = (o, via, site) => (site = shopName(site, o.url), o.url && o.title) && { title: o.title, url: o.url, image: o.image, domain: (() => { try { return new URL(o.url).hostname.replace(/^www\./, ""); } catch { return ""; } })(), via,
-  card: { kind: "product", name: o.title, price: o.price, rating: o.rating, reviews: o.reviews, condition: o.condition, site } };
+  card: { kind: "product", name: o.title, price: o.price, rating: o.rating, reviews: o.reviews, condition: o.condition, category: o.category, shipping: o.shipping, site } };
+// A listing's stars and how many ratings it has, as its card writes them ("4.5 out of 5 stars. 123 product ratings",
+// Google Shopping's "4.5 (1.2K)" with "Rated 4.5 out of 5" for screen readers): the card's text and its labels.
+function ratingIn(box) {
+  // Each piece of text on its own ("…ratings" and "AU $399" are neighbours in the page, not one word).
+  const parts = [], walker = box.ownerDocument.createTreeWalker(box, 4 /* NodeFilter.SHOW_TEXT */);
+  for (let t; (t = walker.nextNode());) parts.push(t.textContent);
+  const text = [parts.join(" ").replace(/\s+/g, " "), ...[...box.querySelectorAll("[aria-label]")].map(n => n.getAttribute("aria-label"))].join(" · ");
+  const r = parseFloat(text.match(/(\d(?:\.\d)?)\s*(?:out of\s*5|\/\s*5\b)/i)?.[1] || text.match(/\b(\d\.\d)\s*stars?\b/i)?.[1]);
+  const rating = r > 0 && r <= 5 ? r : undefined;
+  if (!rating) return {};
+  const n = text.match(/(\d[\d,.]*\s?[KM]?)\+?\s*(?:product\s+|total\s+)?(?:ratings?|reviews?)\b/i)?.[1] || text.match(/\d\.\d\s*\((\d[\d,.]*\s?[KM]?)\)/i)?.[1];
+  return { rating, reviews: n ? n.replace(/\s+/g, "") : undefined };
+}
 
 function parseAmazon(doc, base, via) {
   const site = "Amazon";
@@ -450,13 +463,18 @@ function parseEbay(doc, base, via) {
   const site = "eBay";
   return [...doc.querySelectorAll("li.s-item, li.s-card, .s-item__wrapper")].map(c => {
     const a = c.querySelector("a.s-item__link[href], a.su-link[href], a[href*='/itm/']");
-    const title = txt(c.querySelector(".s-item__title, .s-card__title")).replace(/^New listing\s*/i, "");
+    // (eBay's titles carry a hidden "Opens in a new window or tab" for screen readers.)
+    const title = txt(c.querySelector(".s-item__title, .s-card__title")).replace(/^New listing\s*/i, "").replace(/\s*Opens in a new window or tab\s*$/i, "");
     if (!a || !title || /^shop on ebay$/i.test(title)) return null;
     // eBay's real photo is in data-defer-load / srcset; src is a 1×2 placeholder until it scrolls into view.
     const image = bestImg(c.querySelector(".s-item__image img, .s-card__image img, img"), base);
-    return product({ title, url: unwrapLink(a.getAttribute("href"), base)?.replace(/\?.*$/, ""), image: image?.replace(/\/s-l\d+\./, "/s-l500."),
+    // Stars and ratings (catalogue products show them), and postage ("Free postage", "+$9.95 postage").
+    const { rating, reviews } = ratingIn(c);
+    const shipping = txt(c.querySelector(".s-item__shipping, .s-item__logisticsCost, .s-item__freeXDays"))
+      || txt(c).match(/free\s+(?:international\s+)?(?:shipping|postage|delivery)|\+\s?(?:[A-Z]{1,3}\s?)?[$£€]\s?\d[\d,.]*\s+(?:shipping|postage|delivery)/i)?.[0] || undefined;
+    return product({ title, url: unwrapLink(a.getAttribute("href"), base)?.replace(/\?.*$/, ""), image: image?.replace(/\/s-l\d+\./, "/s-l500."), rating, reviews, shipping,
       price: txt(c.querySelector(".s-item__price, .s-card__price")) || undefined, condition: txt(c.querySelector(".SECONDARY_INFO, .s-card__subtitle")) || undefined }, via, site);
-  }).filter(Boolean).slice(0, 20);
+  }).filter((p, i, all) => p && all.findIndex(x => x?.url === p.url) === i).slice(0, 20); // (li.s-item and its .s-item__wrapper are one listing)
 }
 
 // For pages without known markup: any small block that has a price, a picture and a link is a product.
@@ -475,7 +493,7 @@ function parsePriced(doc, base, via, skipHost) {
     let site;
     try { site = new URL(url).hostname.replace(/^www\./, ""); } catch { continue; }
     const store = txt(box.querySelector("cite, .merchant, [class*=merchant], [class*=seller]")) || site;
-    if (url && title && !out.some(o => o.url === url)) out.push(product({ title, url, image: img, price: n.textContent.match(PRICE_TEXT)[0] }, via, store));
+    if (url && title && !out.some(o => o.url === url)) out.push(product({ title, url, image: img, price: n.textContent.match(PRICE_TEXT)[0], ...ratingIn(box) }, via, store));
   }
   return out.filter(Boolean).slice(0, 20);
 }
@@ -496,7 +514,18 @@ function storeProducts(html, base, via, site) {
     if (!/\d/.test(t)) return null;
     return /[$£€]/.test(t) ? t : `${CURRENCY[typeof regionId === "string" ? regionId : ""] || "$"}${(+t.replace(/[^\d.]/g, "")).toLocaleString(undefined, { minimumFractionDigits: /\./.test(t) ? 2 : 0, maximumFractionDigits: 2 })}`;
   };
-  const imgOf = o => { const i = pick(o.image, o.imageUrl, o.imageURL, o.thumbnail, o.thumbnailUrl, o.thumbnailImage, o.imageInfo?.thumbnailUrl, o.images?.[0], o.primaryImage, o.mainImage, o.media?.[0]); const u = typeof i === "string" ? i : i?.url || i?.src || i?.href; return u && unwrapLink(u.replace(/^\/\//, "https://"), base); };
+  // A picture may be an address, an object with one, or a list of either (schema.org's "image": ["…", "…"]).
+  const imgOf = o => {
+    for (let i of [o.image, o.imageUrl, o.imageURL, o.thumbnail, o.thumbnailUrl, o.thumbnailImage, o.imageInfo?.thumbnailUrl, o.images, o.primaryImage, o.mainImage, o.media]) {
+      if (Array.isArray(i)) i = i[0];
+      const u = typeof i === "string" ? i : i?.url || i?.contentUrl || i?.src || i?.href;
+      const link = typeof u === "string" && u.trim() && unwrapLink(u.trim().replace(/^\/\//, "https://"), base);
+      if (link) return link;
+    }
+    return undefined;
+  };
+  // The product's category in the page data: "Headphones", { name: "Headphones" }, or "Electronics > Audio > Headphones" (its last part).
+  const categoryOf = o => { const c = [o.category, o.categoryName, o.productCategory, o.department].map(v => Array.isArray(v) ? v[v.length - 1] : v).map(v => str(v) || str(v?.name)).find(Boolean); return c ? c.split(/\s*[>›/|]\s*/).filter(Boolean).pop() : undefined; };
   const add = o => {
     const title = str(o.name) || str(o.title) || str(o.productName) || str(o.displayName);
     if (title.length < 4 || title.length > 220) return;
@@ -507,7 +536,7 @@ function storeProducts(html, base, via, site) {
     seen.add(url);
     const rating = +pick(o.aggregateRating?.ratingValue, o.averageRating, o.rating?.average, o.rating?.value, o.reviewRating, typeof o.rating === "number" ? o.rating : undefined) || undefined;
     const reviews = pick(o.aggregateRating?.reviewCount, o.aggregateRating?.ratingCount, o.numberOfReviews, o.reviewCount, o.reviewsCount, o.rating?.count);
-    out.push(product({ title, url, image: imgOf(o), price, rating: rating && rating <= 5 ? Math.round(rating * 10) / 10 : undefined, reviews: reviews ? String(reviews) : undefined, condition: str(o.condition) || undefined }, via, site));
+    out.push(product({ title, url, image: imgOf(o), price, rating: rating && rating <= 5 ? Math.round(rating * 10) / 10 : undefined, reviews: reviews ? String(reviews) : undefined, condition: str(o.condition) || undefined, category: categoryOf(o) }, via, site));
   };
   for (const sc of doc.querySelectorAll("script[type='application/ld+json'], script[type='application/json'], script#__NEXT_DATA__")) {
     let data;

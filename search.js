@@ -487,7 +487,12 @@ function cardSourcesFor(topic) {
       continue;
     }
     const src = STORE_SOURCES[id];
-    out["helper_" + id] = { name: src.name, paged: src.paged, enabled: () => !!helperVersion(), run: (q, o = {}) => src.run(q, { ...o, region: regionId, cat: shopCategory?.q === q ? shopCategory.cat : null }) };
+    // On a category page every item read there is in that category (the stores' search pages don't say an item's own).
+    out["helper_" + id] = { name: src.name, paged: src.paged, enabled: () => !!helperVersion(), run: async (q, o = {}) => {
+      const inCat = shopCategory?.q === q ? shopCategory : null;
+      const list = await src.run(q, { ...o, region: regionId, cat: inCat ? inCat.cat : null });
+      return inCat ? list.map(p => p.card && !p.card.category ? { ...p, card: { ...p.card, category: inCat.name } } : p) : list;
+    } };
   }
   return out;
 }
@@ -1175,7 +1180,8 @@ const productItem = (x, emoji = "🛍️") => {
     k.kind === "house" && [k.beds && `${k.beds} bed`, k.baths && `${k.baths} bath`, k.cars && `${k.cars} car`].filter(Boolean).join(" · "), k.type, k.area,
     k.year && `${k.year}`, k.km && `${k.km} ${k.kmUnit || "km"}`, k.gearbox, k.fuel, k.body,
     k.when && `When: ${k.when}`, k.venue, k.place,
-    k.time && `Takes ${k.time}`, k.cuisine, k.category,
+    k.time && `Takes ${k.time}`, k.cuisine, k.kind === "product" ? k.category && `Category: ${k.category}` : k.category,
+    k.kind === "product" && k.shipping,
     k.years, k.network, Array.isArray(k.genres) && k.genres.join(", "), k.summary,
   ].filter(v => v && typeof v === "string");
   return { title, url: x.url, image: x.image || k.big, price: k.price, site: k.site || x.domain || x.via, rating: k.rating || k.stars, reviews: k.reviews, condition: k.condition || (typeof k.deal === "string" && k.deal[0].toUpperCase() + k.deal.slice(1)),
@@ -1202,15 +1208,24 @@ function shopArea(c) {
   if (c.id === "books") return SHOP_AREAS.books;
   const t = c.topic, L = LANDINGS[t] || LANDINGS.shopping, [emoji, again, noun] = SHOP_WORDS[t] || SHOP_WORDS.shopping;
   const val = v => typeof v === "function" ? v() : v;
-  return { sources: () => cardSourcesFor(t), item: x => productItem(x, emoji), recent: () => areaSearches(t), recentTitle: q => `${again} ${q}`, use: L.use,
+  return { sources: () => ({ ...cardSourcesFor(t), ...listingSourcesFor(t) }), item: x => productItem(x, emoji), recent: () => areaSearches(t), recentTitle: q => `${again} ${q}`, use: L.use,
     shelves: () => t === "movies" ? MOVIE_SHELVES : L.rows(), cats: () => val(L.cats) || [],
     none: () => helperVersion() ? `No ${noun} found.` : `${c.subName || c.name} needs Unitex Helper to read the sites.` };
 }
+// Houses in Australia also read realestate.com.au and Domain directly (listings.js), as the list view does.
+// (Their own entries in SOURCES only switch on while topicId is houses; these are for the shop.)
+const listingSourcesFor = t => t === "houses" && regionId === "AU"
+  ? Object.fromEntries(Object.keys(LISTING_SITES).map(id => ["listing_" + id, { name: LISTING_SITES[id].name, run: q => searchListings(id, q) }])) : {};
+// Sites that asked for a CAPTCHA, bot check or cookie consent while the shop was being filled: shown above
+// the shop with a Solve button (the list view has these in "Search engines and sources").
+let shopProblems = [];
 async function shopFind(a, c, q, limit, use) {
   if (SPECIAL_ROWS[q]) { const out = (await SPECIAL_ROWS[q]().catch(() => [])).map(x => a.item(x)).filter(Boolean); return limit ? out.slice(0, limit) : out; }
   let sources = a.sources();
   if (use) { const some = Object.fromEntries(Object.entries(sources).filter(([id]) => use.test(id))); if (Object.keys(some).length) sources = some; }
   const settled = await settle(sources, a.query ? a.query(q, c) : q);
+  for (const { n, err } of settled) if (err?.solveUrl && needsPerson(err) && !shopProblems.some(p => p.n === n))
+    shopProblems.push({ n, name: sources[n]?.name || n, why: err.message.replace(/\s*\(open .*\)$|\s*—.*$/, ""), url: err.solveUrl });
   const out = [];
   for (const { r } of settled) for (const x of r || []) { if (a.keep && !a.keep(x, c)) continue; const it = a.item(x); if (it) out.push(it); }
   return limit ? out.slice(0, limit) : out;
@@ -1223,9 +1238,17 @@ const shopNav = c => {
   return (t?.subs || []).map(s => { const [emoji, ...name] = s.name.split(" "); return { name: name.join(" ") || s.name, emoji, tab: t.id, sub: s.id }; });
 };
 window.unitexGo = (t, s) => { tab = t; sub = s; userPicked = true; go(); };
+// Items that came without a picture get their page's own (its social-share picture: pageImage in cards.js), as the
+// card view does. At most 12 at a time, and the shop opens after 4 seconds with whatever has been found by then.
+async function fillPictures(items) {
+  const todo = items.filter(it => it && !it.image && /^https?:/.test(it.url || "")).slice(0, 12);
+  if (!todo.length || typeof pageImage !== "function") return;
+  await withTimeout(Promise.all(todo.map(it => pageImage(it.url).then(img => { if (img && !it.image) it.image = img; }))), 4000).catch(() => {});
+}
 async function shopResults(q, c) {
   const a = shopArea(c), area = c.id === "books" ? "books" : c.topic;
   let items, cats = [];
+  shopProblems = [];
   if (q && shopCategory?.q === q) {
     // A category page: everything found goes under that category, and the area's categories are the shop's menu.
     const name = shopCategory.name;
@@ -1247,10 +1270,12 @@ async function shopResults(q, c) {
     if (cached && Date.now() - cached.t < 30 * 60e3 && cached.shelves === JSON.stringify(shelves)) items = cached.items;
     else {
       items = (await Promise.all(shelves.map(([name, sq, use]) => shopFind(a, c, sq, 8, use || a.use).then(l => l.map(it => ({ ...it, group: name })), () => [])))).flat();
+      await fillPictures(items);
       try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), shelves: JSON.stringify(shelves), items })); } catch {}
     }
     cats = START[c.topic] && c.id !== "books" ? [] : a.cats(c).map(([emoji, name, cq]) => ({ name, q: cq, emoji }));
   }
+  if (q) await fillPictures(items);
   try { sessionStorage.setItem("unitex.shop.meta", JSON.stringify({ area: area === "books" ? "books" : area, nav: shopNav(c), home: !q })); sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); sessionStorage.setItem("unitex.shop.cats", JSON.stringify(cats)); } catch {}
   return items.length || cats.length ? items.length || 1 : 0;
 }
@@ -1274,7 +1299,9 @@ window.unitexReviews = async url => {
   try { const c = JSON.parse(sessionStorage.getItem(key)); if (c) return c.r; } catch {}
   if (!helperVersion()) return null;
   const res = await helperFetch(url, 20000).catch(() => null);
-  const r = res?.html ? readReviews(res.html) : null;
+  // A page that couldn't be read this time (offline, too slow, a bot check) isn't remembered: it's asked again next time.
+  if (!res?.html) return null;
+  const r = readReviews(res.html);
   try { sessionStorage.setItem(key, JSON.stringify({ r })); } catch {}
   return r;
 };
@@ -1351,6 +1378,11 @@ function fitFrame(frame) {
 // shop, with the area tiles under it like the home page; the shop then shows the shelves and categories.
 const heroCats = c => { const L = LANDINGS[c.topic]; return L ? (typeof L.cats === "function" ? L.cats() : L.cats) : []; };
 const shopHero = (app, q, c) => app === "shop" && !q && c.id !== "books" && START[c.topic] ? startPage(topicById(c.topic), heroCats(c)) : null;
+// One line per site that asked for a CAPTCHA, bot check or cookie consent while the shop was filled
+// ("eBay asked for a bot check, so its results are missing · Solve"); Solve opens it and searches again on return.
+const shopProblemNote = () => shopProblems.length ? el("div", { className: "notice slim shop-blocked", role: "status" },
+  ...shopProblems.map(p => el("p", {}, `⚠ ${p.name} ${p.why}, so its results are missing. `,
+    el("button", { type: "button", className: "sp-solve", textContent: "Solve", title: "Opens the page so you can do its check; Unitex tries again when you come back", onclick: () => solveCheck(p.url) })))) : null;
 async function showFrontend(app, q) {
   const f = FRONTENDS[app];
   $("status").textContent = "";
@@ -1363,7 +1395,7 @@ async function showFrontend(app, q) {
     $("results").replaceChildren(li(el("p", { className: "hint frontend-wait", textContent: c.id === "books" ? "Finding books…" : c.id === "shopping" && c.sub === "products" ? "Searching the stores…" : `Finding ${c.noun || (c.subName || c.name).replace(/^\S+ /, "").toLowerCase()}…` })));
     const n = await f.prepare(q, c);
     if (id !== runId) return;
-    if (!n) { $("results").replaceChildren(li(el("p", { className: "hint frontend-wait", textContent: f.none(c) }))); return; }
+    if (!n) { $("results").replaceChildren(li(shopProblemNote(), el("p", { className: "hint frontend-wait", textContent: f.none(c) }))); return; }
     reload = true; // new products for the shop: load it afresh
   }
   const path = frontendPath ?? f.path(q);
@@ -1384,6 +1416,10 @@ async function showFrontend(app, q) {
     $("results").replaceChildren(li(frame));
   }
   // Under a start the shop is part of the page: as tall as what it shows, and the page scrolls.
+  // Sites that wanted a person while the shop was filled, above it (none left from an earlier search).
+  frame.parentElement?.querySelector(":scope > .shop-blocked")?.remove();
+  const note = f.prepare ? shopProblemNote() : null;
+  if (note) frame.before(note);
   frame.dataset.fit = hero ? "1" : "";
   if (hero) fitFrame(frame);
   if (reload || frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
