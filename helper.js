@@ -24,7 +24,7 @@ function helperFetch(url, ms = 12000) {
 
 // Bing is read without your Microsoft account unless you choose otherwise in Settings: Bing counts searches
 // made with your account toward Microsoft Rewards' daily limit, but only gives points for searches you do yourself.
-const anonFor = url => { try { return /(^|\.)bing\.com$/.test(new URL(url).hostname) && !(typeof settings === "object" && settings.bingRewards); } catch { return false; } };
+const anonFor = url => { try { const u = new URL(url); return /(^|\.)bing\.com$/.test(u.hostname) && !/^\/(translator|ttranslate)/.test(u.pathname) && !(typeof settings === "object" && settings.bingRewards); } catch { return false; } };
 // Searches that earn points each day by Rewards level; after that Bing's page stops opening until tomorrow.
 const REWARDS_PER_DAY = { member: 10, gold: 30, off: Infinity };
 const rewardsToday = () => { const day = new Date().toDateString(); let c = {}; try { c = JSON.parse(localStorage.getItem("unitex.bingcount") || "{}"); } catch {} return c.day === day ? c : { day, n: 0 }; };

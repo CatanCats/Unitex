@@ -77,3 +77,12 @@
   .tr-row { grid-template-columns: minmax(0, 1fr) auto; }
   .tr-row .tr-means { grid-column: 1 / -1; grid-row: 2; }
 }
+/* Translator picker (Google, Bing, LibreTranslate on this computer) and the CAPTCHA Solve button. */
+.tr-engines { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-bottom: 6px; font-size: 0.9rem; }
+.tr-engine-l { color: var(--muted); font-weight: 600; }
+.tr-select.tr-engine { width: auto; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); text-align: left; text-align-last: left; }
+.tr-local-box { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.tr-local-box[hidden] { display: none; }
+.tr-local { width: 210px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; }
+.tr-solve { padding: 4px 12px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-fg, #fff); font: inherit; font-weight: 700; cursor: pointer; }
+.tr-msg .tr-link { font-style: normal; }

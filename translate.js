@@ -14,6 +14,7 @@
     "https://translate.jae.fi",
   ];
   const NEED_HELPER = "1.18.0"; // the helper version that may read translate.google.com (fallback)
+  const NEED_BING = "1.23.0";   // the helper version that may send Bing Translator's request
   const GOOGLE = "https://translate.google.com";
 
   // Lingva's language list (Google Translate's languages, Lingva's codes). Built in so the page works offline.
@@ -195,10 +196,85 @@
     };
   }
 
-  // ---------- translate: Lingva first, Google through the helper second ----------
+  // ---------- Bing Translator through Unitex Helper (bing.com/translator's own request) ----------
+  const BING = "https://www.bing.com";
+  const BING_CODE = { auto: "auto-detect", zh: "zh-Hans", zh_HANT: "zh-Hant", no: "nb", tl: "fil", sr: "sr-Cyrl", mn: "mn-Cyrl", ku: "ku", pa: "pa" };
+  const bcode = c => BING_CODE[c] || c;
+  const fromBing = c => ({ "zh-Hans": "zh", "zh-Hant": "zh_HANT", nb: "no", fil: "tl", "sr-Cyrl": "sr", "sr-Latn": "sr", "mn-Cyrl": "mn" })[c] || c;
+  let bingSession = null; // { ig, iid, key, token, t }
+  async function bingParams(fresh) {
+    if (!fresh && bingSession && Date.now() - bingSession.t < 20 * 60e3) return bingSession;
+    const res = await helperFetchNow(`${BING}/translator`, 15000);
+    const html = res.html || "";
+    const ig = html.match(/IG:"([0-9A-F]+)"/i)?.[1], iid = html.match(/data-iid="(translator\.\d+)"/)?.[1] || "translator.5028";
+    const abuse = html.match(/params_AbusePreventionHelper\s*=\s*\[(\d+),"([^"]+)"/);
+    if (/captcha|verify you are human/i.test(html.slice(0, 40000)) && !abuse) throw blocked("Bing asked for a CAPTCHA (open Bing Translator once yourself to clear it)", `${BING}/translator`);
+    if (!ig || !abuse) throw new Error("Bing Translator's page changed (no session key)");
+    bingSession = { ig, iid, key: abuse[1], token: abuse[2], t: Date.now() };
+    return bingSession;
+  }
+  async function bingText(source, target, text, retried) {
+    const p = await bingParams(retried);
+    const body = new URLSearchParams({ fromLang: bcode(source), to: bcode(target), text, tryFetchingGenderDebiasedTranslations: "true", token: p.token, key: p.key }).toString();
+    const res = await helperFetchNow(`${BING}/ttranslatev3?isVertical=1&IG=${p.ig}&IID=${p.iid}.1`, 15000, body);
+    let d = null; try { d = JSON.parse(res.html); } catch {}
+    if (d?.ShowCaptcha || d?.showCaptcha) { bingSession = null; throw blocked("Bing asked for a CAPTCHA (open Bing Translator once yourself to clear it)", `${BING}/translator`); }
+    if (!Array.isArray(d)) {
+      if (!retried && (d?.statusCode === 205 || d?.statusCode === 400 || d?.statusCode === 401)) { bingSession = null; return bingText(source, target, text, true); }
+      throw new Error(d?.errorMessage || (d?.statusCode ? `Bing answered with an error (${d.statusCode})` : "Bing Translator didn't answer with a translation"));
+    }
+    const tr = d[0]?.translations?.[0];
+    if (!tr?.text) throw new Error("Bing Translator didn't have a translation");
+    const det = d[0]?.detectedLanguage?.language;
+    return { translation: tr.text, info: { detectedSource: det ? fromBing(det) : undefined, pronunciation: { translation: tr.transliteration?.text } }, via: "bing" };
+  }
+
+  // ---------- On this computer: LibreTranslate (open source, Argos models), e.g. http://localhost:5000 ----------
+  const LOCAL_DEFAULT = "http://localhost:5000";
+  const localAddress = () => String(store.get("unitex.translate.local", LOCAL_DEFAULT) || LOCAL_DEFAULT).trim().replace(/\/+$/, "");
+  const LIBRE_CODE = { zh_HANT: "zt" };
+  const lcode = c => LIBRE_CODE[c] || c;
+  async function localCall(path, body) {
+    const url = localAddress() + path, form = body ? new URLSearchParams(body).toString() : null;
+    // Straight from the page first (LibreTranslate allows other sites), else through the helper.
+    try {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      const r = await fetch(url, form ? { method: "POST", body: form, headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctrl.signal } : { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+      return { status: r.status, data: await r.json().catch(() => null) };
+    } catch (e) {
+      if (!helperVersion()) throw e;
+      const res = await helperFetchNow(url, 30000, form ?? undefined);
+      let data = null; try { data = JSON.parse(res.html); } catch {}
+      return { status: res.status, data };
+    }
+  }
+  async function localText(source, target, text) {
+    let r;
+    try { r = await localCall("/translate", { q: text, source: lcode(source), target: lcode(target), format: "text" }); }
+    catch { throw Object.assign(new Error("local"), { kind: "nolocal" }); }
+    if (!r.data) throw Object.assign(new Error("local"), { kind: "nolocal" });
+    if (r.status >= 400 || typeof r.data?.translatedText !== "string") throw new Error(r.data?.error || `LibreTranslate answered with an error (HTTP ${r.status})`);
+    const det = r.data.detectedLanguage?.language;
+    return { translation: r.data.translatedText, info: { detectedSource: det ? (det === "zt" ? "zh_HANT" : det) : undefined }, via: "local", instance: localAddress() };
+  }
+
+  // ---------- translate with the translator picked: Google (Lingva, then Google through the helper), Bing, or this computer ----------
+  const ENGINES = [["google", "Google Translate"], ["bing", "Bing Translator"], ["local", "On this computer (LibreTranslate)"]];
+  const engineNow = () => { const e = store.get("unitex.translate.engine", "google"); return ENGINES.some(([k]) => k === e) ? e : "google"; };
+  const needHelper = () => {
+    if (!helperVersion()) throw Object.assign(new Error("helper"), { kind: "nohelper" });
+    if (versionLess(helperVersion(), NEED_HELPER)) throw Object.assign(new Error("helper"), { kind: "oldhelper" });
+  };
   const cache = new Map();
-  async function translate(source, target, text) {
-    const key = `${source}|${target}|${text}`;
+  async function translate(source, target, text, engine = engineNow()) {
+    const key = `${engine}|${source}|${target}|${text}`;
+    if (cache.has(key)) return cache.get(key);
+    if (engine !== "google") {
+      if (engine === "bing") { needHelper(); if (versionLess(helperVersion(), NEED_BING)) throw Object.assign(new Error("helper"), { kind: "oldhelper", need: NEED_BING }); }
+      const out = engine === "bing" ? await bingText(source, target, text) : await localText(source, target, text);
+      cache.set(key, out);
+      return out;
+    }
     if (cache.has(key)) return cache.get(key);
     let lingvaErr;
     try {
@@ -208,12 +284,11 @@
       cache.set(key, out);
       return out;
     } catch (e) { lingvaErr = e; }
-    if (!helperVersion()) throw Object.assign(new Error("helper"), { kind: "nohelper" });
-    if (versionLess(helperVersion(), NEED_HELPER)) throw Object.assign(new Error("helper"), { kind: "oldhelper" });
+    needHelper();
     const [t, i] = await Promise.allSettled([googleText(source, target, text), googleInfo(source, target, text)]);
     const info = i.status === "fulfilled" ? i.value : null;
     const translation = t.status === "fulfilled" ? t.value : info?.translation;
-    if (!translation) throw new Error(t.reason?.message || lingvaErr?.message || "no translation");
+    if (!translation) { const why = t.reason || i.reason; if (why?.solveUrl) throw why; throw new Error(why?.message || lingvaErr?.message || "no translation"); }
     const out = { translation, info, via: "google" };
     cache.set(key, out);
     return out;
@@ -310,6 +385,17 @@
       s.append(...codes.map(c => el("option", { value: c }, LANGS[c])));
       return s;
     };
+    // Which translator: Google, Bing, or one on this computer (LibreTranslate, at an address you can change).
+    const engSel = el("select", { className: "tr-select tr-engine", onchange() { store.set("unitex.translate.engine", engSel.value); paintEngine(); run(true); } },
+      ...ENGINES.map(([k, n]) => el("option", { value: k }, n)));
+    engSel.setAttribute("aria-label", "Translator");
+    engSel.value = engineNow();
+    const localIn = el("input", { type: "url", className: "tr-local", value: localAddress(), placeholder: LOCAL_DEFAULT, spellcheck: false,
+      onchange() { store.set("unitex.translate.local", localIn.value.trim() || LOCAL_DEFAULT); localIn.value = localAddress(); run(true); } });
+    localIn.setAttribute("aria-label", "LibreTranslate address");
+    const localBox = el("label", { className: "tr-local-box" }, "Address ", localIn);
+    const paintEngine = () => { localBox.hidden = engSel.value !== "local"; };
+    paintEngine();
     const srcSel = langSelect(SOURCE_CODES, "Source language", c => setSource(c));
     const tgtSel = langSelect(TARGET_CODES, "Target language", c => setTarget(c));
     const swapBtn = el("button", { type: "button", className: "tr-icon tr-swap", title: "Switch languages (Ctrl+Shift+S)", onclick: () => swap() }, svgIcon(ICON_SWAP));
@@ -345,6 +431,7 @@
     const credit = el("div", { className: "tr-credit" });
 
     host.append(el("div", { className: "tr-wrap" },
+      el("div", { className: "tr-engines" }, el("span", { className: "tr-engine-l" }, "Translator"), engSel, localBox),
       el("div", { className: "tr-langs" }, srcSel, swapBtn, tgtSel),
       el("div", { className: "tr-panes" },
         el("div", { className: "tr-pane" }, input, el("div", { className: "tr-bar" }, srcPron, el("span", { className: "tr-acts" }, count, clearBtn, srcPlay))),
@@ -362,13 +449,23 @@
       swapBtn.disabled = state.loading || (state.source === "auto" && !state.detected);
     }
     function paintCount() { const n = input.value.length; count.textContent = n ? `${n} / 5000` : ""; clearBtn.hidden = !n; }
-    function setMsg(text, link) {
+    function setMsg(text, link, ...more) {
       msg.textContent = "";
       msg.hidden = !text;
       if (!text) return;
       msg.append(text);
       if (link) msg.append(" ", el("a", { href: link.href }, link.text));
+      if (more.length) msg.append(" ", ...more);
     }
+    // A CAPTCHA (Google's /sorry page, Bing's check): Solve opens that page in a new tab with your cookies, like
+    // the helper uses; when you come back to Unitex it translates again.
+    function solveBtn(url) {
+      return el("button", { type: "button", className: "tr-solve", textContent: "Solve", title: "Opens the page so you can do its check; Unitex translates again when you come back", onclick() {
+        window.open(url, "_blank", "noopener");
+        addEventListener("focus", () => { try { helperCache.delete(url); } catch {} bingSession = null; cache.clear(); setTimeout(() => run(true), 300); }, { once: true });
+      } });
+    }
+    const otherBtn = (k, label) => el("button", { type: "button", className: "tr-link", textContent: label, onclick() { engSel.value = k; store.set("unitex.translate.engine", k); paintEngine(); run(true); } });
     // reducer.ts SET_SOURCE / SET_TARGET: picking the other side's language swaps them.
     function setSource(c) {
       if (!isSource(c)) return;
@@ -447,15 +544,20 @@
         srcPron.title = srcPron.textContent; outPron.title = outPron.textContent;
         paintTypo(res.info?.typo);
         paintInfo(text, res.info);
-        credit.textContent = res.via === "lingva"
-          ? `Lingva Translate · ${new URL(res.instance).hostname} · translations by Google`
+        credit.textContent = res.via === "lingva" ? `Lingva Translate · ${new URL(res.instance).hostname} · translations by Google`
+          : res.via === "bing" ? "Bing Translator · read through Unitex Helper"
+          : res.via === "local" ? `LibreTranslate on this computer · ${res.instance}`
           : "Google Translate · read through Unitex Helper";
         syncQuery(text);
       } catch (e) {
         if (seq !== state.seq) return;
         state.lastKey = "";
         output.value = ""; state.translation = ""; info.textContent = ""; credit.textContent = "";
-        if (e.kind === "nohelper") setMsg("The public Lingva translators didn't answer. Unitex Helper can translate through Google Translate instead —", { href: "install.html", text: "Install Unitex Helper" });
+        const eng = engSel.value;
+        if (e.solveUrl) setMsg(`${eng === "bing" ? "Bing Translator" : "Google Translate"} wants to check you're a person.`, null, solveBtn(e.solveUrl), " or ", otherBtn(eng === "bing" ? "google" : "bing", eng === "bing" ? "use Google Translate" : "use Bing Translator"));
+        else if (e.kind === "nolocal") setMsg(`No LibreTranslate answered at ${localAddress()}. Start it on this computer (pip install libretranslate, then libretranslate) or change the address above —`, null, otherBtn("google", "use Google Translate"));
+        else if (e.kind === "nohelper") setMsg(eng === "bing" ? "Bing Translator is read through Unitex Helper —" : "The public Lingva translators didn't answer. Unitex Helper can translate through Google Translate instead —", { href: "install.html", text: "Install Unitex Helper" });
+        else if (e.kind === "oldhelper" && e.need) setMsg(`Bing Translator needs Unitex Helper ${e.need} (you have ${helperVersion()}) —`, { href: "install.html", text: "Update Unitex Helper" });
         else if (e.kind === "oldhelper") setMsg(`The public Lingva translators didn't answer. Translating through Google needs Unitex Helper ${NEED_HELPER} (you have ${helperVersion()}) —`, { href: "install.html", text: "Update it" });
         else setMsg(`Couldn't translate right now: ${e.message || "no translator answered"}. Try again in a moment.`);
       } finally {

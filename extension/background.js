@@ -40,7 +40,9 @@ ALLOWED_HOSTS.push("translate.google.com", "music.youtube.com");
 // Price tracking (port of PriceBuddy): more stores' product pages.
 ALLOWED_HOSTS.push("www.amazon.in", "www.thetechgeeks.com", "www.target.com.au", "www.bunnings.com.au", "www.coles.com.au", "www.woolworths.com.au", "www.bws.com.au", "www.liquorland.com.au", "www.danmurphys.com.au", "www.flipkart.com", "www.takealot.com");
 const POST_URLS = ["https://news.google.com/_/DotsSplashUi/data/batchexecute", "https://flathub.org/api/v2/search", "https://stract.com/beta/api/search",
-  "https://translate.google.com/_/TranslateWebserverUi/data/batchexecute", "https://music.youtube.com/youtubei/v1/"];
+  "https://translate.google.com/_/TranslateWebserverUi/data/batchexecute", "https://music.youtube.com/youtubei/v1/", "https://www.bing.com/ttranslatev3"];
+// Translate: a LibreTranslate on your own computer (open source), only its /translate and /languages.
+const localTranslator = url => url.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(url.hostname) && /^\/(translate|languages)$/.test(url.pathname);
 // YouTube Music answers only requests that look like they come from its own web app (or, for the
 // audio addresses, its iPhone app), like Beatbump sends them. Browsers don't let fetch() set these
 // headers, so a rule sets them on the helper's own requests to music.youtube.com.
@@ -109,13 +111,14 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
     }).catch(err => reply({ error: String(err) }));
     return true;
   }
-  if (url.protocol !== "https:" || !ALLOWED_HOSTS.includes(url.hostname)) { reply({ error: "not allowed" }); return; }
+  const local = localTranslator(url);
+  if (!local && (url.protocol !== "https:" || !ALLOWED_HOSTS.includes(url.hostname))) { reply({ error: "not allowed" }); return; }
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 10000);
-  if (msg.post != null && !POST_URLS.some(p => url.href.startsWith(p))) { reply({ error: "not allowed" }); clearTimeout(timer); return; }
+  const timer = setTimeout(() => ctrl.abort(), local ? 30000 : 10000);
+  if (msg.post != null && !local && !POST_URLS.some(p => url.href.startsWith(p))) { reply({ error: "not allowed" }); clearTimeout(timer); return; }
   const init = msg.post != null
-    ? { method: "POST", credentials: url.hostname === "music.youtube.com" ? "omit" : "include", signal: ctrl.signal, headers: postHeaders(url, String(msg.post)), body: String(msg.post) }
+    ? { method: "POST", credentials: url.hostname === "music.youtube.com" || local ? "omit" : "include", signal: ctrl.signal, headers: postHeaders(url, String(msg.post)), body: String(msg.post) }
     : { credentials: msg.anon ? "omit" : "include", signal: ctrl.signal, headers: { Accept: "text/html,application/xhtml+xml" } };
   fetch(url, init)
     .then(async r => reply({ status: r.status, url: r.url, html: (await r.text()).slice(0, 3_000_000) }))
