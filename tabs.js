@@ -183,16 +183,21 @@ function mapsHome() {
   let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "bing";
   let kind = store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0];
   const frame = el("iframe", { className: "map-start-frame frontend", title: "Map", referrerPolicy: "no-referrer-when-downgrade", allowFullscreen: true });
-  const show = () => { frame.src = START_MAPS[which].url(at, kind, place); };
+  const show = () => { frame.src = START_MAPS[which].url(at, kind, place); box.dataset.map = which; document.body.dataset.startmap = which; };
+  // Bing's map is drawn at the window's size: a new size asks for it again.
+  let sized = innerWidth + "x" + innerHeight, resizeT = 0;
+  addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!frame.isConnected || which !== "bing" || sized === innerWidth + "x" + innerHeight) return; sized = innerWidth + "x" + innerHeight; show(); }, 400); });
   const kinds = el("select", { className: "map-type", ariaLabel: "Kind of map" });
   const fillKinds = () => kinds.replaceChildren(...START_MAPS[which].kinds.map(([v, t]) => el("option", { value: v, textContent: t, selected: v === kind })));
   const maps = el("select", { className: "map-type", ariaLabel: "Which map" }, ...Object.entries(START_MAPS).map(([id, m]) => el("option", { value: id, textContent: m.name, selected: id === which })));
   maps.onchange = () => { which = maps.value; store.set("unitex.startmap", which); kind = store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0]; fillKinds(); show(); };
   kinds.onchange = () => { kind = kinds.value; store.set("unitex.maptype." + which, kind); show(); };
+  const box = el("div", { className: "map-start" });
   fillKinds(); show();
   // A searched place: Google finds it by name; the others need its position.
   if (place) getJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=jsonv2&limit=1`, 5000).then(([r]) => { if (r) { at = [+r.lat, +r.lon, 12]; if (which !== "google") show(); } }).catch(() => {});
-  return el("div", { className: "map-start" }, frame, el("div", { className: "map-layers" }, maps, kinds));
+  box.append(frame, el("div", { className: "map-layers" }, maps, kinds));
+  return box;
 }
 
 // No places could be read: the map still shows the search itself (Google's map finds "cafes in brisbane").

@@ -2335,3 +2335,10 @@ body.map-full #tabs, body.map-full #subtabs, body.map-full #area-tiles-wrap { di
 body.map-full #notice { position: fixed; top: 76px; left: 16px; z-index: 6; margin: 0; max-width: min(560px, calc(100vw - 32px)); box-shadow: 0 1px 6px rgb(0 0 0 / 0.3); }
 body.map-full .map-start-frame { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh !important; min-height: 0; margin: 0; border-radius: 0; }
 body.map-full .map-layers { z-index: 6; }
+/* The map switch keeps its size whatever the map's name ("Bing Maps (Using OpenStreetMap)" is cut short). */
+.map-layers .map-type:first-child { width: 156px; text-overflow: ellipsis; }
+/* Google's map has its zoom buttons in the bottom right corner: the switch sits well left of them. */
+.map-start[data-map="google"] .map-layers { right: 96px; }
+/* Google's place card is in the map's top left corner: on Google, Unitex's logo and search start right of it. */
+body.map-full[data-startmap="google"] .rtop { padding-left: 330px; }
+body.map-full[data-startmap="google"] #notice { left: 330px; }

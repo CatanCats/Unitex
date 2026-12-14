@@ -258,8 +258,9 @@ for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, aiWarmUp, { ca
 // The maps the Maps tab can start on (tabs.js mapsHome; chosen there or in Settings › Maps).
 const CAPITAL_AT = { AU: [-33.87, 151.21, 4], NZ: [-36.85, 174.76, 5], UK: [51.51, -0.13, 5], US: [40.71, -74.0, 4], CA: [43.65, -79.38, 4], "*": [0, 0, 2] };
 const START_MAPS = {
-  bing: { name: "Bing Maps", kinds: [["r", "Road"], ["a", "Aerial"], ["h", "Hybrid"]],
-    url: (at, k) => `https://www.bing.com/maps/embed?h=800&w=1600&cp=${at[0]}~${at[1]}&lvl=${at[2]}&typ=d&sty=${k}&src=SHELL&FORM=MBEDV8` },
+  // Bing's embed draws a map of exactly w × h, so it's asked for the window's size (no gap at the side).
+  bing: { name: "Bing Maps (Using OpenStreetMap)", kinds: [["r", "Road"], ["a", "Aerial"], ["h", "Hybrid"]],
+    url: (at, k) => `https://www.bing.com/maps/embed?h=${Math.max(400, innerHeight)}&w=${Math.max(400, innerWidth)}&cp=${at[0]}~${at[1]}&lvl=${at[2]}&typ=d&sty=${k}&src=SHELL&FORM=MBEDV8` },
   google: { name: "Google Maps", kinds: [["m", "Map"], ["k", "Satellite"], ["h", "Hybrid"], ["p", "Terrain"]],
     url: (at, k, place) => `https://maps.google.com/maps?q=${encodeURIComponent(place || `${at[0]},${at[1]}`)}&t=${k}&z=${at[2]}&output=embed` },
   osm: { name: "OpenStreetMap", kinds: [["mapnik", "Standard"], ["cyclosm", "Cycling"], ["transportmap", "Public transport"], ["hot", "Humanitarian"]],
@@ -399,7 +400,7 @@ function openSettings(startTab = "search", host) {
       ];
     },
     maps: () => {
-      let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "google";
+      let which = START_MAPS[store.get("unitex.startmap")] ? store.get("unitex.startmap") : "bing";
       const kindRow = () => row("Kind of map", "Map, satellite, terrain…", select(START_MAPS[which].kinds, store.get("unitex.maptype." + which) || START_MAPS[which].kinds[0][0], v => store.set("unitex.maptype." + which, v), "Kind of map"));
       let kr = kindRow();
       const mapRow = row("Map", "The map the Maps tab opens on.", select(Object.entries(START_MAPS).map(([id, m]) => [id, m.name]), which, v => { which = v; store.set("unitex.startmap", v); const n = kindRow(); kr.replaceWith(n); kr = n; }, "Map"));
