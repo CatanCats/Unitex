@@ -46,7 +46,7 @@ export class TopReviewsComponent implements OnInit {
             if (this.url !== it.url) return;
             if (!r) { this.state = parent.helperVersion?.() ? 'empty' : 'nohelper'; this.cd.markForCheck(); return; }
             const esc = (t: string) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-            this.rating = r.rating; this.count = r.count;
+            this.rating = r.rating; this.count = r.count; if (r.from) this.url = r.from;
             this.reviews = (r.reviews || []).map((v: any, n: number) => ({
                 id: n, title: v.title || '', rating: Math.round(v.stars || 0), author: v.author || '', date: v.date || '', datetime: '',
                 content: `<p>${esc(v.body.length > 900 ? v.body.slice(0, 900) + '…' : v.body)}</p>`,

@@ -1281,7 +1281,7 @@ async function shopResults(q, c) {
       await fillPictures(items);
       try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), shelves: JSON.stringify(shelves), items })); } catch {}
     }
-    cats = START[c.topic] && c.id !== "books" ? [] : a.cats(c).map(([emoji, name, cq]) => ({ name, q: cq, emoji }));
+    cats = START[startKey(c)] ? [] : a.cats(c).map(([emoji, name, cq]) => ({ name, q: cq, emoji }));
   }
   if (q) await fillPictures(items);
   try { sessionStorage.setItem("unitex.shop.meta", JSON.stringify({ area: area === "books" ? "books" : area, nav: shopNav(c), home: !q })); sessionStorage.setItem("unitex.shop.results", JSON.stringify(items)); sessionStorage.setItem("unitex.shop.cats", JSON.stringify(cats)); } catch {}
@@ -1302,17 +1302,81 @@ window.unitexFrontendSearch = q => searchFor(q);
 // Reviews for one product, read from its own page at the store (through the helper) only when its page is opened in
 // the shop, in the background (bridge.js asks). Kept for the session. { rating, count, reviews: [{ author, title,
 // body, stars, date }] }, or null when the page couldn't be read or has none.
-window.unitexReviews = async url => {
-  const key = "unitex.reviews." + url;
-  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c) return c.r; } catch {}
+// A product's own page at its store, read once when the product is opened in the shop (through the helper): its
+// reviews (the shop's "Recent reviews") and its details (the description area). If the page itself has no reviews,
+// its own reviews page is read too (Amazon's /product-reviews/, or the page's "reviews" link). Kept for this tab.
+const productPages = new Map();
+window.unitexProductPage = url => {
+  if (!productPages.has(url)) productPages.set(url, readProductPage(url).then(r => { if (!r) productPages.delete(url); return r; }, () => { productPages.delete(url); return null; }));
+  return productPages.get(url);
+};
+window.unitexReviews = async url => (await window.unitexProductPage(url))?.reviews || null;
+async function readProductPage(url) {
+  const key = "unitex.product." + url;
+  try { const c = JSON.parse(sessionStorage.getItem(key)); if (c) return c; } catch {}
   if (!helperVersion()) return null;
   const res = await helperFetch(url, 20000).catch(() => null);
   // A page that couldn't be read this time (offline, too slow, a bot check) isn't remembered: it's asked again next time.
   if (!res?.html) return null;
-  const r = readReviews(res.html);
-  try { sessionStorage.setItem(key, JSON.stringify({ r })); } catch {}
-  return r;
-};
+  let reviews = readReviews(res.html);
+  if (!reviews?.reviews?.length) {
+    const more = reviewsPageOf(res.html, res.url || url);
+    if (more) {
+      const page = await helperFetch(more, 20000).catch(() => null);
+      const extra = page?.html ? readReviews(page.html) : null;
+      if (extra?.reviews?.length) reviews = { rating: reviews?.rating ?? extra.rating, count: reviews?.count ?? extra.count, reviews: extra.reviews, from: more };
+    }
+  }
+  const out = { reviews, details: readDetails(res.html) };
+  try { sessionStorage.setItem(key, JSON.stringify(out)); } catch {}
+  return out;
+}
+// The store's own page of reviews for a product page, if it has one.
+function reviewsPageOf(html, base) {
+  let u; try { u = new URL(base); } catch { return ""; }
+  const asin = /(^|\.)amazon\./.test(u.hostname) && (u.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/) || [])[1];
+  if (asin) return `${u.origin}/product-reviews/${asin}/?sortBy=recent`;
+  const d = new DOMParser().parseFromString(html, "text/html");
+  for (const a of d.querySelectorAll("a[href]")) {
+    const t = (a.textContent || "").trim(), h = a.getAttribute("href");
+    if (!/review/i.test(h) || !/(see|read|show|all|more).{0,20}reviews?|reviews?\s*\(\d/i.test(t)) continue;
+    try { const r = new URL(h, base); if (r.hostname === u.hostname && r.href !== u.href) return r.href; } catch {}
+  }
+  return "";
+}
+// The product's details from its page: what it says about itself, its key points and its specifications.
+function readDetails(html) {
+  const d = new DOMParser().parseFromString(html, "text/html");
+  const txt = n => (n?.textContent || "").replace(/\s+/g, " ").trim();
+  let description = "", about = [], specs = [];
+  const walk = o => {
+    if (!o || typeof o !== "object") return;
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (/Product/i.test([].concat(o["@type"] || []).join(" "))) {
+      if (!description && typeof o.description === "string") description = o.description.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      for (const pv of [].concat(o.additionalProperty || [])) if (pv?.name && pv.value != null) specs.push([String(pv.name), String(pv.value)]);
+      for (const [k, label] of [["brand", "Brand"], ["model", "Model"], ["color", "Colour"], ["material", "Material"], ["gtin13", "EAN"], ["mpn", "Part number"]]) {
+        const v = typeof o[k] === "object" ? o[k]?.name : o[k]; if (v && typeof v !== "object") specs.push([label, String(v)]); }
+    }
+    for (const v of Object.values(o)) if (v && typeof v === "object") walk(v);
+  };
+  for (const sc of d.querySelectorAll('script[type="application/ld+json"]')) { try { walk(JSON.parse(sc.textContent)); } catch {} }
+  // Amazon: "About this item", the description and the details tables.
+  about = [...d.querySelectorAll("#feature-bullets li span.a-list-item, #feature-bullets li")].map(txt).filter(t => t.length > 3);
+  description ||= txt(d.querySelector("#productDescription"));
+  for (const tr of d.querySelectorAll("#productDetails_techSpec_section_1 tr, #productDetails_detailBullets_sections1 tr, #productOverview_feature_div tr, .prodDetTable tr"))
+    specs.push([txt(tr.querySelector("th, td:first-child")), txt(tr.querySelector("td:last-child"))]);
+  for (const li of d.querySelectorAll("#detailBullets_feature_div li")) { const [k, ...v] = txt(li).split(/\s*:\s*/); if (v.length) specs.push([k.replace(/[\u200e\u200f]/g, ""), v.join(": ").replace(/[\u200e\u200f]/g, "")]); }
+  // eBay: item specifics.
+  for (const row of d.querySelectorAll(".ux-layout-section-evo__col, .ux-layout-section__row .ux-labels-values"))
+    specs.push([txt(row.querySelector(".ux-labels-values__labels")), txt(row.querySelector(".ux-labels-values__values"))]);
+  description ||= d.querySelector('meta[name="description"], meta[property="og:description"]')?.getAttribute("content")?.trim() || "";
+  const seen = new Set();
+  specs = specs.map(([k, v]) => [k.replace(/:$/, "").trim(), v.trim()]).filter(([k, v]) => k && v && k.length < 60 && v.length < 300 && !seen.has(k.toLowerCase()) && seen.add(k.toLowerCase())).slice(0, 30);
+  about = [...new Set(about)].slice(0, 10);
+  if (description.length > 1500) description = description.slice(0, 1500).replace(/\s+\S*$/, "") + "…";
+  return description || about.length || specs.length ? { description, about, specs } : null;
+}
 function readReviews(html) {
   const d = new DOMParser().parseFromString(html, "text/html");
   const num = v => { const m = String(v ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
@@ -1331,6 +1395,9 @@ function readReviews(html) {
   // Microdata.
   rating ??= num(d.querySelector('[itemprop="ratingValue"]')?.getAttribute("content") || txt(d.querySelector('[itemprop="ratingValue"]')));
   count ??= num(d.querySelector('[itemprop="reviewCount"], [itemprop="ratingCount"]')?.getAttribute("content") || txt(d.querySelector('[itemprop="reviewCount"], [itemprop="ratingCount"]')));
+  for (const rv of d.querySelectorAll('[itemprop="review"]')) reviews.push({ author: txt(rv.querySelector('[itemprop="author"]')), title: txt(rv.querySelector('[itemprop="name"]')),
+    body: txt(rv.querySelector('[itemprop="reviewBody"], [itemprop="description"]')), stars: num(rv.querySelector('[itemprop="ratingValue"]')?.getAttribute("content") || txt(rv.querySelector('[itemprop="ratingValue"]'))),
+    date: rv.querySelector('[itemprop="datePublished"]')?.getAttribute("content") || txt(rv.querySelector('[itemprop="datePublished"]')) });
   // Amazon.
   rating ??= num(d.querySelector("#acrPopover")?.getAttribute("title") || txt(d.querySelector('[data-hook="rating-out-of-text"]')));
   count ??= num(txt(d.querySelector("#acrCustomerReviewText")));
@@ -1350,7 +1417,7 @@ function readReviews(html) {
 // with what the stores have in that category. Returns false where the area isn't the shop (it's a search there).
 let shopCategory = null; // { name, q, cat } while a category page is open
 window.openAreaCategory = (name, q) => {
-  if (cur().app !== "shop" || cur().id === "books") return false;
+  if (cur().app !== "shop") return false;
   const slug = "find-" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store");
   // The stores' own category for it (Shopping's categories have one: landing.js).
   const cat = shopArea(cur()).cats(cur()).find(x => x[1] === name)?.[3] || (typeof CATEGORY_PAGES === "object" && CATEGORY_PAGES[cur().topic]?.[name]) || null;
@@ -1385,7 +1452,10 @@ function fitFrame(frame) {
 // sections such as Buy / Rent / Sold / Find agents, one big search with Filters, in the area's colours) above the
 // shop, with the area tiles under it like the home page; the shop then shows the shelves and categories.
 const heroCats = c => { const L = LANDINGS[c.topic]; return L ? (typeof L.cats === "function" ? L.cats() : L.cats) : []; };
-const shopHero = (app, q, c) => app === "shop" && !q && c.id !== "books" && START[c.topic] ? startPage(topicById(c.topic), heroCats(c)) : null;
+// The area's start (START in startpage.js): Books is the Books tab, every other area its topic.
+const startKey = c => c.id === "books" ? "books" : c.topic;
+const shopHero = (app, q, c) => app === "shop" && !q && START[startKey(c)]
+  ? startPage(c.id === "books" ? { id: "books", name: "Books" } : topicById(c.topic), c.id === "books" ? BOOK_CATS : heroCats(c)) : null;
 // One line per site that asked for a CAPTCHA, bot check or cookie consent while the shop was filled
 // ("eBay asked for a bot check, so its results are missing · Solve"); Solve opens it and searches again on return.
 const shopProblemNote = () => shopProblems.length ? el("div", { className: "notice slim shop-blocked", role: "status" },

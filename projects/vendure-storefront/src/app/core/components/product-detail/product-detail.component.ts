@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -34,6 +34,9 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     qty = 1;
     breadcrumbs: Collection['breadcrumbs'] | null = null;
     inFlight = false;
+    // Unitex: the product's details from its page at the store (Unitex's unitexProductPage, through the helper).
+    details: { description: string; about: string[]; specs: string[][] } | null = null;
+    detailsLoading = false;
     @ViewChild('addedToCartTemplate', {static: true})
     private addToCartTemplate: TemplateRef<any>;
     private sub: Subscription;
@@ -42,7 +45,23 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
                 private stateService: StateService,
                 private notificationService: NotificationService,
                 private activeService: ActiveService,
-                private route: ActivatedRoute) {
+                private route: ActivatedRoute,
+                private cd: ChangeDetectorRef) {
+    }
+
+    private loadDetails(slug: string) {
+        const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+        let items: any[] = [];
+        try { items = JSON.parse(sessionStorage.getItem('unitex.shop.results') || '[]'); } catch {}
+        const it = items.find(x => x?.url && 'u' + hash(x.url) === slug);
+        const parent = window.parent as any;
+        this.details = null;
+        if (!it || !parent?.unitexProductPage) return;
+        this.detailsLoading = true;
+        parent.unitexProductPage(it.url).then((p: any) => {
+            if (this.product?.id !== slug) return;
+            this.details = p?.details || null; this.detailsLoading = false; this.cd.markForCheck();
+        }, () => { this.detailsLoading = false; this.cd.markForCheck(); });
     }
 
     ngOnInit() {
@@ -70,6 +89,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
             this.selectedVariant = product.variants[0];
             const collection = this.getMostRelevantCollection(product.collections, lastCollectionSlug);
             this.breadcrumbs = collection ? collection.breadcrumbs : [];
+            this.loadDetails(product.id);
         });
 
         this.activeService.activeOrder$.subscribe(order => {

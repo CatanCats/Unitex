@@ -97,6 +97,11 @@ const START = {
       if (m === "kids") return searchFor(sp("kids", v.what || "apps"));
       heroSubmit("apps", { what: v.what, license: m === "free" ? "free" : m === "paid" ? "paid" : m === "oss" ? "open" : "" });
     } },
+  // Books: the shop's start like the other areas, with only the search (no sections bar) and the ☰ sidebar.
+  books: { h1: "Find your next read.", h2: "Open Library, Google Books, Apple Books and free classics.", colour: ["#fff", "#8a5a2b"], nav: false, cats: "side",
+    modes: [["all", "Books", "📚"]],
+    inputs: () => [["what", "Title, author or subject, e.g. Dune"]],
+    go(m, v) { if (v.what) searchFor(v.what); } },
   opensource: { h1: "Find a free alternative.", h2: "Open-source replacements for the apps you pay for.", colour: ["#0f3d2e", "#2ea043"],
     modes: [["alt", "Alternatives", "🧩"], ["self", "Self-hosted", "🏠", true], ["mobile", "Android", "📱", true], ["dev", "Developer tools", "🛠️", true], ["privacy", "Privacy", "🔒", true]],
     inputs: () => [["replaces", "The app you want to replace, e.g. Photoshop, Notion, Spotify"]],
@@ -126,7 +131,7 @@ function startPage(topic, tiles) {
     });
     const icon = el("span", { className: "start-icon", ariaHidden: "true" });
     icon.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
-    form.replaceChildren(icon, ...inputs, filterButton(topic.id, "start-filters"), el("button", { className: "start-go", type: "submit", textContent: "Search" }));
+    form.replaceChildren(icon, ...inputs, ...[filterButton(topic.id, "start-filters")].filter(Boolean), el("button", { className: "start-go", type: "submit", textContent: "Search" }));
   };
   const drawNav = () => navEl.replaceChildren(...cfg.modes.map(([id, label, icon, instant]) => el("button", { type: "button", className: "start-mode" + (id === mode ? " on" : ""), ariaPressed: String(id === mode), onclick() {
     mode = id; store.set("unitex.startmode." + topic.id, mode); drawNav(); drawForm();
@@ -183,7 +188,7 @@ const START_BANNERS = {
   houses: "linear-gradient(120deg, #23402f, #4f7a55 55%, #2c5d73)", cars: "linear-gradient(120deg, #0b2341, #2368c4)", shopping: "linear-gradient(120deg, #131921, #232f3e 60%, #37475a)",
   recipes: "linear-gradient(120deg, #7a1020, #c8102e)", movies: "linear-gradient(120deg, #000, #2b2b2b)",
   events: "linear-gradient(120deg, #1e0a3c, #d1410c)", jobs: "linear-gradient(120deg, #0d3880, #1c4fb0 60%, #e60278)", apps: "linear-gradient(120deg, #01875f, #34a853)",
-  opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
+  opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", books: "linear-gradient(120deg, #3b2412, #8a5a2b 60%, #c08a4a)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
 };
 // A picture from the area's shelves (left by the shop's start page in this tab) for the banner.
 function startPicture(id) {
