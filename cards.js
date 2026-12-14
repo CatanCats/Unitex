@@ -16,9 +16,10 @@ const pageImageCache = new Map();
 async function pageImage(url) {
   if (!pageImageCache.has(url)) {
     pageImageCache.set(url, (async () => {
-      let html;
-      if (helperVersion()) html = (await helperFetch(url, 10000)).html;
-      else {
+      // Through Unitex Helper when it can read the site; otherwise (no helper, or a site the helper isn't
+      // allowed to read) through a public page relay.
+      let html = helperVersion() ? await helperFetch(url, 10000).then(r => r.html, () => null) : null;
+      if (!html) {
         const r = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         html = await r.text();
@@ -114,7 +115,7 @@ function siteCard(c, topic, url) {
           el("h3", { className: "sc-title" }, title),
           k.rating && el("div", { className: "sc-rate" }, scStars(k.rating), el("span", { textContent: k.rating }), k.reviews && el("small", { textContent: `(${k.reviews})` })),
           scMoney(tidyPrice(k.price) || "See price at store"),
-          scTags(k.condition && !/^new$/i.test(k.condition) && k.condition, k.shipping),
+          scTags(k.category, k.condition && !/^new$/i.test(k.condition) && k.condition, k.shipping),
           scFoot(c)));
     }
     case "recipe": {

@@ -13,10 +13,15 @@ const typesOf = o => [].concat(o?.["@type"] || []).map(String);
 // Data about the site, its pages and people, not a listing.
 const NOT_LISTING = /^(Organization|WebSite|WebPage|SearchResultsPage|CollectionPage|Person|ImageObject|BreadcrumbList|ItemList|SiteNavigationElement|VideoObject)$/;
 const bizName = url => { try { const h = new URL(url).hostname.replace(/^www\./, "").split("."); const root = h.length >= 3 && h[h.length - 2].length <= 3 ? h[h.length - 3] : h[h.length - 2]; return root.charAt(0).toUpperCase() + root.slice(1); } catch { return ""; } };
+// A picture may be an address, an object with one, or a list of either (schema.org's "image": ["…", "…"]).
 const imgFrom = (o, base) => {
-  const i = o.image ?? o.images?.[0] ?? o.media?.[0] ?? o.photo ?? o.photos?.[0] ?? o.mainImage ?? o.thumbnail ?? o.imageUrl ?? o.primaryImage ?? o.heroImage;
-  const u = typeof i === "string" ? i : i?.url || i?.src || i?.href || i?.contentUrl || i?.templatedUrl?.replace("{size}", "640x480");
-  try { return u ? new URL(u.replace(/^\/\//, "https://"), base).href : undefined; } catch { return undefined; }
+  for (let i of [o.image, o.images, o.media, o.photo, o.photos, o.mainImage, o.thumbnail, o.imageUrl, o.primaryImage, o.heroImage]) {
+    if (Array.isArray(i)) i = i[0];
+    const u = typeof i === "string" ? i : i?.url || i?.src || i?.href || i?.contentUrl || i?.templatedUrl?.replace("{size}", "640x480");
+    if (typeof u !== "string" || !u.trim()) continue;
+    try { return new URL(u.trim().replace(/^\/\//, "https://"), base).href; } catch {}
+  }
+  return undefined;
 };
 const linkFrom = (o, base) => { const h = pickStr(o.url, o.canonicalUrl, o.seoUrl, o.link, o.href, o.pdpUrl, o._links?.canonical?.href, o.listingUrl, o.detailsUrl, o.prettyUrl); try { return h ? new URL(h, base).href : undefined; } catch { return undefined; } };
 const isoMinutes = d => { const m = String(d || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?/); return m ? (+m[1] || 0) * 60 + (+m[2] || 0) : undefined; };

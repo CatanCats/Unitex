@@ -111,6 +111,22 @@
     } catch {}
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: css }));
   }
+  // Shop pictures that won't load (browsers' tracking protection blocks eBay's and Amazon's picture servers on other
+  // sites; some sites refuse other sites' pages): one more try, as Unitex's own pages do (helper.js): the shops'
+  // picture servers through Unitex Helper, anything else (or if that fails) through the public image relay.
+  // The storefront adds "#?preset=…" to picture addresses, which is left off.
+  if (app === "shop") addEventListener("error", e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.rescued || !/^https?:/.test(img.src)) return;
+    let h = ""; try { h = new URL(img.src).hostname; } catch { return; }
+    if (h === "wsrv.nl" || h === location.hostname) return;
+    img.dataset.rescued = "1";
+    const src = img.src.replace(/#.*$/, "");
+    const relay = () => { img.src = `https://wsrv.nl/?url=${encodeURIComponent(src.replace(/^https?:\/\//, ""))}&w=600&we`; };
+    let viaHelper = null; try { viaHelper = window.parent !== window && window.parent.helperImage; } catch {}
+    if (typeof viaHelper === "function" && /(^|\.)(ebayimg\.com|media-amazon\.com|ssl-images-amazon\.com|walmartimages\.com|bbystatic\.com)$/.test(h)) viaHelper(src).then(d => { img.src = d; }, relay);
+    else relay();
+  }, true);
   // The area's sections in the shop's menu (Products, Houses, Cars…) open that section in Unitex.
   if (app === "shop") addEventListener("click", e => {
     const a = e.target.closest?.('a[href*="/category/go-"]');
