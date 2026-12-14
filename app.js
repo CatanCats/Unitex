@@ -159,7 +159,7 @@ function renderTabs() {
 // A big tile: the website, the headline, a summary, and which news engines or websites found it.
 function card(i, featured) {
   const img = i.image && el("img", { src: i.image, alt: "", loading: "lazy", className: "card-img", referrerPolicy: "no-referrer", onerror() { this.remove(); } });
-  const meta = el("div", { className: "card-meta" }, domainIcon(i.domain), el("strong", { textContent: i.source }),
+  const meta = el("div", { className: "card-meta" }, i.source === "Unitex News" ? el("span", { className: "logo mini", textContent: "U" }) : domainIcon(i.domain), el("strong", { textContent: i.source }),
     i.domain && i.domain !== i.source && el("span", { className: "card-site", textContent: i.domain }),
     i.published && el("span", { textContent: ago(i.published) }));
   // "found by" leaves out the website itself (a story from bbc.com's own feed doesn't say "found by BBC").

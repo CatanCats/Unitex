@@ -206,6 +206,19 @@ function mergeStories(lists) {
 // ---------- loading a section ----------
 
 const liveCache = new Map(); // section id → { at, stories, report }
+// Unitex News: Unitex's own articles (news/), shown first in the sections listed, for a week after they're published.
+const UNITEX_NEWS = [
+  { title: "Australia's news bargaining tax charges Google for sending readers to publishers, while MSN pays nothing",
+    summary: "Critics say the News Media Bargaining Incentive taxes the platforms that send readers to publishers, while Microsoft's news business is left alone.",
+    path: "news/australia-news-bargaining-incentive.html", published: Date.UTC(2026, 11, 14, 0, 0) / 1000, sections: ["top", "business", "tech"] },
+];
+function unitexStories(section) {
+  const base = location.href.replace(/[^/]*([?#].*)?$/, ""), now = Date.now() / 1000;
+  return UNITEX_NEWS.filter(a => a.sections.includes(section.id) && now - a.published < 7 * 86400)
+    .map(a => ({ title: a.title, summary: a.summary, url: new URL(a.path, base).href, source: "Unitex News", domain: "Unitex News", via: ["Unitex News"], own: [], published: a.published, image: null }));
+}
+const withUnitex = (section, stories) => { const own = unitexStories(section); return own.length ? [...own, ...stories.filter(s => !own.some(o => o.url === s.url))] : stories; };
+
 async function loadSection(section, onPartial) {
   const sources = await newsSourcesFor(section);
   const lists = [], report = [];
@@ -216,9 +229,9 @@ async function loadSection(section, onPartial) {
   }, err => report.push({ name: src.name, outlet: src.outlet, err: err.message })).finally(() => {
     pending--;
     // Show stories as they arrive instead of waiting for the slowest website.
-    onPartial?.(mergeStories(lists), report, pending);
+    onPartial?.(withUnitex(section, mergeStories(lists)), report, pending);
   })));
-  const result = { at: Date.now(), stories: mergeStories(lists), report };
+  const result = { at: Date.now(), stories: withUnitex(section, mergeStories(lists)), report };
   const had = liveCache.get(section.id);
   if (!result.stories.length && had?.stories.length) return had; // offline or every source failed: keep what was there
   liveCache.set(section.id, result);
