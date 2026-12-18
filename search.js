@@ -1453,9 +1453,10 @@ function fitFrame(frame) {
 // shop, with the area tiles under it like the home page; the shop then shows the shelves and categories.
 const heroCats = c => { const L = LANDINGS[c.topic]; return L ? (typeof L.cats === "function" ? L.cats() : L.cats) : []; };
 // The area's start (START in startpage.js): Books is the Books tab, every other area its topic.
-const startKey = c => c.id === "books" ? "books" : c.topic;
-const shopHero = (app, q, c) => app === "shop" && !q && START[startKey(c)]
-  ? startPage(c.id === "books" ? { id: "books", name: "Books" } : topicById(c.topic), c.id === "books" ? BOOK_CATS : heroCats(c)) : null;
+// Books and Videos are their tabs, every other area its topic.
+const startKey = c => ["books", "videos"].includes(c.id) ? c.id : c.topic;
+const shopHero = (app, q, c) => (app === "shop" || app === "youtube") && !q && START[startKey(c)]
+  ? startPage(["books", "videos"].includes(c.id) ? { id: c.id, name: c.name } : topicById(c.topic), c.id === "books" ? BOOK_CATS : c.id === "videos" ? [] : heroCats(c)) : null;
 // One line per site that asked for a CAPTCHA, bot check or cookie consent while the shop was filled
 // ("eBay asked for a bot check, so its results are missing · Solve"); Solve opens it and searches again on return.
 const shopProblemNote = () => shopProblems.length ? el("div", { className: "notice slim shop-blocked", role: "status" },

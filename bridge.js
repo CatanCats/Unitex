@@ -54,7 +54,7 @@
   // Inside Unitex there's one search bar and one set of buttons: Unitex's. Materialious's own top bar is hidden
   // (whatever helper version is installed).
   if (app === "youtube" && window.top !== window)
-    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "#top-content{display:none!important}" }));
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "#top-content,#left-nav>header{display:none!important}#left-nav{background:transparent!important}" }));
   // The shop (Vendure's storefront): Unitex's search bar searches the stores, so its own is hidden too.
   if (app === "shop" && window.top !== window)
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "vsf-product-search-bar{display:none!important}" }));

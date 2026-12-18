@@ -98,6 +98,11 @@ const START = {
       heroSubmit("apps", { what: v.what, license: m === "free" ? "free" : m === "paid" ? "paid" : m === "oss" ? "open" : "" });
     } },
   // Books: the shop's start like the other areas, with only the search (no sections bar) and the ☰ sidebar.
+  // Videos: the default start (one big search), then the area tiles, then the videos.
+  videos: { h1: "Find something to watch.", h2: "Videos from YouTube, without the clutter.", colour: ["#fff", "#cc0000"], nav: false, cats: "none",
+    modes: [["all", "Videos", "▶️"]],
+    inputs: () => [["what", "Search videos"]],
+    go(m, v) { if (v.what) searchFor(v.what); } },
   books: { h1: "Find your next read.", h2: "Open Library, Google Books, Apple Books and free classics.", colour: ["#fff", "#8a5a2b"], nav: false, cats: "side",
     modes: [["all", "Books", "📚"]],
     inputs: () => [["what", "Title, author or subject, e.g. Dune"]],
@@ -188,7 +193,7 @@ const START_BANNERS = {
   houses: "linear-gradient(120deg, #23402f, #4f7a55 55%, #2c5d73)", cars: "linear-gradient(120deg, #0b2341, #2368c4)", shopping: "linear-gradient(120deg, #131921, #232f3e 60%, #37475a)",
   recipes: "linear-gradient(120deg, #7a1020, #c8102e)", movies: "linear-gradient(120deg, #000, #2b2b2b)",
   events: "linear-gradient(120deg, #1e0a3c, #d1410c)", jobs: "linear-gradient(120deg, #0d3880, #1c4fb0 60%, #e60278)", apps: "linear-gradient(120deg, #01875f, #34a853)",
-  opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", books: "linear-gradient(120deg, #3b2412, #8a5a2b 60%, #c08a4a)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
+  opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", books: "linear-gradient(120deg, #3b2412, #8a5a2b 60%, #c08a4a)", videos: "linear-gradient(120deg, #1a1a1a, #7a0000 60%, #cc0000)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
 };
 // A picture from the area's shelves (left by the shop's start page in this tab) for the banner.
 function startPicture(id) {
