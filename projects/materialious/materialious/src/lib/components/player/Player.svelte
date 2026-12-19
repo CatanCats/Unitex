@@ -50,6 +50,7 @@
 	} from '#lib/player/index';
 	import { manifestDomainInclusion } from '#lib/player/manifest';
 	import { injectSabr, type SabrSession } from '#lib/player/sabr/index';
+	import { useManifestFetch } from '#lib/player/manifestFetch';
 	import { registerHlsTransmuxer } from '#lib/player/hls';
 	import { addToast } from '#lib/components/Toast.svelte';
 	import { getPublicEnv } from '#lib/env';
@@ -824,6 +825,8 @@
 					dashUrl = await manifestDomainInclusion(dashUrl);
 				}
 
+				// Unitex: streams from YouTube.js's fallback clients are fetched through the page's fetch.
+				if (data.video.ytjs?.manifestOnly) useManifestFetch();
 				const startTime = resumeTime ?? (await getPlaybackHistory());
 				if (controller.signal.aborted) return;
 				pendingStartTime = startTime;

@@ -315,7 +315,52 @@ export async function continueVideoPlayerYTjs(
 		rawPlayerResponse = livePlayerResponse;
 	}
 
-	const poToken = await mintPoTokenForVideo(videoId, refreshPoToken, innertube);
+	// Unitex: the web client can come back with no streams at all (YouTube's bot check, or a video the web client
+	// won't play without signing in). Ask again as YouTube's other apps, the way the live fallback above asks
+	// VISIONOS; their streams are played from their own manifest (manifestOnly) instead of through SABR.
+	let manifestOnly = false;
+	const hasStreams = (v: YT.VideoInfo) =>
+		!!v.streaming_data &&
+		(v.streaming_data.adaptive_formats.length > 0 ||
+			!!v.streaming_data.hls_manifest_url ||
+			!!v.streaming_data.dash_manifest_url);
+	if (!video.basic_info.is_live && !hasStreams(video)) {
+		const webReason = video.playability_status?.reason;
+		for (const client of ['TV', 'WEB_EMBEDDED', 'IOS', 'ANDROID_VR'] as const) {
+			try {
+				const response = await innertube.actions.execute('/player', {
+					videoId,
+					client,
+					contentCheckOk: true,
+					racyCheckOk: true,
+					playbackContext: {
+						contentPlaybackContext: {
+							signatureTimestamp: innertube.session.player?.signature_timestamp
+						}
+					}
+				});
+				const other = new YT.VideoInfo([response], innertube.actions, clientPlaybackNonce);
+				if (other.playability_status?.status === 'OK' && hasStreams(other)) {
+					video = other;
+					rawPlayerResponse = response;
+					manifestOnly = true;
+					break;
+				}
+			} catch {
+				// Try the next client.
+			}
+		}
+		if (!manifestOnly) {
+			throw new Error(
+				webReason ? `YouTube says: ${webReason}` : 'YouTube returned no playable streams for this video'
+			);
+		}
+	}
+
+	const poToken = await mintPoTokenForVideo(videoId, refreshPoToken, innertube).catch((error) => {
+		if (manifestOnly) return '';
+		throw error;
+	});
 
 	let dashUri: string | undefined;
 
@@ -358,10 +403,12 @@ export async function continueVideoPlayerYTjs(
 			dashUri = video.streaming_data.hls_manifest_url
 				? video.streaming_data.hls_manifest_url
 				: `${video.streaming_data.dash_manifest_url}/mpd_version/7`;
+		} else if (manifestOnly && video.streaming_data.hls_manifest_url) {
+			dashUri = video.streaming_data.hls_manifest_url;
 		} else {
 			const manifest = await video.toDash({
 				manifest_options: {
-					is_sabr: true,
+					is_sabr: !manifestOnly,
 					include_thumbnails: false
 				}
 			});
@@ -374,7 +421,7 @@ export async function continueVideoPlayerYTjs(
 		const url = new URL(caption.base_url);
 
 		url.searchParams.set('potc', '1');
-		url.searchParams.set('pot', poToken);
+		if (poToken) url.searchParams.set('pot', poToken);
 		url.searchParams.set('c', innertube.session.context.client.clientName);
 		url.searchParams.set('fmt', 'vtt');
 
@@ -397,7 +444,8 @@ export async function continueVideoPlayerYTjs(
 			video: video,
 			clientPlaybackNonce: clientPlaybackNonce,
 			rawApiResponse: rawPlayerResponse,
-			playbackPoToken: poToken
+			playbackPoToken: poToken,
+			manifestOnly
 		}
 	};
 }

@@ -98,6 +98,9 @@ export interface Ytjs {
 	clientPlaybackNonce: string;
 	rawApiResponse: ApiResponse;
 	playbackPoToken?: string;
+	// Unitex: the streams came from another YouTube client (TV, embedded, iPhone, VR) because the web one returned
+	// none; they're played from their own manifest, not through SABR.
+	manifestOnly?: boolean;
 }
 
 export type FallbackPatches = 'youtubejs' | 'piped';

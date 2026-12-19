@@ -19,6 +19,7 @@ const PENDING_REFRESH_INTERVAL_MS = 15_000;
 function usesManifestPlayback(video: VideoPlay): boolean {
 	const info = video.ytjs?.video;
 	return !!(
+		video.ytjs?.manifestOnly ||
 		video.liveNow ||
 		info?.basic_info.is_live ||
 		info?.basic_info.is_post_live_dvr ||
