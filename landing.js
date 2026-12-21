@@ -152,7 +152,7 @@ function catKids(topicId, t) {
 // A category anywhere in an area's tree, with the store category it opens at (its own, else its parent's for its own word).
 function findCat(topicId, cats, name, parent = null) {
   for (const t of cats || []) {
-    const cat = t[3] || (parent ? { ...parent, word: t[2] } : null);
+    const cat = t[3] || (parent ? { ...parent, word: t[2], narrow: true } : null);
     if (t[1] === name) return { t, cat };
     const kids = catKids(topicId, t), hit = kids && findCat(topicId, kids, name, cat);
     if (hit) return hit;

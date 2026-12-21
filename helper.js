@@ -594,7 +594,8 @@ const STORE_SOURCES = {
     const f = shopChoices();
     const asked = used || f.condition === "used" ? "used" : f.condition === "new" ? "new" : "";
     const cond = { used: "&LH_ItemCondition=3000", new: "&LH_ItemCondition=1000" }[asked] || "";
-    const where = cat?.ebay ? `_sacat=${cat.ebay}&_nkw=` : `_nkw=${encodeURIComponent(q)}`;
+    // (A kind under a category, e.g. Earbuds under Headphones, is that category narrowed by its own words.)
+    const where = cat?.ebay ? `_sacat=${cat.ebay}&_nkw=${cat.narrow ? encodeURIComponent(cat.word) : ""}` : `_nkw=${encodeURIComponent(q)}`;
     const { doc, base } = await helperDoc(`https://${storeHost("ebay", region)}/sch/i.html?${where}&_pgn=${P + 1}${cond}${f.min ? "&_udlo=" + f.min : ""}${f.max ? "&_udhi=" + f.max : ""}`);
     return conditionSearched(parseEbay(doc, base, "eBay"), asked);
   }},
