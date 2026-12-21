@@ -33,12 +33,49 @@ const LANDINGS = {
     title: "Shop every store at once", sub: () => "Amazon, eBay, Google Shopping and the big stores in your country, side by side.",
     // The 4th item is the stores' own category (opened, not searched, when the category's page opens in the shop):
     // eBay's category number and Amazon's department with that department's name for it.
-    cats: [["🎧", "Headphones", "wireless headphones", { ebay: 112529, amazon: "electronics", word: "headphones" }], ["💻", "Laptops", "laptop", { ebay: 177, amazon: "computers", word: "laptops" }],
-      ["📱", "Phones", "smartphone", { ebay: 9355, amazon: "electronics", word: "mobile phones" }], ["📺", "TVs", "4k tv", { ebay: 11071, amazon: "electronics", word: "televisions" }],
-      ["🍳", "Kitchen", "air fryer", { ebay: 20667, amazon: "kitchen", word: "kitchen appliances" }], ["🎮", "Gaming", "gaming console", { ebay: 1249, amazon: "videogames", word: "video games" }],
-      ["🧸", "Toys", "toys", { ebay: 220, amazon: "toys", word: "toys" }], ["🏋️", "Fitness", "fitness equipment", { ebay: 15273, amazon: "sporting", word: "fitness" }],
-      ["🛋️", "Home", "home decor", { ebay: 10033, amazon: "kitchen", word: "home decor" }], ["💄", "Beauty", "skincare", { ebay: 26395, amazon: "beauty", word: "beauty" }],
-      ["🍼", "Baby", "baby products", { ebay: 2984, amazon: "baby", word: "baby" }], ["🔧", "Tools", "cordless drill", { ebay: 631, amazon: "tools", word: "tools" }]],
+    // Departments, each opening into its categories and those into kinds (Amazon's "Shop by department"): the 5th item
+    // is the children. A child without its own store category uses its parent's, searched for its own word.
+    cats: [
+      ["🔌", "Technology", "electronics", { ebay: 293, amazon: "electronics", word: "electronics" }, [
+        ["🎧", "Headphones", "wireless headphones", { ebay: 112529, amazon: "electronics", word: "headphones" }, [
+          ["🎧", "Over-ear headphones", "over ear headphones"], ["🎵", "Earbuds", "wireless earbuds"], ["🔇", "Noise cancelling", "noise cancelling headphones"], ["🏃", "Sports headphones", "sports headphones"], ["🎮", "Gaming headsets", "gaming headset"]]],
+        ["💻", "Laptops", "laptop", { ebay: 177, amazon: "computers", word: "laptops" }, [
+          ["💼", "Business laptops", "business laptop"], ["🎮", "Gaming laptops", "gaming laptop"], ["🍎", "MacBooks", "macbook"], ["🪶", "2-in-1 laptops", "2 in 1 laptop"], ["📘", "Chromebooks", "chromebook"]]],
+        ["🖥️", "Computers & tablets", "computer", { ebay: 58058, amazon: "computers", word: "computers" }, [
+          ["🖥️", "Desktops", "desktop computer", { ebay: 179, amazon: "computers", word: "desktop computers" }], ["📲", "Tablets", "tablet", { ebay: 171485, amazon: "computers", word: "tablets" }],
+          ["🖱️", "Keyboards & mice", "keyboard mouse"], ["🖥️", "Monitors", "computer monitor"], ["🖨️", "Printers", "printer"], ["💾", "Storage", "external hard drive"]]],
+        ["📱", "Phones", "smartphone", { ebay: 9355, amazon: "electronics", word: "mobile phones" }, [
+          ["🍏", "iPhone", "iphone"], ["🤖", "Android phones", "android phone"], ["📦", "Phone cases", "phone case"], ["🔋", "Chargers & power banks", "power bank"], ["⌚", "Smart watches", "smart watch"]]],
+        ["📺", "TVs", "4k tv", { ebay: 11071, amazon: "electronics", word: "televisions" }, [
+          ["📺", "4K TVs", "4k tv"], ["🧠", "Smart TVs", "smart tv"], ["🔊", "Soundbars", "soundbar"], ["📡", "Streaming devices", "streaming device"], ["📽️", "Projectors", "projector"]]],
+        ["📷", "Cameras", "camera", { ebay: 625, amazon: "electronics", word: "cameras" }, [
+          ["📷", "Digital cameras", "digital camera"], ["🎥", "Action cameras", "action camera"], ["🛩️", "Drones", "drone"], ["🔭", "Lenses", "camera lens"]]],
+        ["🔊", "Speakers", "bluetooth speaker", { ebay: 293, amazon: "electronics", word: "speakers" }]]],
+      ["🎮", "Gaming", "gaming console", { ebay: 1249, amazon: "videogames", word: "video games" }, [
+        ["🕹️", "Consoles", "gaming console", null, [["🟢", "Xbox", "xbox"], ["🔵", "PlayStation", "playstation 5"], ["🔴", "Nintendo Switch", "nintendo switch"]]],
+        ["💿", "Games", "video games"], ["🎮", "Controllers", "game controller"], ["🎧", "Headsets", "gaming headset"], ["🪑", "Gaming chairs", "gaming chair"]]],
+      ["🏠", "Home & kitchen", "home", { ebay: 11700, amazon: "kitchen", word: "home" }, [
+        ["🍳", "Kitchen", "air fryer", { ebay: 20667, amazon: "kitchen", word: "kitchen appliances" }, [
+          ["🍟", "Air fryers", "air fryer"], ["☕", "Coffee machines", "coffee machine"], ["🥤", "Blenders", "blender"], ["🍲", "Cookware", "cookware set"], ["🔪", "Knives", "kitchen knife set"]]],
+        ["🛋️", "Home decor", "home decor", { ebay: 10033, amazon: "kitchen", word: "home decor" }, [
+          ["💡", "Lighting", "lamp"], ["🖼️", "Wall art", "wall art"], ["🪴", "Plants & pots", "plant pot"], ["🕯️", "Candles", "candles"]]],
+        ["🛏️", "Bedding", "bedding", { ebay: 20444, amazon: "kitchen", word: "bedding" }, [["🛏️", "Sheets", "bed sheets"], ["🧸", "Pillows", "pillow"], ["🧣", "Quilts & doonas", "quilt"]]],
+        ["🧹", "Cleaning", "robot vacuum", { ebay: 20614, amazon: "kitchen", word: "vacuum cleaners" }, [["🤖", "Robot vacuums", "robot vacuum"], ["🧹", "Stick vacuums", "stick vacuum"], ["💨", "Air purifiers", "air purifier"]]],
+        ["🪑", "Furniture", "furniture", { ebay: 3197, amazon: "kitchen", word: "furniture" }, [["🛋️", "Sofas", "sofa"], ["🪑", "Office chairs", "office chair"], ["🗄️", "Storage", "storage cabinet"], ["🛏️", "Beds", "bed frame"]]]]],
+      ["🧸", "Toys", "toys", { ebay: 220, amazon: "toys", word: "toys" }, [
+        ["🧱", "Building sets", "lego"], ["🦸", "Action figures", "action figures"], ["🎲", "Board games", "board games"], ["🧩", "Puzzles", "jigsaw puzzle"], ["🚗", "Remote control", "remote control car"], ["🧸", "Soft toys", "plush toy"]]],
+      ["🏋️", "Sport & fitness", "fitness equipment", { ebay: 888, amazon: "sporting", word: "sports" }, [
+        ["🏋️", "Fitness", "fitness equipment", { ebay: 15273, amazon: "sporting", word: "fitness" }, [["🏋️", "Weights", "dumbbells"], ["🧘", "Yoga", "yoga mat"], ["🏃", "Treadmills", "treadmill"]]],
+        ["🚲", "Cycling", "bike", { ebay: 7294, amazon: "sporting", word: "cycling" }], ["🏕️", "Camping", "camping gear", { ebay: 16034, amazon: "sporting", word: "camping" }],
+        ["🏊", "Swimming", "swimming"], ["🎾", "Racket sports", "tennis racket"]]],
+      ["💄", "Beauty", "skincare", { ebay: 26395, amazon: "beauty", word: "beauty" }, [
+        ["🧴", "Skin care", "skincare", { ebay: 11863, amazon: "beauty", word: "skin care" }], ["💄", "Makeup", "makeup", { ebay: 31786, amazon: "beauty", word: "makeup" }],
+        ["🌸", "Fragrance", "perfume", { ebay: 180345, amazon: "beauty", word: "fragrance" }], ["💇", "Hair care", "hair dryer"], ["🪒", "Shaving", "electric shaver"]]],
+      ["🍼", "Baby", "baby products", { ebay: 2984, amazon: "baby", word: "baby" }, [
+        ["🚼", "Strollers", "pram stroller"], ["🚗", "Car seats", "baby car seat"], ["🍼", "Feeding", "baby bottles"], ["🧷", "Nappies", "nappies"], ["🧸", "Baby toys", "baby toys"]]],
+      ["🔧", "Tools", "cordless drill", { ebay: 631, amazon: "tools", word: "tools" }, [
+        ["🪛", "Power tools", "cordless drill", { ebay: 3247, amazon: "tools", word: "power tools" }, [["🪛", "Drills", "cordless drill"], ["🪚", "Saws", "circular saw"], ["🔩", "Impact drivers", "impact driver"]]],
+        ["🔨", "Hand tools", "hand tools", { ebay: 3244, amazon: "tools", word: "hand tools" }], ["🧰", "Tool storage", "tool box"], ["🌱", "Garden", "garden tools"]]]],
     rows: () => [["Popular in headphones", "wireless headphones"], ["Popular in kitchen", "air fryer"], ["Popular in tech", "bluetooth speaker"], ["Popular in home", "robot vacuum"]], use: /^helper_(amazon|ebay)$/ },
   houses: {
     title: "Find your next home", sub: () => `realestate.com.au, Domain and the other property sites${homePlace() ? `, starting with ${homePlace()}` : ""}. Pick a suburb in Where to change it.`,
@@ -83,6 +120,45 @@ const LANDINGS = {
       ["👨‍👩‍👧", "Family", "family friendly events"], ["🆓", "Free", "free events"]].map(([e, l, q]) => [e, l, inPlace(q)]),
     rows: () => [["This weekend", inPlace("events this weekend")]] },
 };
+
+// The other areas' categories open into more (the ☰ menu's next level), like Shopping's departments.
+const SUBCATS = {
+  houses: { "Houses for sale": ["3 bedroom house", "4 bedroom house", "new house", "house and land package"], "Houses for rent": ["2 bedroom house", "3 bedroom house", "pet friendly house", "furnished house"],
+    "Apartments for rent": ["1 bedroom apartment", "2 bedroom apartment", "studio apartment", "furnished apartment"], "Land": ["acreage", "rural land", "vacant block"] },
+  jobs: { "Hospitality": ["chef", "barista", "waiter", "kitchen hand"], "Retail": ["retail assistant", "store manager", "visual merchandiser"], "Healthcare": ["registered nurse", "aged care", "disability support", "medical receptionist"],
+    "IT": ["software developer", "IT support", "data analyst", "cyber security"], "Trades": ["electrician", "plumber", "carpenter", "mechanic"], "Admin": ["receptionist", "office administrator", "data entry", "executive assistant"],
+    "Education": ["primary teacher", "secondary teacher", "teacher aide", "early childhood educator"], "Construction": ["labourer", "site manager", "traffic controller", "civil engineer"],
+    "Warehouse": ["forklift driver", "picker packer", "delivery driver", "storeperson"], "Accounting": ["accountant", "bookkeeper", "payroll officer", "accounts payable"] },
+  recipes: { "Chicken": ["chicken curry", "roast chicken", "chicken stir fry", "chicken schnitzel"], "Pasta": ["spaghetti bolognese", "carbonara", "lasagne", "pasta bake"], "Vegetarian": ["vegetarian curry", "vegetable soup", "risotto", "vegetarian pasta"],
+    "Desserts": ["chocolate cake", "cheesecake", "pavlova", "brownies"], "Beef": ["beef stew", "beef stir fry", "burgers", "slow cooked beef"], "Seafood": ["salmon", "prawns", "fish tacos", "fish pie"],
+    "Soups": ["pumpkin soup", "chicken soup", "minestrone", "laksa"], "Breakfast": ["pancakes", "eggs benedict", "smoothie", "banana bread"], "Baking": ["bread", "scones", "cookies", "muffins"] },
+  movies: { "Comedy": ["romantic comedy", "stand-up comedy", "sitcom"], "Drama": ["period drama", "legal drama", "medical drama"], "Crime": ["true crime", "heist", "detective"], "Sci-fi": ["space", "time travel", "dystopian"],
+    "Horror": ["supernatural horror", "slasher", "psychological horror"], "Documentary": ["nature documentary", "music documentary", "true crime documentary"], "Animation": ["anime", "pixar", "animated family"] },
+  events: { "Live music": ["rock concert", "jazz", "classical music", "DJ sets"], "Comedy": ["stand-up comedy", "improv comedy"], "Markets": ["farmers market", "night market", "craft market"],
+    "Theatre": ["musical", "play", "ballet", "opera"], "Sport": ["football", "cricket", "basketball", "motorsport"] },
+  books: { "Fantasy": ["epic fantasy", "urban fantasy", "romantasy"], "Mystery": ["cozy mystery", "thriller", "detective novel"], "Romance": ["contemporary romance", "historical romance"], "Sci-fi": ["space opera", "cyberpunk", "dystopian fiction"],
+    "History": ["ancient history", "world war 2", "biography"] },
+};
+// A category's children: its own (the 5th item), else SUBCATS' (searched the way the parent is, e.g. "… recipe", "… jobs").
+function catKids(topicId, t) {
+  if (Array.isArray(t[4])) return t[4];
+  const list = SUBCATS[topicId]?.[t[1]];
+  if (!list) return null;
+  // What the parent's search has around its name ("chicken recipe" → " recipe"), else its "jobs in …" / "for sale in …".
+  const i = t[2].toLowerCase().indexOf(t[1].toLowerCase());
+  const head = i >= 0 ? t[2].slice(0, i) : "", tail = i >= 0 ? t[2].slice(i + t[1].length) : (t[2].match(/ (?:jobs|for sale|for rent)\b.*$/)?.[0] || "");
+  return list.map(w => [t[0], w.replace(/^./, c => c.toUpperCase()), (head + w + tail).trim()]);
+}
+// A category anywhere in an area's tree, with the store category it opens at (its own, else its parent's for its own word).
+function findCat(topicId, cats, name, parent = null) {
+  for (const t of cats || []) {
+    const cat = t[3] || (parent ? { ...parent, word: t[2] } : null);
+    if (t[1] === name) return { t, cat };
+    const kids = catKids(topicId, t), hit = kids && findCat(topicId, kids, name, cat);
+    if (hit) return hit;
+  }
+  return null;
+}
 
 // Searches each area's own history, so "Recommended for you" is about this area.
 const areaSearches = id => store.get("unitex.area." + id, []);

@@ -2,7 +2,8 @@
 // the page, change its text or its font (family, size, weight, style, colour, background), and write a note on it.
 // Changes and notes are kept in this browser (and shown again on the next visit); Export gives a file listing each
 // one with the page and the element (a CSS selector, its tag and text) so they can be made in the site itself.
-// Pages shown inside a frame (the shop, videos, apps, games) are other documents: their elements can't be picked.
+// Pages shown inside a frame (the shop, videos, apps, games) are on the same site, so their elements can be picked
+// too: they're listed with the frame's own page and an "iframe.frontend >>" selector.
 (() => {
   if (localStorage.getItem("unitex.admin") !== "1") return;
   const KEY = "unitex.admin.log";
@@ -15,7 +16,8 @@
   // same-tag siblings) from the nearest parent with an id, or from <body>.
   function selectorOf(el) {
     const parts = [];
-    for (let n = el; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+    const doc = el.ownerDocument;
+    for (let n = el; n && n.nodeType === 1 && n !== doc.body && n !== doc.documentElement; n = n.parentElement) {
       if (n.id) { parts.unshift("#" + CSS.escape(n.id)); return parts.join(" > "); }
       let s = n.tagName.toLowerCase();
       const cls = [...n.classList].filter(c => !/^ux-/.test(c)).slice(0, 2);
@@ -27,13 +29,20 @@
     return ["body", ...parts].join(" > ");
   }
   const snippet = el => (el.innerText || el.getAttribute?.("aria-label") || el.getAttribute?.("alt") || "").replace(/\s+/g, " ").trim().slice(0, 120);
-  const describe = el => ({ page, selector: selectorOf(el), tag: el.tagName.toLowerCase(), text: snippet(el) });
+  const inFrame = el => el.ownerDocument !== document;
+  const framePage = el => { try { return el.ownerDocument.defaultView.location.pathname.replace(/^.*\/Unitex\//, "/"); } catch { return "(frame)"; } };
+  const describe = el => ({ page: inFrame(el) ? `${page} › frame ${framePage(el)}` : page, selector: (inFrame(el) ? "iframe.frontend >> " : "") + selectorOf(el), tag: el.tagName.toLowerCase(), text: snippet(el) });
 
   // Changes saved earlier come back on this page (again a little later too: much of Unitex is drawn after loading).
   function reapply() {
     for (const c of load().changes) {
-      if (c.page !== page) continue;
-      let el; try { el = document.querySelector(c.selector); } catch {}
+      // A change inside a frame (the shop, apps…) is kept with "page › frame /path" and an "iframe.frontend >>" selector.
+      const [, framePath] = c.page.split(" › frame ");
+      if (c.page.split(" › frame ")[0] !== page) continue;
+      let el; try {
+        if (framePath) { for (const f of document.querySelectorAll("iframe")) { try { const d = f.contentDocument; if (d && framePage(d.body) === framePath) el = d.querySelector(c.selector.replace(/^iframe\.frontend >> /, "")); } catch {} } }
+        else el = document.querySelector(c.selector);
+      } catch {}
       if (!el || el.closest("#ux-admin")) continue;
       if (c.kind === "text" && el.innerHTML !== c.html) el.innerHTML = c.html;
       if (c.kind === "style") el.style.setProperty(c.prop, c.after);
@@ -86,7 +95,7 @@
       const d = describe(el);
       $('[data-v="sel"]').textContent = `${d.selector}\n<${d.tag}> ${d.text ? "“" + d.text.slice(0, 60) + "”" : ""}`;
       $('[data-a="edit"]').disabled = false;
-      const cs = getComputedStyle(el);
+      const cs = el.ownerDocument.defaultView.getComputedStyle(el);
       $('[data-s="font-size"]').value = parseFloat(cs.fontSize) || "";
       $('[data-s="font-family"]').value = ""; $('[data-s="font-weight"]').value = "";
       const hex = c => { const m = c.match(/\d+(\.\d+)?/g); return m ? "#" + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, "0")).join("") : "#000000"; };
@@ -118,9 +127,17 @@
       hover?.classList.remove("ux-hover"); picking = false; $('[data-a="pick"]').classList.remove("on");
       select(e.target);
     };
-    document.addEventListener("mouseover", over, true);
-    document.addEventListener("click", click, true);
-    for (const t of ["mousedown", "mouseup", "pointerdown", "pointerup", "submit"]) document.addEventListener(t, e => { if (picking && !box.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
+    // The page itself and every same-site frame in it (the shop, videos, apps, games), as they appear.
+    const hook = doc => {
+      if (doc.__uxAdmin) return; doc.__uxAdmin = true;
+      if (doc !== document) doc.head?.appendChild(Object.assign(doc.createElement("style"), { textContent: ".ux-hover { outline: 2px dashed #5b5bd6 !important; outline-offset: 2px !important; cursor: crosshair !important; } .ux-picked { outline: 3px solid #f59e0b !important; outline-offset: 2px !important; }" }));
+      doc.addEventListener("mouseover", over, true);
+      doc.addEventListener("click", click, true);
+      for (const t of ["mousedown", "mouseup", "pointerdown", "pointerup", "submit"]) doc.addEventListener(t, e => { if (picking && !box.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
+      if (doc !== document) doc.addEventListener("keydown", e => { if (e.key === "Escape") document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); }, true);
+    };
+    hook(document);
+    setInterval(() => { for (const f of document.querySelectorAll("iframe")) { try { const d = f.contentDocument; if (d?.body && !d.__uxAdmin) { hook(d); reapply(); } } catch {} } }, 1000);
     document.addEventListener("keydown", e => { if (e.key === "Escape") { if (picking) { picking = false; hover?.classList.remove("ux-hover"); $('[data-a="pick"]').classList.remove("on"); } stopEdit(); } }, true);
 
     box.addEventListener("click", e => {
@@ -143,7 +160,7 @@
         $('[data-v="note"]').value = ""; count();
       }
       if (a === "export") exportAll();
-      if (a === "undo") { const l = load(); l.changes = l.changes.filter(c => c.page !== page); save(l); location.reload(); }
+      if (a === "undo") { const l = load(); l.changes = l.changes.filter(c => c.page.split(" › frame ")[0] !== page); save(l); location.reload(); }
       if (a === "clear" && confirm("Delete every saved note and change, on every page?")) { localStorage.removeItem(KEY); location.reload(); }
       if (a === "exit") { localStorage.removeItem("unitex.admin"); location.reload(); }
     });

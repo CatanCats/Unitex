@@ -858,9 +858,9 @@ function renderTabs() {
   if (topicOn) tabsRow[0].setAttribute("aria-selected", "false");
   fill($("tabs"), ...tabsRow, topicOn && topicButton(topicOn), active && tabButton(active), el("div", { className: "more-wrap" }, moreBtn, menu));
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
-  // Maps' start is the map, filling the window under the floating header; Apps is plain Flathub; Translate has
+  // Maps' start is the map, filling the window under the floating header; Apps has the tiles over Flathub; Translate has
   // a small "View more" link at its foot instead of the area tiles.
-  const start = !query && cur().view !== "maps" && cur().app !== "appstore" && cur().kind !== "translate";
+  const start = !query && cur().view !== "maps" && cur().kind !== "translate";
   const mapFull = !query && cur().view === "maps";
   document.body.classList.toggle("map-full", mapFull);
   let tiles = $("area-tiles");
@@ -869,7 +869,7 @@ function renderTabs() {
   const plain = cur().app === "appstore";
   document.body.classList.toggle("plain-frontend", plain);
   if (!start && typeof dropSideMenu === "function") dropSideMenu();
-  $("tabs").hidden = start || plain || mapFull || (!query && cur().kind === "translate"); $("area-tiles-wrap").hidden = !start;
+  $("tabs").hidden = start || plain || mapFull || (!!query && shopCategory?.q === query) || (!query && cur().kind === "translate"); $("area-tiles-wrap").hidden = !start;
   if (start) tiles.replaceChildren(...areaTileEls());
   if (start) tiles.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   document.body.dataset.tab = tab;
@@ -1266,6 +1266,8 @@ async function shopResults(q, c) {
     const use = keys.length ? new RegExp(`^(helper|site)_(${keys.join("|")})$`) : undefined;
     items = (await shopFind(a, c, q, undefined, use)).map(it => ({ ...it, group: name }));
     cats = a.cats(c).map(([emoji, n, cq]) => ({ name: n, q: cq, emoji }));
+    // A category from deeper in the menu (Technology › Headphones › Earbuds) is in the shop's menu too, so its page opens.
+    if (!cats.some(x => x.name === name)) { const t = findCat(startKey(c), a.cats(c), name)?.t; cats.push({ name, q, emoji: t?.[0] || "🗂️" }); }
   } else if (q) {
     shopCategory = null;
     if (area === "books") store.set("unitex.area.books", [q, ...a.recent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8));
@@ -1420,7 +1422,8 @@ window.openAreaCategory = (name, q) => {
   if (cur().app !== "shop") return false;
   const slug = "find-" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store");
   // The stores' own category for it (Shopping's categories have one: landing.js).
-  const cat = shopArea(cur()).cats(cur()).find(x => x[1] === name)?.[3] || (typeof CATEGORY_PAGES === "object" && CATEGORY_PAGES[cur().topic]?.[name]) || null;
+  // (A category can be deep in the area's tree: Technology › Headphones › Earbuds.)
+  const cat = findCat(startKey(cur()), shopArea(cur()).cats(cur()), name)?.cat || (typeof CATEGORY_PAGES === "object" && CATEGORY_PAGES[cur().topic]?.[name]) || null;
   shopCategory = { name, q, cat }; frontendPath = `category/${slug}`;
   query = q; rememberAreaSearch(topicId, q); go(); window.scrollTo({ top: 0 });
   return true;
@@ -1530,12 +1533,14 @@ async function go() {
   topicId = c.topic;
   // Topics with cards (Jobs, Houses, Products, Recipes…) open straight in their mode.
   modeOn = c.kind === "web" && !!MODES[topicId];
-  const p = new URLSearchParams({ q: query });
+  // A category page isn't a search: its name is in the address (cat=) and the search box stays empty.
+  const inCat = !!query && shopCategory?.q === query;
+  const p = new URLSearchParams(inCat ? { cat: shopCategory.name } : { q: query });
   if (tab !== "all") p.set("tab", tab);
   if (c.sub && c.sub !== TABS.find(t => t.id === tab).subs?.[0].id) p.set("sub", c.sub);
   history.replaceState(null, "", "search.html?" + p);
-  document.title = query ? `${query} – Unitex` : "Unitex Search";
-  $("q").value = query;
+  document.title = inCat ? `${shopCategory.name} – Unitex` : query ? `${query} – Unitex` : "Unitex Search";
+  $("q").value = inCat ? "" : query;
   $("q").placeholder = topicId !== "all" ? topicById(topicId).hint : c.shop ? "Search every store…" : `Search ${c.name === "All" ? "the web" : c.name.toLowerCase()} with Unitex…`;
   renderTabs();
   renderDepartment();
@@ -1744,7 +1749,9 @@ if (query && performance.getEntriesByType("navigation")[0]?.type === "navigate")
 $("q").addEventListener("input", () => renderAlternatives($("alts"), $("q").value));
 attachSuggestions($("q"), text => { $("q").value = text; $("search").requestSubmit(); });
 
-go();
+// ?cat= reopens that category's page (Shopping › Technology › Headphones…), else the page as the address says.
+{ const name = !query && params.get("cat"), hit = name && cur().app === "shop" && findCat(startKey(cur()), shopArea(cur()).cats(cur()), name);
+  if (!(hit && window.openAreaCategory(name, hit.t[2]))) go(); }
 
 // Flathub apps open Unitex's own Flathub app page (flathub.js, a port of Flathub's front end) instead of leaving.
 document.addEventListener("click", e => {

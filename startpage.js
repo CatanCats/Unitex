@@ -177,9 +177,27 @@ function sideMenu(topic, tiles) {
   const shade = el("div", { id: "side-shade", className: "side-shade", onclick: close });
   const drawer = el("aside", { id: "side-drawer", className: "side-drawer", ariaLabel: `${topic.name} menu` },
     el("div", { className: "side-drawer-head" }, el("b", { textContent: `${topic.name}: Categories` }), el("button", { type: "button", className: "side-close", ariaLabel: "Close menu", textContent: "✕", onclick: close })),
-    ...tiles.map(([emoji, label, q]) => el("button", { type: "button", className: "side-item", onclick() { close(); if (!window.openAreaCategory?.(label, q)) searchFor(q); } }, el("span", { ariaHidden: "true", textContent: emoji }), label)));
+    el("div", { className: "side-list" }));
+  // Like Amazon's: a category with more in it opens its own list in the menu (‹ back, "See all …", then its
+  // categories, which can open further); one without opens its page.
+  const open = (label, q) => { close(); if (!window.openAreaCategory?.(label, q)) searchFor(q); };
+  const item = ([emoji, label, q], kids) => el("button", { type: "button", className: "side-item" + (kids ? " has-kids" : ""), onclick() { kids ? show(kids, [emoji, label, q]) : open(label, q); } },
+    el("span", { ariaHidden: "true", textContent: emoji }), label);
+  const trail = [];
+  const show = (list, parent, back) => {
+    if (parent && !back) trail.push([list, parent]);
+    const up = trail.length > 1 ? trail[trail.length - 2] : null;
+    drawer.querySelector(".side-list").replaceChildren(
+      ...(parent ? [el("button", { type: "button", className: "side-back", onclick() { trail.pop(); up ? show(up[0], up[1], true) : show(tiles, null, true); } }, `‹ ${up ? up[1][1] : "Main menu"}`),
+        el("div", { className: "side-title", textContent: parent[1] }),
+        el("button", { type: "button", className: "side-item side-all", onclick: () => open(parent[1], parent[2]) }, el("span", { ariaHidden: "true", textContent: parent[0] }), `See all ${parent[1]}`)] : []),
+      ...list.map(t => item(t, typeof catKids === "function" ? catKids(topic.id, t) : null)));
+    drawer.scrollTop = 0; drawer.querySelector(".side-list button")?.focus();
+  };
+  show(tiles);
   document.body.append(shade, drawer);
   const btn = el("button", { type: "button", className: "burger", ariaLabel: "Menu", title: "Menu", ariaExpanded: "false", ariaControls: "side-drawer", onclick() {
+    if (trail.length) { trail.length = 0; show(tiles); }
     drawer.classList.add("open"); shade.classList.add("open"); btn.setAttribute("aria-expanded", "true"); drawer.querySelector(".side-item")?.focus();
   } });
   btn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>';

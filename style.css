@@ -2322,6 +2322,11 @@ body.plain-frontend #tabs, body.plain-frontend #subtabs { display: none !importa
 .side-item { display: flex; width: 100%; align-items: center; gap: 12px; padding: 13px 20px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .side-item:hover, .side-item:focus-visible { background: var(--accent-soft); outline: none; }
 .side-item > span { width: 24px; text-align: center; }
+.side-item.has-kids::after { content: "›"; margin-left: auto; font-size: 1.3rem; line-height: 1; opacity: .6; }
+.side-back { display: block; width: 100%; padding: 13px 20px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--fg); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.side-back:hover, .side-back:focus-visible { background: var(--accent-soft); outline: none; }
+.side-title { padding: 16px 20px 6px; font-weight: 700; font-size: 1.05rem; }
+.side-all { font-weight: 600; }
 
 /* Maps before a search: the map fills the window; Unitex's bar (logo, search, Saved, settings, theme) floats on
    top of it like the map's own controls, the way the map/kind switch does in its corner. */
