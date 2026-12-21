@@ -54,7 +54,36 @@
   // Inside Unitex there's one search bar and one set of buttons: Unitex's. Materialious's own top bar is hidden
   // (whatever helper version is installed).
   if (app === "youtube" && window.top !== window)
-    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "#top-content,#left-nav>header{display:none!important}#left-nav{background:transparent!important}" }));
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "html:not(.unitex-start) #top-content,#left-nav>header{display:none!important}#left-nav{background:transparent!important}" }));
+  // Materialious's own start page (its search) with Unitex's area tiles in it, under the search, as on every
+  // Unitex start: the same tiles (their look copied from Unitex's page), opening that area in Unitex.
+  if (app === "youtube" && window.top !== window) setInterval(() => {
+    let row = document.getElementById("unitex-tiles");
+    // (On its start Materialious keeps its own top bar and search; Unitex's is hidden there.)
+    const start = /\/youtube\/(subscriptions\/?)?$/.test(location.pathname);
+    document.documentElement.classList.toggle("unitex-start", start);
+    if (!start) { row?.remove(); return; }
+    const host = document.querySelector("#main-content .center") || document.querySelector("#main-content");
+    if (!host || row?.isConnected) return;
+    let tiles; try { tiles = window.parent.unitexAreaTiles?.(); } catch {}
+    if (!tiles?.length) return;
+    if (!document.getElementById("unitex-tiles-css")) {
+      const rules = [];
+      try { for (const sh of window.parent.document.styleSheets) for (const r of sh.cssRules) if (/area-(card|art|emoji|name)/.test(r.selectorText || "") && !/body\.|#topics|start-tiles/.test(r.selectorText)) rules.push(r.cssText); } catch {}
+      const pcs = getComputedStyle(window.parent.document.documentElement);
+      document.head.appendChild(Object.assign(document.createElement("style"), { id: "unitex-tiles-css", textContent: rules.join("\n") +
+        `#unitex-tiles{--fg:${pcs.getPropertyValue("--fg")};--muted:${pcs.getPropertyValue("--muted")};display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:16px 0 8px;padding:6px 4px 10px}#unitex-tiles::-webkit-scrollbar{display:none}#unitex-tiles .area-card.on .area-art{outline:3px solid var(--primary);outline-offset:3px}` }));
+    }
+    row = Object.assign(document.createElement("div"), { id: "unitex-tiles" });
+    row.setAttribute("aria-label", "Areas");
+    for (const t of tiles) {
+      const a = document.importNode(t, true);
+      a.href = t.href; a.target = "_top";
+      a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); t.click(); });
+      row.append(a);
+    }
+    if (host.matches(".center")) host.append(row); else host.prepend(row);
+  }, 700);
   // The shop (Vendure's storefront): Unitex's search bar searches the stores, so its own is hidden too.
   if (app === "shop" && window.top !== window)
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "vsf-product-search-bar{display:none!important}" }));
@@ -221,5 +250,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=145" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=146" }));
 })();

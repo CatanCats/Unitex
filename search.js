@@ -865,7 +865,10 @@ function renderTabs() {
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
   // Maps' start is the map, filling the window under the floating header; Apps has the tiles over Flathub; Translate has
   // a small "View more" link at its foot instead of the area tiles.
-  const start = !query && cur().view !== "maps" && cur().kind !== "translate";
+  // Videos' start is Materialious's own, with the area tiles inside it (bridge.js) and its own search.
+  const videoStart = !query && cur().app === "youtube";
+  document.body.classList.toggle("video-start", videoStart);
+  const start = !query && cur().view !== "maps" && cur().kind !== "translate" && !videoStart;
   const mapFull = !query && cur().view === "maps";
   document.body.classList.toggle("map-full", mapFull);
   let tiles = $("area-tiles");
@@ -874,7 +877,7 @@ function renderTabs() {
   const plain = cur().app === "appstore";
   document.body.classList.toggle("plain-frontend", plain);
   if (!start && typeof dropSideMenu === "function") dropSideMenu();
-  $("tabs").hidden = start || plain || mapFull || (!!query && shopCategory?.q === query) || (!query && cur().kind === "translate"); $("area-tiles-wrap").hidden = !start;
+  $("tabs").hidden = start || plain || mapFull || videoStart || (!!query && shopCategory?.q === query) || (!query && cur().kind === "translate"); $("area-tiles-wrap").hidden = !start;
   if (start) tiles.replaceChildren(...areaTileEls());
   if (start) tiles.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   document.body.dataset.tab = tab;
@@ -893,6 +896,8 @@ function renderTabs() {
   box.className = "subtabs" + (t.shop ? " departments" : "");
   box.hidden = false;
 }
+// (Also for Materialious's start page, which puts them in its own page: bridge.js.)
+window.unitexAreaTiles = () => areaTileEls();
 // The home page's area tiles (Shopping, Houses, Jobs…), each opening that area here.
 function areaTileEls() {
   return areaChips(([t]) => TABS.some(x => x.id === t), (t, s) => t === tab && (!s || s === sub || (!sub && s === TABS.find(x => x.id === t)?.subs?.[0]?.id))).map(a => {
@@ -1162,7 +1167,7 @@ const FRONTENDS = {
   youtube: { name: "Materialious", path: q => {
     const recent = store.get("unitex.area.videos", []);
     if (q) { store.set("unitex.area.videos", [q, ...recent.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8)); return `search/${encodeURIComponent(q)}`; }
-    return `search/${encodeURIComponent(recent[0] || "trending")}`;
+    return ""; // Materialious's own start page
   } },
   // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
   ai: { name: "NextChat", path: () => "" },
@@ -1465,7 +1470,7 @@ const heroCats = c => { const L = LANDINGS[c.topic]; return L ? (typeof L.cats =
 // The area's start (START in startpage.js): Books is the Books tab, every other area its topic.
 // Books and Videos are their tabs, every other area its topic.
 const startKey = c => ["books", "videos"].includes(c.id) ? c.id : c.topic;
-const shopHero = (app, q, c) => (app === "shop" || app === "youtube") && !q && START[startKey(c)]
+const shopHero = (app, q, c) => app === "shop" && !q && START[startKey(c)]
   ? startPage(["books", "videos"].includes(c.id) ? { id: c.id, name: c.name } : topicById(c.topic), c.id === "books" ? BOOK_CATS : c.id === "videos" ? [] : heroCats(c)) : null;
 // One line per site that asked for a CAPTCHA, bot check or cookie consent while the shop was filled
 // ("eBay asked for a bot check, so its results are missing · Solve"); Solve opens it and searches again on return.

@@ -98,11 +98,7 @@ const START = {
       heroSubmit("apps", { what: v.what, license: m === "free" ? "free" : m === "paid" ? "paid" : m === "oss" ? "open" : "" });
     } },
   // Books: the shop's start like the other areas, with only the search (no sections bar) and the ☰ sidebar.
-  // Videos: the default start (one big search), then the area tiles, then the videos.
-  videos: { h1: "Find something to watch.", h2: "Videos from YouTube, without the clutter.", colour: ["#fff", "#cc0000"], nav: false, cats: "none",
-    modes: [["all", "Videos", "▶️"]],
-    inputs: () => [["what", "Search videos"]],
-    go(m, v) { if (v.what) searchFor(v.what); } },
+  // (Videos has Materialious's own start, with the area tiles in it: bridge.js.)
   books: { h1: "Find your next read.", h2: "Open Library, Google Books, Apple Books and free classics.", colour: ["#fff", "#8a5a2b"], nav: false, cats: "side",
     modes: [["all", "Books", "📚"]],
     inputs: () => [["what", "Title, author or subject, e.g. Dune"]],
