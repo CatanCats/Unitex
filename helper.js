@@ -566,10 +566,50 @@ const STORES = {
   US: [["walmart", "Walmart", "https://www.walmart.com/search?q={q}"], ["bestbuy", "Best Buy", "https://www.bestbuy.com/site/searchpage.jsp?st={q}"], ["target", "Target", "https://www.target.com/s?searchTerm={q}"]],
   CA: [["bestbuyca", "Best Buy Canada", "https://www.bestbuy.ca/en-ca/search?search={q}"], ["walmartca", "Walmart Canada", "https://www.walmart.ca/en/search?q={q}"]],
 };
-const storeReader = ([, name, url]) => ({ name, async run(q) {
+// A category's own page at a store: the link on the store's page (its menus, a search's "Category" list) whose
+// words are the category's ("Headphones", "Earbud Headphones" for Earbuds). Found once, then remembered.
+const catWords = s => String(s || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(w => w && w !== "and").map(w => w.replace(/(ies)$/, "y").replace(/(?<!s)s$/, ""));
+function categoryLink(doc, base, names, ok = () => true) {
+  let best = null, score = 0;
+  const host = (() => { try { return new URL(base).hostname.replace(/^www\./, ""); } catch { return ""; } })();
+  for (const a of doc.querySelectorAll("a[href]")) {
+    const text = txt(a);
+    if (!text || text.length > 40) continue;
+    let u; try { u = new URL(a.getAttribute("href"), base); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || u.hostname.replace(/^www\./, "") !== host || !ok(u)) continue;
+    const have = catWords(text);
+    for (const n of names) {
+      const want = catWords(n);
+      if (!want.length) continue;
+      // The same words beat words in the same order at the start, beat all its words somewhere in a short name.
+      const sc = have.join(" ") === want.join(" ") ? 3 : have.slice(0, want.length).join(" ") === want.join(" ") ? 2 : want.every(w => have.includes(w)) && have.length <= want.length + 2 ? 1 : 0;
+      if (sc > score || (sc && sc === score && text.length < txt(best?.a).length)) { best = { a, url: u.href }; score = sc; }
+    }
+  }
+  return best?.url || null;
+}
+const catLinks = () => { try { return JSON.parse(localStorage.getItem("unitex.catlinks") || "{}"); } catch { return {}; } };
+const rememberCatLink = (key, url) => { try { localStorage.setItem("unitex.catlinks", JSON.stringify({ ...catLinks(), [key]: url })); } catch {} };
+// cat (on a category page): { name, word } — the store's own category page for it when the store has one, else its search.
+const storeReader = ([id, name, url]) => ({ name, async run(q, { cat } = {}) {
   const u = url.replace("{q}", encodeURIComponent(q)).replace("{dq}", encodeURIComponent(q.trim().toLowerCase().replace(/\s+/g, "-")));
+  const key = cat && `${id}|${cat.name}`;
+  if (key && catLinks()[key]) {
+    const res = await helperFetch(catLinks()[key]).catch(() => null);
+    const list = res ? storeProducts(res.html, res.url || catLinks()[key], name, name) : [];
+    if (list.length) return list;
+  }
   const res = await helperFetch(u);
-  return storeProducts(res.html, res.url || u, name, name);
+  const list = storeProducts(res.html, res.url || u, name, name);
+  if (!cat) return list;
+  // The search page's own menus have the store's category: read it instead (unless it has nothing in it).
+  const link = categoryLink(adFreeDoc(res.html), res.url || u, [cat.name, cat.word], x => !/search|[?&](q|query|text|searchTerm|sf|search-term|st)=/i.test(x.pathname + x.search));
+  if (link) {
+    const page = await helperFetch(link).catch(() => null);
+    const inCat = page ? storeProducts(page.html, page.url || link, name, name) : [];
+    if (inCat.length) { rememberCatLink(key, link); return inCat; }
+  }
+  return list;
 }});
 
 // The Shopping filters, filled into each store's own search like a person would: price range and condition.
@@ -581,12 +621,25 @@ function shopChoices() {
 // The store was searched for new or used items only, so its items pass that filter even when they don't say their condition.
 const conditionSearched = (items, cond) => cond ? items.map(p => ({ ...p, card: { ...p.card, conditionSearched: cond } })) : items;
 const STORE_SOURCES = {
-  // cat: a category's own place at the store (landing.js): Amazon's department, eBay's category number.
+  // cat: a category's own place at the store (landing.js): Amazon's department (and its own category number, found
+  // there), eBay's category number. Google and Bing Shopping have no categories: they search the category's words.
   amazon: { paged: true, name: "Amazon", async run(q, { region, used, page: P = 0, cat } = {}) {
     const f = shopChoices();
     const rh = [(f.min || f.max) && `p_36:${Math.round(f.min * 100)}-${f.max ? Math.round(f.max * 100) : ""}`, (used || f.condition === "used") && "p_n_condition-type:Used"].filter(Boolean).join(",");
-    const where = cat?.amazon ? `i=${encodeURIComponent(cat.amazon)}&k=${encodeURIComponent(cat.word || q)}` : `k=${encodeURIComponent(q)}`;
-    const { doc, base, html } = await helperDoc(`https://${storeHost("amazon", region)}/s?${where}&page=${P + 1}${rh ? "&rh=" + encodeURIComponent(rh) : ""}`);
+    const host = storeHost("amazon", region);
+    // A category page: Amazon's own category (its number, rh=n:…), found once in the department's "Department"
+    // list and remembered; until then the department searched for the category's word.
+    const key = cat && `amazon:${host}|${cat.name}`;
+    let node = key && catLinks()[key];
+    if (cat && !node) {
+      const { doc: d, base: b } = await helperDoc(`https://${host}/s?${cat.amazon ? `i=${encodeURIComponent(cat.amazon)}&` : ""}k=${encodeURIComponent(cat.word || q)}`);
+      const link = categoryLink(d, b, [cat.name, cat.word], x => /(^|,)n:\d+/.test(x.searchParams.get("rh") || "") || /\/b\b/.test(x.pathname) && x.searchParams.get("node"));
+      if (link) { const x = new URL(link); node = (x.searchParams.get("rh") || "").match(/(?:^|,)n:(\d+)(?!.*n:\d)/)?.[1] || x.searchParams.get("node"); }
+      if (node) rememberCatLink(key, node);
+    }
+    const where = node ? `fs=true` : cat?.amazon ? `i=${encodeURIComponent(cat.amazon)}&k=${encodeURIComponent(cat.word || q)}` : `k=${encodeURIComponent(q)}`;
+    const rhAll = [node && `n:${node}`, rh].filter(Boolean).join(",");
+    const { doc, base, html } = await helperDoc(`https://${host}/s?${where}&page=${P + 1}${rhAll ? "&rh=" + encodeURIComponent(rhAll) : ""}`);
     if (/captcha|robot check/i.test(html.slice(0, 20000)) && !/s-search-result/.test(html)) throw blocked("asked for a CAPTCHA (open Amazon once yourself to clear it)", base);
     return conditionSearched(parseAmazon(doc, base, "Amazon"), used || f.condition === "used" ? "used" : "");
   }},
@@ -595,8 +648,20 @@ const STORE_SOURCES = {
     const asked = used || f.condition === "used" ? "used" : f.condition === "new" ? "new" : "";
     const cond = { used: "&LH_ItemCondition=3000", new: "&LH_ItemCondition=1000" }[asked] || "";
     // (A kind under a category, e.g. Earbuds under Headphones, is that category narrowed by its own words.)
-    const where = cat?.ebay ? `_sacat=${cat.ebay}&_nkw=${cat.narrow ? encodeURIComponent(cat.word) : ""}` : `_nkw=${encodeURIComponent(q)}`;
-    const { doc, base } = await helperDoc(`https://${storeHost("ebay", region)}/sch/i.html?${where}&_pgn=${P + 1}${cond}${f.min ? "&_udlo=" + f.min : ""}${f.max ? "&_udhi=" + f.max : ""}`);
+    const host = storeHost("ebay", region), tail = `&_pgn=${P + 1}${cond}${f.min ? "&_udlo=" + f.min : ""}${f.max ? "&_udhi=" + f.max : ""}`;
+    // A kind with no eBay category of its own (Earbuds under Headphones): eBay's own one for it if its category
+    // list has one (found once, remembered), else the category narrowed by the kind's words.
+    const key = cat?.narrow && `ebay:${host}|${cat.name}`;
+    let sacat = cat?.ebay, words = cat?.narrow ? cat.word : "";
+    if (key && catLinks()[key]) [sacat, words] = [catLinks()[key], ""];
+    else if (key) {
+      const { doc: d, base: b } = await helperDoc(`https://${host}/sch/i.html?_sacat=${cat.ebay}&_nkw=${encodeURIComponent(cat.word)}`);
+      const link = categoryLink(d, b, [cat.name, cat.word], x => /^\d+$/.test(x.searchParams.get("_sacat") || "") && x.searchParams.get("_sacat") !== String(cat.ebay) || /^\/(b\/.+|sch)\/\d+/.test(x.pathname) && !x.pathname.includes(`/${cat.ebay}/`));
+      const id = link && (new URL(link).searchParams.get("_sacat") || new URL(link).pathname.match(/\/(\d+)(?:\/|$)/)?.[1]);
+      if (id) { rememberCatLink(key, id); [sacat, words] = [id, ""]; }
+    }
+    const where = sacat ? `_sacat=${sacat}&_nkw=${encodeURIComponent(words)}` : `_nkw=${encodeURIComponent(q)}`;
+    const { doc, base } = await helperDoc(`https://${host}/sch/i.html?${where}${tail}`);
     return conditionSearched(parseEbay(doc, base, "eBay"), asked);
   }},
   googleshop: { paged: true, name: "Google Shopping", async run(q, { page: P = 0 } = {}) {

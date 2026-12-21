@@ -50,7 +50,9 @@ const LANDINGS = {
           ["📺", "4K TVs", "4k tv"], ["🧠", "Smart TVs", "smart tv"], ["🔊", "Soundbars", "soundbar"], ["📡", "Streaming devices", "streaming device"], ["📽️", "Projectors", "projector"]]],
         ["📷", "Cameras", "camera", { ebay: 625, amazon: "electronics", word: "cameras" }, [
           ["📷", "Digital cameras", "digital camera"], ["🎥", "Action cameras", "action camera"], ["🛩️", "Drones", "drone"], ["🔭", "Lenses", "camera lens"]]],
-        ["🔊", "Speakers", "bluetooth speaker", { ebay: 293, amazon: "electronics", word: "speakers" }]]],
+        ["🔊", "Speakers", "bluetooth speaker", { ebay: 293, amazon: "electronics", word: "speakers" }, [["🔊", "Bluetooth speakers", "bluetooth speaker"], ["🏠", "Smart speakers", "smart speaker"], ["🎶", "Hi-fi", "hifi stereo"]]],
+        ["🏡", "Smart home", "smart home", null, [["💡", "Smart lights", "smart light bulb"], ["🔔", "Video doorbells", "video doorbell"], ["📹", "Security cameras", "security camera"], ["🔌", "Smart plugs", "smart plug"]]],
+        ["⌚", "Wearables", "smart watch", null, [["⌚", "Smart watches", "smart watch"], ["🏃", "Fitness trackers", "fitness tracker"], ["🥽", "VR headsets", "vr headset"]]]]],
       ["🎮", "Gaming", "gaming console", { ebay: 1249, amazon: "videogames", word: "video games" }, [
         ["🕹️", "Consoles", "gaming console", null, [["🟢", "Xbox", "xbox"], ["🔵", "PlayStation", "playstation 5"], ["🔴", "Nintendo Switch", "nintendo switch"]]],
         ["💿", "Games", "video games"], ["🎮", "Controllers", "game controller"], ["🎧", "Headsets", "gaming headset"], ["🪑", "Gaming chairs", "gaming chair"]]],
@@ -63,7 +65,13 @@ const LANDINGS = {
         ["🧹", "Cleaning", "robot vacuum", { ebay: 20614, amazon: "kitchen", word: "vacuum cleaners" }, [["🤖", "Robot vacuums", "robot vacuum"], ["🧹", "Stick vacuums", "stick vacuum"], ["💨", "Air purifiers", "air purifier"]]],
         ["🪑", "Furniture", "furniture", { ebay: 3197, amazon: "kitchen", word: "furniture" }, [["🛋️", "Sofas", "sofa"], ["🪑", "Office chairs", "office chair"], ["🗄️", "Storage", "storage cabinet"], ["🛏️", "Beds", "bed frame"]]]]],
       ["🧸", "Toys", "toys", { ebay: 220, amazon: "toys", word: "toys" }, [
-        ["🧱", "Building sets", "lego"], ["🦸", "Action figures", "action figures"], ["🎲", "Board games", "board games"], ["🧩", "Puzzles", "jigsaw puzzle"], ["🚗", "Remote control", "remote control car"], ["🧸", "Soft toys", "plush toy"]]],
+        ["🧱", "Building sets", "lego", null, [["🧱", "LEGO", "lego"], ["🧲", "Magnetic tiles", "magnetic tiles"], ["🚂", "Train sets", "toy train set"]]],
+        ["🦸", "Action figures", "action figures", null, [["🦸", "Superheroes", "superhero action figure"], ["🦖", "Dinosaurs", "dinosaur toy"], ["🤖", "Robots", "robot toy"]]],
+        ["🎲", "Games & puzzles", "board games", null, [["🎲", "Board games", "board games"], ["🃏", "Card games", "card games"], ["🧩", "Jigsaw puzzles", "jigsaw puzzle"]]],
+        ["🚗", "Remote control", "remote control car", null, [["🚗", "RC cars", "remote control car"], ["🛩️", "RC planes", "remote control plane"], ["🚁", "Toy drones", "drone for kids"]]],
+        ["🧸", "Soft toys", "plush toy", null, [["🧸", "Teddy bears", "teddy bear"], ["🦄", "Plush animals", "plush animal"], ["🐶", "Interactive pets", "interactive pet toy"]]],
+        ["🎨", "Arts & crafts", "kids craft kit", null, [["🖍️", "Drawing", "kids drawing set"], ["🧶", "Craft kits", "craft kit"], ["🎭", "Dress-up", "kids dress up costume"]]],
+        ["🛝", "Outdoor play", "outdoor toys", null, [["🛴", "Scooters", "kids scooter"], ["🏀", "Trampolines", "trampoline"], ["💦", "Water toys", "water toys"]]]]],
       ["🏋️", "Sport & fitness", "fitness equipment", { ebay: 888, amazon: "sporting", word: "sports" }, [
         ["🏋️", "Fitness", "fitness equipment", { ebay: 15273, amazon: "sporting", word: "fitness" }, [["🏋️", "Weights", "dumbbells"], ["🧘", "Yoga", "yoga mat"], ["🏃", "Treadmills", "treadmill"]]],
         ["🚲", "Cycling", "bike", { ebay: 7294, amazon: "sporting", word: "cycling" }], ["🏕️", "Camping", "camping gear", { ebay: 16034, amazon: "sporting", word: "camping" }],
@@ -73,6 +81,36 @@ const LANDINGS = {
         ["🌸", "Fragrance", "perfume", { ebay: 180345, amazon: "beauty", word: "fragrance" }], ["💇", "Hair care", "hair dryer"], ["🪒", "Shaving", "electric shaver"]]],
       ["🍼", "Baby", "baby products", { ebay: 2984, amazon: "baby", word: "baby" }, [
         ["🚼", "Strollers", "pram stroller"], ["🚗", "Car seats", "baby car seat"], ["🍼", "Feeding", "baby bottles"], ["🧷", "Nappies", "nappies"], ["🧸", "Baby toys", "baby toys"]]],
+      ["👗", "Fashion", "clothing", { ebay: 11450, amazon: "fashion", word: "clothing" }, [
+        ["👚", "Women", "womens clothing", { ebay: 15724, amazon: "fashion", word: "womens clothing" }, [["👗", "Dresses", "dress"], ["👚", "Tops", "womens tops"], ["👖", "Jeans", "womens jeans"], ["🧥", "Coats & jackets", "womens jacket"], ["👙", "Swimwear", "womens swimwear"]]],
+        ["👔", "Men", "mens clothing", { ebay: 1059, amazon: "fashion", word: "mens clothing" }, [["👕", "T-shirts", "mens t shirt"], ["👔", "Shirts", "mens shirt"], ["👖", "Jeans", "mens jeans"], ["🧥", "Jackets", "mens jacket"], ["🩳", "Shorts", "mens shorts"]]],
+        ["🧒", "Kids", "kids clothing", { ebay: 171146, amazon: "fashion", word: "kids clothing" }, [["👕", "Boys", "boys clothing"], ["👗", "Girls", "girls clothing"], ["🍼", "Baby clothes", "baby clothes"]]],
+        ["👟", "Shoes", "shoes", { ebay: 3034, amazon: "fashion", word: "shoes" }, [["👟", "Sneakers", "sneakers"], ["🥾", "Boots", "boots"], ["🩴", "Sandals", "sandals"], ["👞", "Dress shoes", "dress shoes"], ["🏃", "Running shoes", "running shoes"]]],
+        ["👜", "Bags", "handbag", { ebay: 169291, amazon: "fashion", word: "bags" }, [["👜", "Handbags", "handbag"], ["🎒", "Backpacks", "backpack"], ["🧳", "Luggage", "suitcase"], ["👛", "Wallets", "wallet"]]],
+        ["⌚", "Watches", "watch", { ebay: 31387, amazon: "fashion", word: "watches" }], ["💍", "Jewellery", "jewellery", { ebay: 281, amazon: "fashion", word: "jewellery" }, [["💍", "Rings", "ring"], ["📿", "Necklaces", "necklace"], ["✨", "Earrings", "earrings"]]],
+        ["🕶️", "Sunglasses", "sunglasses"]]],
+      ["🩺", "Health & household", "health products", { amazon: "hpc", word: "health" }, [
+        ["💊", "Vitamins", "vitamins", null, [["💊", "Multivitamins", "multivitamin"], ["🐟", "Fish oil", "fish oil"], ["💪", "Protein", "protein powder"]]],
+        ["🩹", "First aid", "first aid kit"], ["🦷", "Oral care", "electric toothbrush"], ["🧻", "Household supplies", "household cleaning supplies", null, [["🧴", "Cleaning", "cleaning products"], ["🧺", "Laundry", "laundry detergent"], ["🧻", "Paper & tissues", "toilet paper"]]],
+        ["🩸", "Health monitors", "blood pressure monitor"]]],
+      ["🐾", "Pets", "pet supplies", { ebay: 1281, amazon: "pets", word: "pet supplies" }, [
+        ["🐶", "Dogs", "dog supplies", null, [["🦴", "Dog food", "dog food"], ["🛏️", "Dog beds", "dog bed"], ["🎾", "Dog toys", "dog toys"], ["🦮", "Leads & collars", "dog lead"]]],
+        ["🐱", "Cats", "cat supplies", null, [["🐟", "Cat food", "cat food"], ["🧶", "Cat toys", "cat toys"], ["🪵", "Scratching posts", "cat scratching post"], ["🚽", "Litter", "cat litter"]]],
+        ["🐠", "Fish", "aquarium"], ["🐦", "Birds", "bird cage"], ["🐰", "Small animals", "rabbit hutch"]]],
+      ["🌿", "Garden & outdoor", "garden", { ebay: 159912, amazon: "lawngarden", word: "garden" }, [
+        ["🌱", "Gardening", "garden tools", null, [["🌱", "Seeds & plants", "seeds"], ["🪴", "Pots & planters", "planter"], ["🚿", "Watering", "garden hose"]]],
+        ["🔥", "BBQs", "bbq", null, [["🔥", "Gas BBQs", "gas bbq"], ["🍖", "Smokers", "smoker bbq"], ["🍳", "BBQ tools", "bbq tools"]]],
+        ["🪑", "Outdoor furniture", "outdoor furniture"], ["🌾", "Lawn mowers", "lawn mower"], ["💡", "Outdoor lighting", "solar lights"]]],
+      ["🚗", "Car & motorbike", "car accessories", { amazon: "automotive", word: "car accessories" }, [
+        ["🔧", "Car parts", "car parts"], ["📷", "Dash cams", "dash cam"], ["🧽", "Car care", "car cleaning kit"], ["🔋", "Jump starters", "jump starter"], ["🏍️", "Motorbike gear", "motorcycle helmet"]]],
+      ["📎", "Office & school", "office supplies", { amazon: "office-products", word: "office supplies" }, [
+        ["✏️", "Stationery", "stationery", null, [["🖊️", "Pens", "pens"], ["📓", "Notebooks", "notebook"], ["🗂️", "Folders", "folders"]]],
+        ["🎒", "School supplies", "school supplies"], ["🖨️", "Ink & paper", "printer ink"], ["🪑", "Office furniture", "office desk"]]],
+      ["🎸", "Music", "musical instruments", { ebay: 619, amazon: "mi", word: "musical instruments" }, [
+        ["🎸", "Guitars", "guitar", null, [["🎸", "Electric guitars", "electric guitar"], ["🪕", "Acoustic guitars", "acoustic guitar"], ["🔌", "Amps", "guitar amp"]]],
+        ["🎹", "Keyboards & pianos", "keyboard piano"], ["🥁", "Drums", "drum kit"], ["🎤", "Microphones", "microphone"], ["🎧", "DJ & studio", "dj controller"]]],
+      ["🛒", "Grocery", "grocery", { amazon: "grocery", word: "grocery" }, [
+        ["☕", "Coffee & tea", "coffee beans"], ["🍫", "Snacks", "snacks"], ["🥫", "Pantry", "pantry staples"], ["🥤", "Drinks", "soft drinks"]]],
       ["🔧", "Tools", "cordless drill", { ebay: 631, amazon: "tools", word: "tools" }, [
         ["🪛", "Power tools", "cordless drill", { ebay: 3247, amazon: "tools", word: "power tools" }, [["🪛", "Drills", "cordless drill"], ["🪚", "Saws", "circular saw"], ["🔩", "Impact drivers", "impact driver"]]],
         ["🔨", "Hand tools", "hand tools", { ebay: 3244, amazon: "tools", word: "hand tools" }], ["🧰", "Tool storage", "tool box"], ["🌱", "Garden", "garden tools"]]]],

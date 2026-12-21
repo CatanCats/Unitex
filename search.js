@@ -483,7 +483,12 @@ function cardSourcesFor(topic) {
   Object.assign(out, sectionSourcesFor(topic));
   for (const id of SHOP_FOR[topic] || []) {
     if (id.startsWith("@")) {
-      for (const st of STORES[regionId] || []) out["store_" + st[0]] = { ...storeReader(st), enabled: () => !!helperVersion() };
+      // (On a category page each store opens its own page for that category when it has one: storeReader.)
+      for (const st of STORES[regionId] || []) { const r = storeReader(st);
+        out["store_" + st[0]] = { ...r, enabled: () => !!helperVersion(), run: (q, o = {}) => {
+          const inCat = shopCategory?.q === q ? shopCategory : null;
+          return r.run(q, { ...o, cat: inCat ? { name: inCat.name, word: inCat.cat?.word || q } : null });
+        } }; }
       continue;
     }
     const src = STORE_SOURCES[id];
@@ -1263,7 +1268,9 @@ async function shopResults(q, c) {
     // With the stores' own category, only the stores that have it are read, at that category (not a search).
     // (Recipes: the sites with a category page of their own, CATEGORY_PAGES in landing.js.)
     const keys = shopCategory.cat ? Object.keys(shopCategory.cat).filter(k => k !== "word") : [];
-    const use = keys.length ? new RegExp(`^(helper|site)_(${keys.join("|")})$`) : undefined;
+    // (Shopping's categories are read at every shop: Amazon and eBay at their own category, the other stores at theirs
+    // when they have one, Google and Bing Shopping for its words.)
+    const use = keys.length && !shopCategory.cat.ebay && !shopCategory.cat.amazon ? new RegExp(`^(helper|site)_(${keys.join("|")})$`) : undefined;
     items = (await shopFind(a, c, q, undefined, use)).map(it => ({ ...it, group: name }));
     cats = a.cats(c).map(([emoji, n, cq]) => ({ name: n, q: cq, emoji }));
     // A category from deeper in the menu (Technology › Headphones › Earbuds) is in the shop's menu too, so its page opens.
@@ -1502,8 +1509,10 @@ async function showFrontend(app, q) {
   frame.parentElement?.querySelector(":scope > .shop-blocked")?.remove();
   const note = f.prepare ? shopProblemNote() : null;
   if (note) frame.before(note);
-  frame.dataset.fit = hero ? "1" : "";
-  if (hero) fitFrame(frame);
+  // The shop and Apps are always part of the page like that (one page, one scroll bar), not a page in a box.
+  const fit = !!hero || app === "shop" || app === "appstore";
+  frame.dataset.fit = fit ? "1" : "";
+  if (fit) fitFrame(frame);
   if (reload || frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
   sizeFrontend();
 }

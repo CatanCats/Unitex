@@ -162,7 +162,22 @@
       const bg = getComputedStyle(window.parent.document.body).backgroundColor, m = bg.match(/\d+/g)?.map(Number);
       if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 160)
         document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: `html,body{background:${bg}!important}` }));
+      // The shop in the dark theme too: its white panels and grey text in Unitex's dark colours.
+      else if (m && app === "shop") {
+        const cs = getComputedStyle(window.parent.document.documentElement), v = n => cs.getPropertyValue(n).trim();
+        document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
+          `html,body{background:${bg}!important;color:${v("--fg")}!important}.bg-white,.bg-gray-50,.bg-gray-100{background-color:${v("--card")}!important}` +
+          `.text-gray-900,.text-gray-800,.text-gray-700,h1,h2,h3{color:${v("--fg")}!important}.text-gray-600,.text-gray-500,.text-gray-400{color:${v("--muted")}!important}` +
+          `.border-gray-100,.border-gray-200,.border-gray-300,.divide-gray-200>*{border-color:${v("--border")}!important}` +
+          `input,select,textarea{background:${v("--card")}!important;color:${v("--fg")}!important;border-color:${v("--border")}!important}` }));
+      }
     } catch {}
+  }
+  // Sized to its whole page by Unitex (fitFrame), a front end has no scroll bar of its own: Unitex's page scrolls it.
+  if ((app === "shop" || app === "appstore") && window.top !== window) {
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "html.unitex-fit{overflow-y:hidden!important}" }));
+    const fitted = () => { try { document.documentElement.classList.toggle("unitex-fit", window.frameElement?.dataset.fit === "1"); } catch {} };
+    fitted(); setInterval(fitted, 1000);
   }
   // Videos (Materialious, Beer CSS) in Unitex's colours and font, so it reads as Unitex's own page.
   if (app === "youtube" && window.top !== window) {
@@ -204,4 +219,7 @@
       : `This part of Unitex needs Unitex Helper, the browser extension that acts as its server. <a href="/Unitex/install.html" target="_top">Install it</a>.`;
     document.body.append(bar);
   });
+  // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
+  // Unitex's own page picks into it).
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=145" }));
 })();

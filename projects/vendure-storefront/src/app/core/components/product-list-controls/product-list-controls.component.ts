@@ -69,14 +69,10 @@ export class ProductListControlsComponent implements OnChanges {
         if (!facetValues) {
             return [];
         }
-        const activeFacetValueIds = this.activeFacetValueIds;
         const facetMap = new Map<string, FacetWithValues>();
         for (const { count, facetValue: { id, name, facet } } of facetValues) {
-            if (count === this.totalResults && !activeFacetValueIds.includes(id)) {
-                // skip FacetValues that do not have any effect on the
-                // result set and are not active
-                continue;
-            }
+            // (Unitex: every value is listed, also one all the results share, e.g. a category read only at eBay,
+            // so the filters sidebar is always there.)
             const facetFromMap = facetMap.get(facet.id);
             if (facetFromMap) {
                 facetFromMap.values.push({ id, name, count });
