@@ -2242,7 +2242,7 @@ iframe.frontend { display: block; width: 100vw; margin-left: calc(50% - 50vw); h
 /* Houses, Cars, Shopping, Recipes… before a search: the area's own start (headline, its sections, big search) with the
    area tiles under it, then the shop as part of the page (as tall as its content; the page scrolls). */
 body.start-hero-on { overflow: auto; }
-body.start-hero-on .rtop .searchbar, body.video-start .rtop .searchbar { visibility: hidden; }
+body.start-hero-on .rtop .searchbar { visibility: hidden; }
 .frontend-li .start { margin-bottom: 4px; }
 .frontend-li > .area-tiles { justify-content: flex-start; margin: 6px 0 14px; padding: 6px 2px 8px; }
 .frontend-li > .area-tiles > :first-child { margin-left: auto; }

@@ -54,36 +54,30 @@
   // Inside Unitex there's one search bar and one set of buttons: Unitex's. Materialious's own top bar is hidden
   // (whatever helper version is installed).
   if (app === "youtube" && window.top !== window)
-    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "html:not(.unitex-start) #top-content,#left-nav>header{display:none!important}#left-nav{background:transparent!important}" }));
-  // Materialious's own start page (its search) with Unitex's area tiles in it, under the search, as on every
-  // Unitex start: the same tiles (their look copied from Unitex's page), opening that area in Unitex.
+    document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "#top-content,#left-nav>header{display:none!important}#left-nav{background:transparent!important}" }));
+  // Videos before a search: Unitex's own row of area tiles ("View all" included) at the top of Materialious's page,
+  // so the tiles and the videos are one page that scrolls together. Not on a video, a channel or a search's results.
   if (app === "youtube" && window.top !== window) setInterval(() => {
-    let row = document.getElementById("unitex-tiles");
-    // (On its start Materialious keeps its own top bar and search; Unitex's is hidden there.)
-    const start = /\/youtube\/(subscriptions\/?)?$/.test(location.pathname);
-    document.documentElement.classList.toggle("unitex-start", start);
-    if (!start) { row?.remove(); return; }
-    const host = document.querySelector("#main-content .center") || document.querySelector("#main-content");
-    if (!host || row?.isConnected) return;
-    let tiles; try { tiles = window.parent.unitexAreaTiles?.(); } catch {}
-    if (!tiles?.length) return;
+    let row = document.getElementById("unitex-tiles"), up;
+    try { up = window.parent; if (!up.document.body.classList.contains("video-start")) up = null; } catch { up = null; }
+    if (!up || !/\/youtube\/((subscriptions|search\/[^/]+)\/?)?$/.test(location.pathname)) { row?.remove(); return; }
+    const host = document.querySelector("#main-content");
+    if (!host || row?.isConnected || !up.unitexAreaTiles) return;
+    // Their look: the tiles' rules from Unitex's own style sheets, in the colours this page already has from Unitex.
+    // (Each sheet is tried by itself: a font's sheet from another site can't be read.)
     if (!document.getElementById("unitex-tiles-css")) {
       const rules = [];
-      try { for (const sh of window.parent.document.styleSheets) for (const r of sh.cssRules) if (/area-(card|art|emoji|name)/.test(r.selectorText || "") && !/body\.|#topics|start-tiles/.test(r.selectorText)) rules.push(r.cssText); } catch {}
-      const pcs = getComputedStyle(window.parent.document.documentElement);
+      for (const sheet of up.document.styleSheets) { try { for (const r of sheet.cssRules) if (/\.(area-|quick\b|tiles-|view-all)/.test(r.cssText)) rules.push(r.cssText); } catch {} }
       document.head.appendChild(Object.assign(document.createElement("style"), { id: "unitex-tiles-css", textContent: rules.join("\n") +
-        `#unitex-tiles{--fg:${pcs.getPropertyValue("--fg")};--muted:${pcs.getPropertyValue("--muted")};display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:16px 0 8px;padding:6px 4px 10px}#unitex-tiles::-webkit-scrollbar{display:none}#unitex-tiles .area-card.on .area-art{outline:3px solid var(--primary);outline-offset:3px}` }));
+        "#unitex-tiles{--fg:var(--on-surface);--muted:var(--on-surface-variant);--accent:var(--primary);margin-bottom:12px}#unitex-tiles :is(a,button,span){letter-spacing:normal}" +
+        "#unitex-tiles .view-all{height:auto;min-width:0;margin:0;color:var(--primary);background:none;box-shadow:none}#unitex-tiles .view-all::after{content:none}" }));
     }
-    row = Object.assign(document.createElement("div"), { id: "unitex-tiles" });
-    row.setAttribute("aria-label", "Areas");
-    for (const t of tiles) {
-      const a = document.importNode(t, true);
-      a.href = t.href; a.target = "_top";
-      a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); t.click(); });
-      row.append(a);
-    }
-    if (host.matches(".center")) host.append(row); else host.prepend(row);
-  }, 700);
+    document.body.classList.toggle("tiles-small", up.document.body.classList.contains("tiles-small"));
+    row = up.unitexAreaTiles(); // (the elements themselves, moved into this page with their clicks)
+    row.id = "unitex-tiles";
+    host.prepend(row);
+    row.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, 300);
   // The shop (Vendure's storefront): Unitex's search bar searches the stores, so its own is hidden too.
   if (app === "shop" && window.top !== window)
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "vsf-product-search-bar{display:none!important}" }));
@@ -250,5 +244,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=146" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=147" }));
 })();

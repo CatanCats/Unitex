@@ -98,7 +98,7 @@ const START = {
       heroSubmit("apps", { what: v.what, license: m === "free" ? "free" : m === "paid" ? "paid" : m === "oss" ? "open" : "" });
     } },
   // Books: the shop's start like the other areas, with only the search (no sections bar) and the ☰ sidebar.
-  // (Videos has Materialious's own start, with the area tiles in it: bridge.js.)
+  // (Videos has no start of its own: Materialious's home with the area tiles in it, bridge.js.)
   books: { h1: "Find your next read.", h2: "Open Library, Google Books, Apple Books and free classics.", colour: ["#fff", "#8a5a2b"], nav: false, cats: "side",
     modes: [["all", "Books", "📚"]],
     inputs: () => [["what", "Title, author or subject, e.g. Dune"]],

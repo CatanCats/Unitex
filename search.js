@@ -865,7 +865,7 @@ function renderTabs() {
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
   // Maps' start is the map, filling the window under the floating header; Apps has the tiles over Flathub; Translate has
   // a small "View more" link at its foot instead of the area tiles.
-  // Videos' start is Materialious's own, with the area tiles inside it (bridge.js) and its own search.
+  // Videos' start has the area tiles inside Materialious's page, above its videos (bridge.js), under this header.
   const videoStart = !query && cur().app === "youtube";
   document.body.classList.toggle("video-start", videoStart);
   const start = !query && cur().view !== "maps" && cur().kind !== "translate" && !videoStart;
@@ -896,8 +896,8 @@ function renderTabs() {
   box.className = "subtabs" + (t.shop ? " departments" : "");
   box.hidden = false;
 }
-// (Also for Materialious's start page, which puts them in its own page: bridge.js.)
-window.unitexAreaTiles = () => areaTileEls();
+// The row of them for Videos, which puts it in Materialious's own page (bridge.js), so their links are whole addresses.
+window.unitexAreaTiles = () => viewAll(el("div", { className: "quick area-tiles", ariaLabel: "Areas" }, ...areaTileEls().map(a => { if (a.href) { a.href = a.href; a.target = "_top"; } return a; })));
 // The home page's area tiles (Shopping, Houses, Jobs…), each opening that area here.
 function areaTileEls() {
   return areaChips(([t]) => TABS.some(x => x.id === t), (t, s) => t === tab && (!s || s === sub || (!sub && s === TABS.find(x => x.id === t)?.subs?.[0]?.id))).map(a => {
@@ -1167,7 +1167,7 @@ const FRONTENDS = {
   youtube: { name: "Materialious", path: q => {
     const recent = store.get("unitex.area.videos", []);
     if (q) { store.set("unitex.area.videos", [q, ...recent.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8)); return `search/${encodeURIComponent(q)}`; }
-    return ""; // Materialious's own start page
+    return ""; // Materialious's home: your subscriptions' videos, or trending ones when there are none
   } },
   // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
   ai: { name: "NextChat", path: () => "" },
