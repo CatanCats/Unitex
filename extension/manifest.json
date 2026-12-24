@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Unitex Helper",
-  "version": "1.23.1",
+  "version": "1.24.0",
   "description": "Lets Unitex show results from Google, Bing, Brave, Mojeek and Yandex, live news from Google News, Bing News, Yahoo News and news websites, products from stores, and apps from Google Play, Steam, F-Droid, Flathub and the Microsoft Store, music from YouTube Music, translations, and prices for price tracking, by loading their pages in your own browser.",
   "permissions": [
     "declarativeNetRequestWithHostAccess"
@@ -125,6 +125,15 @@
     "https://www.polygon.com/*",
     "https://www.premiumtimesng.com/*",
     "https://www.propublica.org/*",
+    "https://declassifiedaus.org/*",
+    "https://freedom.press/*",
+    "https://theintercept.com/*",
+    "https://theklaxon.com.au/*",
+    "https://theshot.net.au/*",
+    "https://www.bellingcat.com/*",
+    "https://www.icij.org/*",
+    "https://www.occrp.org/*",
+    "https://www.thejuicemedia.com/*",
     "https://www.quantamagazine.org/*",
     "https://www.rnz.co.nz/*",
     "https://www.rollingstone.com/*",

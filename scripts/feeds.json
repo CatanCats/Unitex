@@ -336,6 +336,61 @@
       }
     ]
   },
+  "corruption": {
+    "name": "Corruption",
+    "feeds": [
+      {
+        "source": "Freedom of the Press Foundation",
+        "region": "US",
+        "url": "https://freedom.press/issues/feed/"
+      },
+      {
+        "source": "The Juice Media",
+        "region": "Australia",
+        "url": "https://www.thejuicemedia.com/feed/"
+      },
+      {
+        "source": "The Shot",
+        "region": "Australia",
+        "url": "https://theshot.net.au/feed/"
+      },
+      {
+        "source": "The Klaxon",
+        "region": "Australia",
+        "url": "https://theklaxon.com.au/feed/"
+      },
+      {
+        "source": "Declassified Australia",
+        "region": "Australia",
+        "url": "https://declassifiedaus.org/feed/"
+      },
+      {
+        "source": "OCCRP",
+        "region": "Global",
+        "url": "https://www.occrp.org/en/feed"
+      },
+      {
+        "source": "ICIJ",
+        "region": "Global",
+        "url": "https://www.icij.org/feed/"
+      },
+      {
+        "source": "Bellingcat",
+        "region": "Global",
+        "url": "https://www.bellingcat.com/feed/"
+      },
+      {
+        "source": "The Intercept",
+        "region": "US",
+        "url": "https://theintercept.com/feed/?rss"
+      },
+      {
+        "source": "ProPublica",
+        "region": "US",
+        "url": "https://www.propublica.org/feeds/propublica/main"
+      }
+    ]
+  },
   "business": {
     "name": "Business",
     "feeds": [

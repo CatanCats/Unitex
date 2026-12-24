@@ -13,6 +13,9 @@ const gnParams = () => { const [hl, gl] = GN[regionId] || GN["*"]; return `hl=${
 const NEWS_SECTIONS = [
   { id: "top", name: "Top", google: "", bing: "top stories", yahoo: "https://www.yahoo.com/news/rss", gdelt: "(world OR breaking OR news)", reddit: "worldnews+news", feeds: "top" },
   { id: "world", name: "World", google: "WORLD", bing: "world news", yahoo: "https://www.yahoo.com/news/rss/world", gdelt: "(world OR international)", reddit: "worldnews", feeds: "world" },
+  // Corruption, leaks and press freedom, only from the websites that dig them up (no news engines). They publish
+  // slowly, so their stories stay for 90 days and every website's newest comes before anyone's second.
+  { id: "corruption", name: "Corruption", feeds: "corruption", only: true, days: 90 },
   { id: "business", name: "Business", google: "BUSINESS", bing: "business news", yahoo: "https://finance.yahoo.com/news/rssindex", gdelt: "(business OR economy OR markets)", reddit: "business+economics", feeds: "business" },
   { id: "tech", name: "Tech", google: "TECHNOLOGY", bing: "technology news", yahoo: "https://www.yahoo.com/tech/rss", gdelt: "technology", reddit: "technology", hn: true, feeds: "tech" },
   { id: "science", name: "Science", google: "SCIENCE", bing: "science news", yahoo: "https://www.yahoo.com/news/rss/science", gdelt: "science", reddit: "science", feeds: "science" },
@@ -46,6 +49,8 @@ function parseFeed(xml, via, fallbackSource) {
     }
     // Bing wraps links: bing.com/news/apiclick.aspx?url=<the article>
     try { const u = new URL(link); if (u.hostname.endsWith("bing.com") && u.searchParams.get("url")) link = u.searchParams.get("url"); } catch {}
+    // The Juice Media's titles share their first half, which would read as one story (storyKey drops what's after "|").
+    title = title.replace(/^(Honest Government Ad)\s*\|\s*/i, "$1: ");
     const srcEl = n.getElementsByTagName("source")[0];
     const outlet = xmlText(n, "News:Source") || srcEl?.textContent.trim() || fallbackSource;
     if (outlet && title.endsWith(" - " + outlet)) title = title.slice(0, -outlet.length - 3);
@@ -120,7 +125,7 @@ async function outletFeeds(section) {
   const pick = cid => (feedConfig[cid]?.feeds || []).filter(f => !f.aggregator);
   // Top takes a few websites from every section.
   const cap = helperVersion() ? Infinity : 14; // without the helper every read goes through the relays
-  if (section.feeds === "top") return Object.keys(feedConfig).flatMap(cid => pick(cid).slice(0, cid === "world" ? 8 : 2)).slice(0, cap);
+  if (section.feeds === "top") return Object.keys(feedConfig).flatMap(cid => pick(cid).slice(0, cid === "world" ? 8 : cid === "corruption" && helperVersion() ? 20 : 2)).slice(0, cap);
   return pick(section.feeds).slice(0, cap);
 }
 
@@ -131,11 +136,13 @@ const gdeltTurn = () => { const wait = Math.max(0, gdeltNext - Date.now()); gdel
 async function newsSourcesFor(section) {
   const out = [];
   {
+    if (!section.only) {
     const g = section.googleSearch ? `https://news.google.com/rss/search?q=${encodeURIComponent(section.googleSearch)}&${gnParams()}`
       : section.google ? `https://news.google.com/rss/headlines/section/topic/${section.google}?${gnParams()}` : `https://news.google.com/rss?${gnParams()}`;
     out.push({ name: "Google News", run: () => viaHelper(g, "Google News") });
     out.push({ name: "Bing News", run: () => viaHelper(`https://www.bing.com/news/search?q=${encodeURIComponent(section.bing)}&format=rss`, "Bing News") });
     if (section.yahoo) out.push({ name: "Yahoo News", run: () => viaHelper(section.yahoo, "Yahoo News") });
+    }
     for (const f of await outletFeeds(section)) {
       if (f.region === "Community") {
         // Lemmy, Tildes, Mastodon, Slashdot…: the story is the article they link to, found by the community.
@@ -148,6 +155,7 @@ async function newsSourcesFor(section) {
       out.push({ name: f.source, outlet: true, run: () => viaHelper(f.url, f.source, f.source).then(list => list.map(i => ({ ...i, source: f.source, region: f.region, own: [f.source] }))) });
     }
   }
+  if (section.only) return out;
   // These let other websites read them, so they work with or without the helper.
   out.push({ name: "GDELT", run: async () => {
     await gdeltTurn();
@@ -177,7 +185,7 @@ async function newsSourcesFor(section) {
 
 // Same story, any language: letters and numbers only, without " | Outlet" or " - Live updates" endings.
 const storyKey = t => t.replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/, "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim().slice(0, 70);
-function mergeStories(lists) {
+function mergeStories(lists, section = {}) {
   const byKey = new Map();
   for (const s of lists.flat()) {
     if (!s?.title) continue;
@@ -197,7 +205,13 @@ function mergeStories(lists) {
   // Fresh first; a story many sources carry rises, but a day-old one doesn't beat this hour's news.
   const now = Date.now() / 1000;
   const score = s => Math.exp(-(now - (s.published || now - 6 * 3600)) / (12 * 3600)) * (1 + 0.3 * (s.via.length - 1));
-  const all = [...byKey.values()].filter(s => (!s.published || now - s.published < 48 * 3600) && !newsBlocked(s)).sort((a, b) => score(b) - score(a));
+  const all = [...byKey.values()].filter(s => (!s.published || now - s.published < (section.days || 2) * 86400) && !newsBlocked(s)).sort((a, b) => score(b) - score(a));
+  if (section.only) {
+    const nth = {}, round = new Map();
+    all.sort((a, b) => (b.published || 0) - (a.published || 0));
+    for (const s of all) round.set(s, nth[s.source] = (nth[s.source] || 0) + 1);
+    return all.sort((a, b) => round.get(a) - round.get(b)); // (each round stays newest first)
+  }
   const per = {}, first = [], later = [];
   for (const s of all) ((per[s.source] = (per[s.source] || 0) + 1) <= 4 ? first : later).push(s);
   return [...first, ...later];
@@ -229,9 +243,9 @@ async function loadSection(section, onPartial) {
   }, err => report.push({ name: src.name, outlet: src.outlet, err: err.message })).finally(() => {
     pending--;
     // Show stories as they arrive instead of waiting for the slowest website.
-    onPartial?.(withUnitex(section, mergeStories(lists)), report, pending);
+    onPartial?.(withUnitex(section, mergeStories(lists, section)), report, pending);
   })));
-  const result = { at: Date.now(), stories: withUnitex(section, mergeStories(lists)), report };
+  const result = { at: Date.now(), stories: withUnitex(section, mergeStories(lists, section)), report };
   const had = liveCache.get(section.id);
   if (!result.stories.length && had?.stories.length) return had; // offline or every source failed: keep what was there
   liveCache.set(section.id, result);

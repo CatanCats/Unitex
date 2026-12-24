@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.23.1";
+const HELPER_LATEST = "1.24.0";
 const HELPER_CHANGES = {
+  "1.24.0": "News about corruption and press freedom: Freedom of the Press Foundation, The Juice Media, The Shot, The Klaxon, Declassified Australia, OCCRP, ICIJ, Bellingcat and The Intercept.",
   "1.23.1": "Smaller: Lingva's bundled translation server is gone (Translate uses Google, Bing or your own LibreTranslate).",
   "1.23.0": "Translate: Bing Translator, and a LibreTranslate running on your own computer.",
   "1.22.1": "Fixes \"Cannot load extension with file or directory name _app\" when loading the helper in Chrome.",
