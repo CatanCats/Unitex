@@ -1451,10 +1451,16 @@ function fitFrame(frame) {
   frame.fitting = true;
   const fit = () => {
     if (!frame.dataset.fit) return;
-    // The shop's layout, or what Flathub's <main> holds (<main> itself stretches to fill the frame, so measuring it
-    // would only ever grow).
-    const d = frame.contentDocument, main = d?.querySelector("vsf-layout") || d?.querySelector("main > :last-child") || d?.body;
-    if (main) frame.style.height = Math.max(400, Math.ceil(main.getBoundingClientRect().bottom + (d.defaultView?.scrollY || 0)) + 24) + "px";
+    // The shop's layout, or what Flathub's <main> holds plus its footer (<main> itself stretches to fill the frame, so
+    // measuring it would only ever grow).
+    const d = frame.contentDocument, shop = d?.querySelector("vsf-layout"), main = d?.querySelector("main");
+    const parts = shop ? [shop] : main?.children.length ? [...main.children] : d?.body ? [d.body] : [];
+    if (!parts.length) return;
+    let h = Math.max(...parts.map(n => n.getBoundingClientRect().bottom)) + (d.defaultView?.scrollY || 0);
+    const foot = !shop && main && [...d.querySelectorAll("footer")].find(n => !main.contains(n));
+    if (foot) h += foot.offsetHeight + (parseFloat(d.defaultView.getComputedStyle(foot).marginTop) || 0);
+    h = Math.max(400, Math.ceil(h) + (foot ? 0 : 24)) + "px";
+    if (frame.style.height !== h) frame.style.height = h;
   };
   frame.addEventListener("load", () => {
     fit();
@@ -1483,6 +1489,9 @@ async function showFrontend(app, q) {
   let reload = false;
   const hero = shopHero(app, q, cur());
   document.body.classList.toggle("start-hero-on", !!hero);
+  // The shop and Apps are always part of the page (one page, one scroll bar), not a page in a box.
+  const fit = !!hero || app === "shop" || app === "appstore";
+  document.body.classList.toggle("frontend-fit", fit);
   const li = (...kids) => el("li", { className: "frontend-li" }, ...withSide(hero, ...kids));
   if (f.prepare) {
     const id = ++runId, c = cur();
@@ -1514,8 +1523,6 @@ async function showFrontend(app, q) {
   frame.parentElement?.querySelector(":scope > .shop-blocked")?.remove();
   const note = f.prepare ? shopProblemNote() : null;
   if (note) frame.before(note);
-  // The shop and Apps are always part of the page like that (one page, one scroll bar), not a page in a box.
-  const fit = !!hero || app === "shop" || app === "appstore";
   frame.dataset.fit = fit ? "1" : "";
   if (fit) fitFrame(frame);
   if (reload || frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }

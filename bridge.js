@@ -201,6 +201,13 @@
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "html.unitex-fit{overflow-y:hidden!important}" }));
     const fitted = () => { try { document.documentElement.classList.toggle("unitex-fit", window.frameElement?.dataset.fit === "1"); } catch {} };
     fitted(); setInterval(fitted, 1000);
+    // Opening another of its pages (a product, an app) starts at the top, which is now Unitex's page to scroll.
+    const push = history.pushState, page = () => location.pathname.split(";")[0];
+    history.pushState = function (...a) {
+      const was = page(), out = push.apply(this, a);
+      try { if (page() !== was && window.frameElement?.dataset.fit === "1") { const top = window.frameElement.getBoundingClientRect().top + parent.scrollY - 80; if (parent.scrollY > top) parent.scrollTo(0, Math.max(0, top)); } } catch {}
+      return out;
+    };
   }
   // Videos (Materialious, Beer CSS) in Unitex's colours and font, so it reads as Unitex's own page.
   if (app === "youtube" && window.top !== window) {
@@ -244,5 +251,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=148" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=149" }));
 })();
