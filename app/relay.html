@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Unitex app</title>
+<!-- Inside the Unitex app, out of sight: takes the requests that Unitex sends from your normal browser (applink.js),
+     hands them to the app's own copy of Unitex Helper (extension/, unchanged) and gives the answers back. -->
+<script>
+(() => {
+  const key = new URLSearchParams(location.search).get("k") || "";
+  const post = (path, body) => fetch(`/app/${path}?k=${key}`, { method: "POST", body: JSON.stringify(body) });
+  const waiting = new Map();
+  addEventListener("message", e => {
+    if (e.source !== window || e.data?.type !== "unitex-helper-result" || !waiting.has(e.data.id)) return;
+    waiting.get(e.data.id)(e.data);
+  });
+  async function run(job) {
+    const res = await new Promise(done => {
+      const timer = setTimeout(() => done({ error: "the helper didn't answer" }), 40000);
+      waiting.set(job.id, r => { clearTimeout(timer); done(r); });
+      postMessage({ ...job.msg, type: "unitex-helper-fetch", id: job.id }, location.origin);
+    });
+    waiting.delete(job.id);
+    const { type, id, ...rest } = res;
+    await post("done", { id: job.id, res: rest }).catch(() => {});
+  }
+  (async function loop() {
+    for (;;) {
+      try { for (const job of await (await fetch(`/app/next?k=${key}`)).json()) run(job); }
+      catch { await new Promise(r => setTimeout(r, 1000)); }
+    }
+  })();
+})();
+</script>

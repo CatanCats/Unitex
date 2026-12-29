@@ -1,0 +1,4 @@
+<resources>
+  <color name="brand">#5b5bd6</color>
+  <style name="Unitex" parent="android:Theme.DeviceDefault.DayNight"><item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item></style>
+</resources>

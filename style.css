@@ -2351,3 +2351,22 @@ body.map-full[data-startmap="google"] .rtop { padding-left: 290px; }
 body.map-full[data-startmap="google"] #notice { left: 290px; }
 /* Bing: its links under the map fall below the window's edge instead of making the frame scroll. */
 .map-start[data-map="bing"] .map-layers { bottom: 44px; }
+
+/* The full-screen choice when neither the app nor the extension is there (setupScreen in version.js). */
+html.setup-on, html.setup-on body { overflow: hidden !important; }
+#setup { outline: 0; position: fixed; inset: 0; z-index: 10000; overflow: auto; display: grid; background: var(--bg); color: var(--fg); padding: 24px 16px; box-sizing: border-box; }
+.setup-in { margin: auto; width: min(760px, 100%); text-align: center; }
+.setup-in .logo { margin: 0 auto 14px; }
+.setup-in h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); margin: 0 0 8px; letter-spacing: -.02em; }
+.setup-in p { color: var(--muted); margin: 0 auto 26px; max-width: 52ch; line-height: 1.5; }
+.setup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.setup-big { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 210px; padding: 24px; box-sizing: border-box; border-radius: 24px; text-decoration: none; background: var(--card); color: var(--fg); border: 1px solid var(--border); }
+.setup-big:first-child { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: 0; }
+.setup-big:hover { filter: brightness(1.05); } .setup-big:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.setup-big b { font-size: 1.35rem; } .setup-big > span:last-child { font-size: .92rem; opacity: .85; line-height: 1.45; } .setup-icon { font-size: 2.2rem; line-height: 1; }
+.setup-skip { margin-top: 26px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .78rem; text-decoration: underline; cursor: pointer; padding: 8px 12px; }
+@media (max-width: 620px) { .setup-row { grid-template-columns: 1fr; } .setup-big { min-height: 150px; } }
+/* Phones: the search box gets the room; light/dark is on the home page and in Settings. */
+@media (max-width: 560px) { body.results-page:not(.settings-page) .rtop #theme { display: none; } body.results-page .rtop { gap: 8px; } .rtop .searchbar.compact { padding-left: 10px; min-width: 0; } }
+/* iPhone zooms the page when a smaller field is tapped. */
+@supports (-webkit-touch-callout: none) { select, input, textarea { font-size: 16px !important; } }

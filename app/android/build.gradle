@@ -1,0 +1,22 @@
+// The Unitex app for Android. scripts/build-app.sh puts Unitex (site.zip) and extension/ into src/main/assets first.
+// -Pabi=arm64-v8a | armeabi-v7a | x86_64 picks the phone type, -PappVersion=1.2.3 the version.
+plugins { id "com.android.application" version "9.5.3" }
+def abi = project.findProperty("abi") ?: "arm64-v8a"
+def ver = (project.findProperty("appVersion") ?: "1.0.0").toString()
+def n = ver.tokenize(".")*.toInteger()
+android {
+  namespace "io.github.catancats.unitex"
+  compileSdk { version = release(37) { minorApiLevel = 2 } }
+  defaultConfig { applicationId "io.github.catancats.unitex"; minSdk 26; targetSdk 36; versionName ver; versionCode n[0] * 1000000 + n[1] * 1000 + n[2]; ndk { abiFilters abi } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  buildFeatures { buildConfig true }
+  androidResources { noCompress "zip" }
+  packaging { jniLibs { useLegacyPackaging true } }
+  signingConfigs { release {
+    // The key never goes in the repository: Android only updates an app that's signed with the same one.
+    if (System.getenv("UNITEX_KEYSTORE")) { storeFile file(System.getenv("UNITEX_KEYSTORE")); storePassword System.getenv("UNITEX_KEYSTORE_PASSWORD"); keyAlias "unitex"; keyPassword System.getenv("UNITEX_KEYSTORE_PASSWORD") }
+  } }
+  buildTypes { release { minifyEnabled false; signingConfig System.getenv("UNITEX_KEYSTORE") ? signingConfigs.release : signingConfigs.debug } }
+  lint { checkReleaseBuilds false }
+}
+dependencies { implementation "org.mozilla.geckoview:geckoview-${abi}:162.0.20261218144139" }

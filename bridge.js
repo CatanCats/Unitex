@@ -6,6 +6,8 @@
 (() => {
   "use strict";
   const NEED = "1.19.0";
+  // Unitex is using its app as the helper (applink.js): this front end too.
+  try { if (window.top !== window) window.top.unitexApp?.link(window); } catch {}
   const helper = () => document.documentElement.dataset.unitexHelper || "";
   const older = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
   const ready = () => !!helper() && !older(helper(), NEED);
@@ -251,5 +253,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=149" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=150" }));
 })();

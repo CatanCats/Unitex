@@ -14,3 +14,14 @@ projects/**/dist/
 projects/vendure-storefront/src/unitex/schema.generated.ts
 !projects/vendure-storefront/package-lock.json
 projects/flathub-website/build/
+
+# app build output
+/site.json
+app/electron/site
+app/electron/node_modules
+app/electron/dist/
+app/android/.gradle/
+app/android/build/
+app/android/src/main/assets/
+*.keystore
+dist-app/

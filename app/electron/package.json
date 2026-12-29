@@ -1,0 +1,25 @@
+{
+  "name": "unitex",
+  "productName": "Unitex",
+  "version": "1.0.0",
+  "description": "All of Unitex and Unitex Helper in one app.",
+  "homepage": "https://catancats.github.io/Unitex/",
+  "author": "CatanCats",
+  "main": "main.js",
+  "desktopName": "unitex.desktop",
+  "scripts": { "start": "electron ." },
+  "dependencies": { "adm-zip": "^0.5.16", "electron-updater": "^6.8.11" },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "io.github.catancats.unitex",
+    "files": ["main.js", "server.js", "icon.png"],
+    "extraResources": [{ "from": "site", "to": "site" }],
+    "protocols": [{ "name": "Unitex", "schemes": ["unitex"] }],
+    "publish": [{ "provider": "github", "owner": "CatanCats", "repo": "Unitex" }],
+    "icon": "icon.png",
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "Unitex-Windows.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "mac": { "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "artifactName": "Unitex-Mac-${arch}.${ext}", "category": "public.app-category.utilities", "identity": "-", "hardenedRuntime": false },
+    "linux": { "target": [{ "target": "AppImage", "arch": ["x64", "arm64"] }], "artifactName": "Unitex-Linux-${arch}.${ext}", "category": "Network", "syncDesktopName": true }
+  }
+}

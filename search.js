@@ -769,7 +769,7 @@ const countrySelect = () => {
 // Solve: the site's check opens in a new tab (with your cookies, like the helper uses). When you come back
 // to Unitex, that site is asked again.
 function solveCheck(url) {
-  open(url, "_blank", "noopener");
+  if (!window.unitexApp?.open(url)) open(url, "_blank", "noopener");
   addEventListener("focus", () => { helperCache.delete(url); for (const [k, v] of settleCache) v.p.then(x => { if (x.err) settleCache.delete(k); }); setTimeout(go, 300); }, { once: true });
 }
 
@@ -807,7 +807,7 @@ function renderNotice() {
   // One slim line, like an engine's notice; it can be closed for a day.
   const closedAt = store.get("unitex.notice.closed", 0);
   fill($("notice"),
-    el("span", { textContent: "Partly working: Google, Bing, Brave, Mojeek and Yandex need Unitex Helper." }),
+    el("span", { textContent: "Partly working: Google, Bing, Brave, Mojeek and Yandex need the Unitex app or extension." }),
     el("a", { href: "install.html", textContent: "Install it" }),
     el("button", { type: "button", className: "notice-x", ariaLabel: "Close", textContent: "✕", onclick: () => { store.set("unitex.notice.closed", Date.now()); $("notice").hidden = true; } }));
   $("notice").className = "notice slim";

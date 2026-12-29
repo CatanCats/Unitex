@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install Unitex Helper</title>
+<title>Get Unitex: app or extension</title>
 <meta name="description" content="Unitex Helper lets Unitex show results from Google, Bing, Brave, Mojeek and Yandex, and products from Amazon and eBay, loaded in your own browser.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5bd6'/%3E%3Cpath d='M10 9v9a6 6 0 0 0 12 0V9' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=68">
+<link rel="stylesheet" href="style.css?v=150">
 <style>
   .install { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
   .install h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 8px; letter-spacing: -0.02em; }
@@ -18,93 +18,151 @@
   .status-box { margin: 20px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); font-weight: 600; }
   .status-box.on { border-color: #1f8a4c; }
   .status-box.old { border-color: #e8b04b; background: color-mix(in srgb, #f5c451 14%, var(--card)); }
-  .install .btn-primary { margin-top: 8px; }
+  .install .btn-primary { margin-top: 8px; border: 0; cursor: pointer; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 8px; }
+  .pick a { display: block; padding: 20px; border-radius: 18px; border: 1px solid var(--border); background: var(--card); color: var(--fg) !important; text-decoration: none; }
+  .pick a.on { border: 2px solid var(--accent); padding: 19px; } .pick b { display: block; font-size: 1.15rem; margin-bottom: 4px; } .pick span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+  .install section { scroll-margin-top: 16px; } .install section[hidden] { display: none; }
+  .install details { margin: 10px 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); } .install summary { cursor: pointer; font-weight: 600; }
+  .dls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; } .dls a { padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border); text-decoration: none; font-weight: 600; font-size: .9rem; }
+  .big-dl { display: inline-flex; font-size: 1.05rem !important; padding: 14px 26px !important; }
+  @media (max-width: 620px) { .pick { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main class="install">
   <a class="brand" href="./" style="margin-bottom:24px"><span class="logo" aria-hidden="true">U</span>Unitex</a>
-  <h1>Install Unitex Helper</h1>
-  <p class="hint">Browsers don't let one website read another website's pages, which is how your email and bank stay private from other sites. Unitex Helper is a tiny browser extension that loads search results from Google, Bing, Brave, Mojeek and Yandex (including their image, video, news and shopping pages) and store searches on Amazon, eBay, Walmart, Best Buy, Kogan, Big W, JB Hi-Fi, Argos, Gumtree and other big stores, in your own browser, with your cookies, so Unitex can show them all on one page. It can't load anything else, and only Unitex pages can use it.</p>
-
+  <h1>Get the most out of Unitex</h1>
+  <p class="hint">Browsers don't let one website read another's pages, which keeps your email and bank private. So Unitex needs one of these to read Google, Bing, the shops, jobs, news and videos for you. It happens on your own device: nothing goes through a Unitex server.</p>
   <div id="status" class="status-box">Checking…</div>
 
-  <button type="button" id="get-folder" class="btn-primary" hidden>Download Unitex Helper (folder)</button>
-  <p id="folder-msg" class="hint" hidden></p>
-  <p class="hint" id="zip-line"><a id="get-zip" href="unitex-helper.zip" download>Download Unitex Helper (.zip)</a></p>
+  <nav class="pick" aria-label="Choose">
+    <a href="#app"><b>⬇ The app</b><span>Windows, Mac, Linux, Android. All of Unitex in its own window, and it can be the helper for your browser too.</span></a>
+    <a href="#extension"><b>🧩 The extension</b><span>For Chrome, Edge, Brave, Opera, Vivaldi and Firefox. Unitex stays a website.</span></a>
+  </nav>
 
-  <h2>Chrome, Edge, Brave, Opera, Vivaldi</h2>
-  <ol>
-    <li>Click <strong>Download Unitex Helper (folder)</strong> and pick where to put it (e.g. Documents). Unitex saves a ready folder called <code>unitex-helper</code> there, nothing to unzip. (Browsers without that button: download the zip, right-click it and choose <strong>Extract All…</strong>; Mac: double-click it.)</li>
-    <li>Open that folder and check you can see <code>manifest.json</code>, <code>background.js</code> and <code>content.js</code> in it. That's the folder to pick in step 5. (If you see another <code>unitex-helper</code> folder instead, you downloaded an older zip: pick the inner one.)</li>
-    <li>Open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>).</li>
-    <li>Turn on <strong>Developer mode</strong> (top right; in Edge it's on the left).</li>
-    <li>Click <strong>Load unpacked</strong> and choose the folder that has <code>manifest.json</code> in it.</li>
-    <li>Come back to this page and refresh. The box above turns green.</li>
-  </ol>
+  <section id="app">
+    <h2>The app</h2>
+    <p id="app-ios" class="hint" hidden>Apple doesn't let apps be installed from a website on iPhone and iPad, so there's no Unitex app or extension for them. Unitex works there without one, with fewer sources.</p>
+    <a id="app-main" class="btn-primary big-dl" href="https://github.com/CatanCats/Unitex/releases/latest">Download the app</a>
+    <p id="app-wait" class="hint" hidden>This one is still being built. Try again a little later, or use the extension.</p>
+    <div class="dls" id="app-all" aria-label="Every download"></div>
+    <details data-os="windows"><summary>Windows</summary><ol><li>Open the downloaded <code>Unitex-Windows.exe</code>.</li><li>If Windows says it "protected your PC", choose <strong>More info</strong> › <strong>Run anyway</strong>. It says that about every app without a paid certificate.</li><li>Unitex opens, and updates itself from then on.</li></ol></details>
+    <details data-os="mac"><summary>Mac</summary><ol><li>Open the <code>.dmg</code> and drag Unitex to Applications.</li><li>Open it. The first time macOS refuses: go to <strong>System Settings › Privacy &amp; Security</strong> and choose <strong>Open Anyway</strong>.</li><li>Unitex's pages and helper update themselves. When the app itself has a new version, it tells you.</li></ol></details>
+    <details data-os="linux"><summary>Linux</summary><ol><li>Make the download runnable: right-click › Properties › <strong>Allow running as a program</strong>, or <code>chmod +x Unitex-Linux-*.AppImage</code>.</li><li>Open it. It updates itself.</li></ol></details>
+    <details data-os="android"><summary>Android</summary><ol><li>Open the downloaded <code>Unitex-Android.apk</code>. Android asks once to allow installs from your browser: allow it and go back.</li><li>Choose <strong>Install</strong>. If Play Protect asks, choose <strong>More details › Install anyway</strong>.</li><li>Unitex's pages update themselves. When the app itself has a new version, it offers to install it.</li></ol></details>
+    <h2>Use the app in this browser</h2>
+    <p class="hint">With the app installed and running, Unitex in this browser can use it instead of the extension. Your browser may ask to let Unitex reach apps on this device: choose <strong>Allow</strong>. (Safari doesn't allow it.)</p>
+    <button type="button" id="link-app" class="btn-primary">Connect this browser to the app</button> <a id="open-app" class="btn-ghost" href="unitex://open">Open the app</a>
+    <p id="link-msg" class="hint" role="status" hidden></p>
+  </section>
 
-  <h2>Firefox</h2>
-  <ol>
-    <li>Download and unzip as above.</li>
-    <li>Open <code>about:debugging#/runtime/this-firefox</code> and click <strong>Load Temporary Add-on…</strong>.</li>
-    <li>Choose the <code>manifest.json</code> file inside the extracted folder.</li>
-  </ol>
-  <p class="hint">Firefox removes add-ons loaded this way when it restarts, until Unitex Helper is published on Firefox Add-ons.</p>
+  <section id="extension">
+    <h2>The extension</h2>
+    <p id="ext-phone" class="hint" hidden>Chrome on Android can't have extensions. Use the app, or Firefox for Android.</p>
+    <div data-b="chrome">
+      <button type="button" id="get-folder" class="btn-primary" hidden>Save Unitex Helper</button>
+      <p id="folder-msg" class="hint" role="status" hidden></p>
+      <p class="hint" id="zip-line"><a id="get-zip" href="unitex-helper.zip" download>Download Unitex Helper (.zip)</a></p>
+      <details open><summary>Chrome, Edge, Brave, Opera, Vivaldi</summary>
+      <ol>
+        <li>Click <strong>Save Unitex Helper</strong> and pick where to keep it (e.g. Documents). It makes a folder called <code>unitex-helper</code>. (No such button? Download the zip and extract it.)</li>
+        <li>Open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) and turn on <strong>Developer mode</strong>.</li>
+        <li>Click <strong>Load unpacked</strong> and choose the <code>unitex-helper</code> folder. Had an older one from another folder? Remove it.</li>
+        <li>Come back here and refresh. The box above turns green.</li>
+      </ol>
+      <p class="hint"><strong>It updates itself after that.</strong> When a new version is out, Chrome may ask to let Unitex edit that folder: choose <strong>Allow on every visit</strong> and it won't ask again. With the zip you'd have to update by hand.</p></details>
+    </div>
+    <div data-b="firefox">
+      <a id="get-xpi" class="btn-primary big-dl" href="https://github.com/CatanCats/Unitex/releases/download/firefox/unitex-helper.xpi" hidden>Add to Firefox</a>
+      <details open><summary>Firefox (computer and Android)</summary>
+      <div id="ff-signed" hidden><p>Click <strong>Add to Firefox</strong> and choose <strong>Add</strong>. Firefox updates it by itself.</p>
+        <p>On Android: download it, then in Firefox open <strong>Settings › About Firefox</strong>, tap the Firefox logo five times, go back, choose <strong>Install extension from file</strong> and pick it.</p></div>
+      <div id="ff-unsigned"><p>Firefox only keeps extensions that Mozilla has signed, and this one is waiting for that. Until then, use the app, or load it until Firefox restarts:</p>
+        <ol><li><a href="unitex-helper.zip" download>Download the zip</a> and extract it.</li><li>Open <code>about:debugging#/runtime/this-firefox</code> › <strong>Load Temporary Add-on…</strong></li><li>Choose <code>manifest.json</code> in that folder.</li></ol></div></details>
+    </div>
+    <details><summary>"Manifest file is missing or unreadable"?</summary>
+    <ul class="hint" style="line-height:1.8">
+      <li>Pick the folder that has <code>manifest.json</code> directly in it, not the one around it, and not the <code>.zip</code>.</li>
+      <li>In <strong>OneDrive</strong>? Right-click the folder › <strong>Always keep on this device</strong>, or keep it somewhere else.</li>
+      <li>On a <strong>school or work computer</strong>, extensions may be blocked by the administrator.</li>
+    </ul></details>
+  </section>
 
-  <h2>"Manifest file is missing or unreadable"?</h2>
-  <ul class="hint" style="line-height:1.8">
-    <li>You picked a folder that doesn't directly contain <code>manifest.json</code>. Open the folder you chose: if it only contains another folder, pick that one.</li>
-    <li>You picked the <code>.zip</code> itself, or a folder still inside the zip. Extract it first (right-click → Extract All).</li>
-    <li>The folder is in <strong>OneDrive</strong> and its files are "online-only" (a cloud icon next to them). Right-click the folder → <strong>Always keep on this device</strong>, or extract it somewhere outside OneDrive, such as <code>C:\Users\you\unitex-helper</code>.</li>
-    <li>On a <strong>school or work computer</strong>, IT settings may block Developer mode or unpacked extensions. If the Developer mode switch is greyed out, or Chrome says extensions are blocked by your administrator, it can't be installed on that computer.</li>
-  </ul>
-
-  <h2>Phones</h2>
-  <p class="hint">Mobile Chrome and Safari don't support extensions. On Android, Firefox, Kiwi, Yandex or Edge Canary can load extensions; on iPhone, Unitex works without the helper.</p>
-
-  <h2>What it does, exactly</h2>
-  <p class="hint">The whole extension is three short files you can read in <a href="https://github.com/CatanCats/Unitex/tree/main/extension">extension/</a>. When you search on Unitex, the page asks the helper for each engine's (or store's) result page; the helper fetches it and hands back the HTML; Unitex picks out the results and shows each one with its website and the engines that found it. Nothing is sent anywhere else.</p>
+  <h2>What they do, exactly</h2>
+  <p class="hint">When you search, Unitex asks the helper for each engine's or store's page. The helper loads it on your device, with your cookies, and Unitex picks out the results. Only Unitex's pages can use it, and only for a fixed list of sites. The app has the same helper inside, and answers only on this device. You can read all of it in <a href="https://github.com/CatanCats/Unitex/tree/main/extension">extension/</a> and <a href="https://github.com/CatanCats/Unitex/tree/main/app">app/</a>.</p>
   <p class="hint">Want to check what your browser blocks without it? <a href="test.html">Run the access test</a>.</p>
 </main>
-<script src="version.js?v=136"></script>
+<script src="applink.js?v=150"></script>
+<script src="version.js?v=150"></script>
 <script>
-// The helper straight into a folder (no zip): Chrome, Edge, Brave, Opera and Vivaldi can write into a folder you
-// pick. extension/files.json lists its files (scripts/build-helper.sh). Other browsers get the zip.
-(() => {
-  const btn = document.getElementById("get-folder"), msg = document.getElementById("folder-msg"), zip = document.getElementById("get-zip");
-  if (!window.showDirectoryPicker) { zip.className = "btn-primary"; return; }
-  btn.hidden = false; zip.textContent = "or download it as a .zip";
-  const say = t => { msg.hidden = !t; msg.textContent = t; };
+const $ = id => document.getElementById(id), ua = navigator.userAgent;
+const os = isIOS ? "ios" : /android/i.test(ua) ? "android" : /windows/i.test(ua) ? "windows" : /mac/i.test(ua) ? "mac" : "linux";
+
+// ---------- the app ----------
+const APPS = [["windows", "Windows", "Unitex-Windows.exe"], ["mac", "Mac (Apple chip)", "Unitex-Mac-arm64.dmg"], ["mac", "Mac (Intel)", "Unitex-Mac-x64.dmg"], ["linux", "Linux", "Unitex-Linux-x86_64.AppImage"],
+  ["linux", "Linux (ARM)", "Unitex-Linux-arm64.AppImage"], ["android", "Android", "Unitex-Android.apk"], ["android", "Android (older, 32-bit)", "Unitex-Android-32bit.apk"]];
+const REPO = "CatanCats/Unitex", at = f => `https://github.com/${REPO}/releases/latest/download/${f}`;
+$("app-ios").hidden = os !== "ios"; $("app-main").hidden = os === "ios";
+document.querySelector(`details[data-os="${os}"]`)?.setAttribute("open", "");
+function showApps(have) { // have: the files in the newest release, or null when GitHub didn't say
+  const ok = f => !have || have.has(f), mine = APPS.find(a => a[0] === os);
+  if (mine) { $("app-main").textContent = `Download for ${mine[1]}`; $("app-main").href = at(mine[2]); $("app-main").hidden = !ok(mine[2]); $("app-wait").hidden = ok(mine[2]); }
+  $("app-all").replaceChildren(...APPS.filter(a => ok(a[2])).map(a => Object.assign(document.createElement("a"), { href: at(a[2]), textContent: a[1] })));
+}
+showApps(null);
+const release = tag => fetch(`https://api.github.com/repos/${REPO}/releases/${tag}`).then(async r => r.status === 404 ? new Set() : r.ok ? new Set((await r.json()).assets.map(a => a.name)) : null).catch(() => null);
+release("latest").then(showApps);
+
+$("link-app").onclick = async () => {
+  const say = t => { $("link-msg").hidden = false; $("link-msg").textContent = t; };
+  say("Looking for the app… (allow it if your browser asks)");
+  const i = await window.unitexApp.find();
+  if (i) { say(`Connected to Unitex app ${i.app}.`); setTimeout(() => location.reload(), 700); }
+  else say("The app didn't answer. Open it first, and check that Unitex is allowed to reach apps on this device (the icon left of the address).");
+};
+
+// ---------- the extension ----------
+$("ext-phone").hidden = !(os === "android" && !isFirefox);
+{ const box = $("extension"), ff = box.querySelector('[data-b="firefox"]'), cr = box.querySelector('[data-b="chrome"]');
+  if (isFirefox) { cr.before(ff); cr.querySelector("details").removeAttribute("open"); } else ff.querySelector("details").removeAttribute("open"); }
+release("tags/firefox").then(have => { const s = !!have?.has("unitex-helper.xpi"); $("get-xpi").hidden = !s; $("ff-signed").hidden = !s; $("ff-unsigned").hidden = s; });
+if (!window.showDirectoryPicker) $("get-zip").className = "btn-primary";
+else {
+  const btn = $("get-folder"), msg = $("folder-msg"), say = t => { msg.hidden = !t; msg.textContent = t; };
+  btn.hidden = false; $("get-zip").textContent = "or download it as a .zip (updates by hand)";
   btn.onclick = async () => {
     let root;
     try { root = await showDirectoryPicker({ id: "unitex-helper", mode: "readwrite", startIn: "documents" }); } catch { return; }
     btn.disabled = true;
     try {
-      const files = await (await fetch("extension/files.json", { cache: "no-store" })).json();
-      const top = await root.getDirectoryHandle("unitex-helper", { create: true });
-      let n = 0;
-      for (const path of files) {
-        say(`Saving ${++n} of ${files.length}: ${path}`);
-        const parts = path.split("/"), name = parts.pop();
-        let dir = top; for (const d of parts) dir = await dir.getDirectoryHandle(d, { create: true });
-        const res = await fetch("extension/" + path.split("/").map(encodeURIComponent).join("/"), { cache: "no-store" });
-        if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-        const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
-        await w.write(await res.blob()); await w.close();
-      }
-      say(`Done: the "unitex-helper" folder is in "${root.name}". Now do steps 3 to 5 below and pick that folder.`);
-    } catch (e) { say(`Couldn't save the folder (${e.message || e}). Download the .zip instead.`); }
+      // The helper's own folder was picked (updating an older one), else a new folder in the one picked.
+      const own = await root.getFileHandle("manifest.json").then(async h => /Unitex Helper/.test(await (await h.getFile()).text()), () => false);
+      const dir = own ? root : await root.getDirectoryHandle("unitex-helper", { create: true });
+      await saveHelper(dir, say); await helperFolder.set(dir);
+      say(helperInstalled() && !inApp() ? "Saved. Now open your extensions page: if Unitex Helper is loaded from this folder, click ↻ on it. If it's from another folder, remove it and choose Load unpacked with this one. Then refresh this page."
+        : `Saved: "unitex-helper"${own ? "" : ` is in "${root.name}"`}. Now do steps 2 to 4 below.`);
+    } catch (e) { say(`Couldn't save it (${e.message || e}). Download the .zip instead.`); }
     btn.disabled = false;
   };
-})();
-const v = helperInstalled();
-const box = document.getElementById("status");
-box.textContent = !v ? `Unitex Helper isn't installed in this browser yet. The latest version is ${HELPER_LATEST}.`
-  : helperOutdated() ? `Unitex Helper ${v} is installed, but it's out of date: the latest is ${HELPER_LATEST}. ${helperWhatsNew().join(" ")} Download the zip below, extract it over your old folder, then click ↻ reload on Unitex Helper in your extensions page.`
-  : `Unitex Helper ${v} is installed, up to date and working on this browser.`;
-box.classList.toggle("on", !!v && !helperOutdated());
-box.classList.toggle("old", helperOutdated());
+}
+
+// ---------- what's installed ----------
+function status() {
+  const v = helperInstalled(), box = $("status"), old = helperOutdated();
+  box.textContent = !v ? "Neither is set up in this browser yet."
+    : inApp() ? (old ? "A new version of the Unitex app is ready below." : "The Unitex app is connected and up to date.")
+    : old ? `Unitex Helper ${v} is installed. The latest is ${HELPER_LATEST}: ${helperWhatsNew().join(" ")}`
+    : `Unitex Helper ${v} is installed, up to date and working in this browser.`;
+  if (old && !inApp() && !versionLess(v, HELPER_SELF_UPDATES)) box.append(" ", Object.assign(document.createElement("button"), { type: "button", className: "btn-primary", textContent: "Update now", async onclick() {
+    this.disabled = true; if (!await updateHelper(true, m => { this.textContent = m; }).catch(() => false)) { this.replaceWith("Unitex doesn't know the helper's folder: save it again below."); location.hash = "extension"; } } }));
+  box.classList.toggle("on", !!v && !old); box.classList.toggle("old", old);
+}
+status();
+addEventListener("unitex-app-missing", () => { $("status").textContent = "This browser uses the Unitex app, but it isn't running. Open it below."; $("status").className = "status-box old"; });
+const mark = () => { for (const a of document.querySelectorAll(".pick a")) a.classList.toggle("on", a.getAttribute("href") === location.hash); };
+addEventListener("hashchange", mark); mark();
 </script>
-<script src="admin.js?v=149"></script>
+<script src="admin.js?v=150"></script>
 </body>
 </html>

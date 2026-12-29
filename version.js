@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.24.0";
+const HELPER_LATEST = "1.25.0";
 const HELPER_CHANGES = {
+  "1.25.0": "Updates itself from now on: Unitex saves the new version into the helper's folder and restarts it.",
   "1.24.0": "News about corruption and press freedom: Freedom of the Press Foundation, The Juice Media, The Shot, The Klaxon, Declassified Australia, OCCRP, ICIJ, Bellingcat and The Intercept.",
   "1.23.1": "Smaller: Lingva's bundled translation server is gone (Translate uses Google, Bing or your own LibreTranslate).",
   "1.23.0": "Translate: Bing Translator, and a LibreTranslate running on your own computer.",
@@ -42,9 +43,57 @@ const helperOutdated = () => !!helperInstalled() && versionLess(helperInstalled(
 // What's new between the installed version and the latest.
 const helperWhatsNew = () => Object.entries(HELPER_CHANGES).filter(([v]) => versionLess(helperInstalled(), v)).map(([v, t]) => `${v}: ${t}`);
 
+// ---------- the helper updating itself ----------
+// Chrome only updates extensions from its store by itself, but it lets a website save files into a folder you picked.
+// install.html saved the helper into one and remembers it, so Unitex writes the new version there and tells the helper
+// to start again from it. Chrome asks once ("Allow on every visit"). Firefox updates its signed helper itself.
+const HELPER_SELF_UPDATES = "1.25.0"; // the first helper that can start itself again
+const inApp = () => !!document.documentElement.dataset.unitexApp || location.origin === "http://localhost:8766";
+const isFirefox = /firefox/i.test(navigator.userAgent), isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const helperFolder = {
+  db: () => new Promise((ok, no) => { const r = indexedDB.open("unitex-helper", 1); r.onupgradeneeded = () => r.result.createObjectStore("folder"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }),
+  async get() { try { const db = await this.db(); return await new Promise(ok => { const r = db.transaction("folder").objectStore("folder").get("dir"); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch { return null; } },
+  async set(dir) { const db = await this.db(); await new Promise((ok, no) => { const t = db.transaction("folder", "readwrite"); t.objectStore("folder").put(dir, "dir"); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
+};
+// Saves the newest helper into dir: only the files that changed, and manifest.json last. say(text) shows progress.
+async function saveHelper(dir, say = () => {}) {
+  const grab = async p => { const r = await fetch("extension/" + p.split("/").map(encodeURIComponent).join("/"), { cache: "no-store" }); if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.blob(); };
+  const files = JSON.parse(await (await grab("files.json")).text());
+  let had = {}; try { had = JSON.parse(await (await (await dir.getFileHandle("files.json")).getFile()).text()); } catch {}
+  const write = async (path, blob) => {
+    const parts = path.split("/"), name = parts.pop();
+    let d = dir; for (const x of parts) d = await d.getDirectoryHandle(x, { create: true });
+    const w = await (await d.getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close();
+  };
+  const todo = Object.keys(files).filter(p => files[p] !== had[p]).sort((a, b) => (a === "manifest.json") - (b === "manifest.json"));
+  let n = 0;
+  for (const p of todo) { say(`Saving ${++n} of ${todo.length}: ${p}`); await write(p, await grab(p)); }
+  await write("files.json", new Blob([JSON.stringify(files)]));
+}
+// Updates the installed helper. ask: a click is behind it, so Chrome may ask for the folder. Returns true if it worked.
+async function updateHelper(ask, say) {
+  const dir = await helperFolder.get();
+  if (!dir || versionLess(helperInstalled(), HELPER_SELF_UPDATES)) return false;
+  let ok = await dir.queryPermission({ mode: "readwrite" });
+  if (ok === "prompt" && ask) ok = await dir.requestPermission({ mode: "readwrite" });
+  if (ok !== "granted") return false;
+  // The folder is the one that's loaded: it holds the version that's running.
+  const v = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text()).version;
+  if (v !== HELPER_LATEST) await saveHelper(dir, say);
+  window.postMessage({ type: "unitex-helper-fetch", id: "reload", reload: true }, location.origin);
+  await new Promise(r => setTimeout(r, 1500));
+  location.reload();
+  return true;
+}
+if (helperOutdated() && !inApp() && window.top === window) {
+  // Once per tab and version, so a folder that isn't the loaded one can't reload the page for ever.
+  const once = "unitex.helperUpdate." + HELPER_LATEST;
+  try { if (!sessionStorage.getItem(once)) { sessionStorage.setItem(once, "1"); updateHelper(false).catch(() => {}); } } catch {}
+}
+
 // One small line, not a panel: "Unitex Helper 1.18.0 is ready · Update · ✕". Closing it hides it until the next helper version.
 const helperUpdateKey = "unitex.helperUpdate.dismissed";
-const helperUpdateDismissed = () => { try { return localStorage.getItem(helperUpdateKey) === HELPER_LATEST; } catch { return false; } };
+const helperUpdateDismissed = () => { if (isFirefox && !inApp() && !versionLess(helperInstalled(), HELPER_SELF_UPDATES)) return true; try { return localStorage.getItem(helperUpdateKey) === HELPER_LATEST; } catch { return false; } };
 function helperUpdateBanner() {
   const box = document.createElement("section");
   box.className = "notice slim update";
@@ -52,8 +101,10 @@ function helperUpdateBanner() {
   const t = document.createElement("span");
   t.textContent = `Unitex Helper ${HELPER_LATEST} is ready (you have ${helperInstalled()}).`;
   const a = document.createElement("a");
-  a.href = "install.html";
+  a.href = inApp() ? "install.html#app" : "install.html#extension";
   a.textContent = "Update";
+  if (inApp()) t.textContent = "A new version of the Unitex app is ready.";
+  else a.onclick = e => { e.preventDefault(); a.textContent = "Updating…"; updateHelper(true, m => { t.textContent = m; }).then(ok => { if (!ok) location.href = a.href; }, () => { location.href = a.href; }); };
   a.title = helperWhatsNew().join(" ");
   const x = document.createElement("button");
   x.type = "button";
@@ -64,4 +115,46 @@ function helperUpdateBanner() {
   x.onclick = () => { try { localStorage.setItem(helperUpdateKey, HELPER_LATEST); } catch {} box.hidden = true; };
   box.append(t, a, x);
   return box;
+}
+
+// ---------- the full-screen choice ----------
+// Without the app or the extension (or with one too old to update itself), Unitex opens on this: install the app,
+// install the extension, or go on without. "Continue anyway" is remembered for a day. Not on iPhone and iPad, where
+// neither can be installed.
+function setupScreen(kind) {
+  if (document.getElementById("setup")) return;
+  const mk = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
+  const big = (icon, title, text, href, onclick) => mk("a", { className: "setup-big", href, ...(onclick ? { onclick } : {}) }, mk("span", { className: "setup-icon", ariaHidden: "true", textContent: icon }), mk("b", { textContent: title }), mk("span", { textContent: text }));
+  const android = /android/i.test(navigator.userAgent);
+  const T = {
+    none: ["Set up Unitex", "Browsers don't let a website read Google, shops or news by itself. Pick one of these and Unitex can."],
+    old: ["Update Unitex Helper", `You have ${helperInstalled()}, which can't update itself. Do this once more and it will from then on.`],
+    app: ["Open the Unitex app", "Unitex uses the app on this device, and it isn't running right now."],
+  }[kind];
+  const wait = () => { const t = setInterval(async () => { if (await window.unitexApp.find()) { clearInterval(t); location.reload(); } }, 2500); };
+  const box = mk("section", { id: "setup", tabIndex: -1, role: "dialog", ariaModal: "true", ariaLabel: T[0] },
+    mk("div", { className: "setup-in" },
+      mk("span", { className: "logo", ariaHidden: "true", textContent: "U" }), mk("h1", { textContent: T[0] }), mk("p", { textContent: T[1] }),
+      mk("div", { className: "setup-row" },
+        kind === "app" ? big("▶", "Open the app", "This page carries on once it's running.", "unitex://open", wait) : big("⬇", "Install the app", "Windows, Mac, Linux and Android. Unitex in its own window, and in your browser.", "install.html#app"),
+        big("🧩", kind === "old" ? "Update the extension" : "Install the extension", android ? "For Firefox on Android." : "Chrome, Edge, Brave, Opera, Vivaldi and Firefox.", "install.html#extension", kind === "app" ? () => window.unitexApp.forget() : null)),
+      mk("button", { type: "button", className: "setup-skip", textContent: "Continue anyway", onclick() {
+        if (kind === "app") { try { sessionStorage.setItem("unitex.app.skip", "1"); } catch {} location.reload(); return; }
+        try { localStorage.setItem("unitex.setup.later", String(Date.now())); } catch {}
+        box.remove(); document.documentElement.classList.remove("setup-on");
+      } })));
+  document.documentElement.classList.add("setup-on");
+  document.body.append(box);
+  box.focus({ preventScroll: true });
+}
+if (document.documentElement.hasAttribute("data-setup") && window.top === window && !isIOS) {
+  addEventListener("unitex-app-missing", () => setupScreen("app"));
+  if (window.unitexApp?.running === false) setupScreen("app");
+  let later = 0; try { later = +localStorage.getItem("unitex.setup.later") || 0; } catch {}
+  const kind = !helperInstalled() ? "none" : versionLess(helperInstalled(), HELPER_SELF_UPDATES) && !inApp() ? "old" : "";
+  if (kind && Date.now() - later > 86400000) {
+    // Just sent here by the app: it's being looked for, so wait for the answer first.
+    if (kind === "none" && window.unitexApp?.ready) window.unitexApp.ready.then(i => { if (!i) setupScreen("none"); });
+    else setupScreen(kind);
+  }
 }

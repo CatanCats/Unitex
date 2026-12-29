@@ -75,12 +75,15 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
   // binary body (base64), answered with status, headers and the body (base64), for their own hosts only.
   if (msg.beatbump) { beatbumpRequest(msg.beatbump).then(reply, err => reply({ error: String(err) })); return true; }
   if (msg.request) { frontEndRequest(msg.request).then(reply, err => reply({ error: String(err) })); return true; }
+  // Unitex has just saved a newer version over this helper's own folder (version.js): start again from it.
+  if (msg.reload) { reply({ status: 200 }); setTimeout(() => api.runtime.reload(), 200); return; }
   let url;
   try { url = new URL(msg.url); } catch { reply({ error: "bad url" }); return; }
   // Microsoft Rewards: the search you just made, opened on bing.com in a tab of its own, in front for a few
   // seconds so Bing's page is really seen (its counting only runs on a visible page), then back to Unitex and
   // closed. Only Bing searches. Replies once Bing's page has loaded, with the address it ended on.
   if (msg.bingTab) {
+    if (!api.tabs?.create) { reply({ error: "the app can't open it (use the browser extension for Rewards)" }); return; }
     if (url.origin !== "https://www.bing.com" || url.pathname !== "/search") { reply({ error: "not allowed" }); return; }
     const back = sender.tab?.id;
     api.tabs.create({ url: url.href, active: true, ...(back != null ? { openerTabId: back } : {}) }, tab => {

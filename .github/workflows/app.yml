@@ -1,0 +1,150 @@
+# Builds the Unitex app (app/) and what it updates itself from:
+#   release "site"     site.zip + site.json: every push. Installed apps fetch it, so they always have the newest Unitex.
+#   release "v1.0.N"   the apps themselves: only when app/ or extension/ changed.
+#   release "firefox"  the signed Firefox extension + updates.json, once Mozilla's keys are there.
+# Secrets (Settings > Secrets and variables > Actions); without them that part is skipped:
+#   UNITEX_KEYSTORE_BASE64, UNITEX_KEYSTORE_PASSWORD   the Android signing key
+#   AMO_KEY, AMO_SECRET                                https://addons.mozilla.org/developers/addon/api/key/
+name: App
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: app }
+permissions: { contents: read }
+env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    outputs: { version: "${{ steps.v.outputs.version }}", build: "${{ steps.v.outputs.build }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: "blob:none", sparse-checkout-cone-mode: false, sparse-checkout: "/*\n!/projects/" }
+      - id: v
+        run: |
+          V=1.0.$(git rev-list --count HEAD -- app extension .github/workflows/app.yml)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          gh release view "v$V" >/dev/null 2>&1 && echo "build=no" >> "$GITHUB_OUTPUT" || echo "build=yes" >> "$GITHUB_OUTPUT"
+      - run: sh scripts/build-app.sh
+      - run: |
+          gh release view site >/dev/null 2>&1 || gh release create site --prerelease --title "Unitex's pages, for the app" --notes "The installed Unitex app updates itself from these files. To get the app, see https://catancats.github.io/Unitex/install.html#app"
+          gh release upload site dist-app/site.zip --clobber && gh release upload site dist-app/site.json --clobber
+      - uses: actions/upload-artifact@v4
+        if: steps.v.outputs.build == 'yes'
+        with: { name: carried, retention-days: 1, path: "dist-app/site.zip" }
+
+  desktop:
+    needs: site
+    if: needs.site.outputs.build == 'yes'
+    strategy: { matrix: { os: [windows-latest, macos-latest, ubuntu-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash, working-directory: app/electron } }
+    env: { GH_TOKEN: "" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "app\nscripts" }
+      - uses: actions/download-artifact@v4
+        with: { name: carried }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir site && cd site && unzip -q ../../../site.zip
+      - run: npm ci --no-audit --no-fund && npm version --no-git-tag-version --allow-same-version ${{ needs.site.outputs.version }}
+      - run: npx electron-builder --publish never
+      - name: Run it and read a page through it
+        run: |
+          case "$RUNNER_OS" in
+            Windows) (UNITEX_TEST=1 ./dist/win-unpacked/Unitex.exe --hidden > run.log 2>&1 &) ;;
+            macOS) (UNITEX_TEST=1 ./dist/mac-arm64/Unitex.app/Contents/MacOS/Unitex --hidden > run.log 2>&1 &) ;;
+            Linux) (UNITEX_TEST=1 xvfb-run -a ./dist/linux-unpacked/unitex --no-sandbox --hidden > run.log 2>&1 &) ;;
+          esac
+          node ../../scripts/test-app.mjs || { cat run.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: "app-${{ matrix.os }}", retention-days: 7, path: "app/electron/dist/*.exe\napp/electron/dist/*.dmg\napp/electron/dist/*.AppImage\napp/electron/dist/*.blockmap\napp/electron/dist/latest*.yml" }
+
+  android:
+    needs: site
+    if: needs.site.outputs.build == 'yes'
+    runs-on: ubuntu-latest
+    outputs: { signed: "${{ steps.key.outputs.signed }}" }
+    env: { GH_TOKEN: "" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "app\nscripts\nextension" }
+      - uses: actions/download-artifact@v4
+        with: { name: carried }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.9.4" }
+      - run: |
+          A=app/android/src/main/assets; mkdir -p $A && cp -R extension $A/ && cp site.zip $A/ && zip -qd $A/site.zip 'extension/*'
+      - id: key
+        env: { B64: "${{ secrets.UNITEX_KEYSTORE_BASE64 }}", PW: "${{ secrets.UNITEX_KEYSTORE_PASSWORD }}" }
+        run: |
+          if [ -n "$B64" ]; then echo "$B64" | base64 -d > "$RUNNER_TEMP/unitex.keystore"; echo "signed=yes" >> "$GITHUB_OUTPUT"; else echo "signed=no" >> "$GITHUB_OUTPUT"; fi
+      - name: Build
+        env: { PW: "${{ secrets.UNITEX_KEYSTORE_PASSWORD }}", V: "${{ needs.site.outputs.version }}" }
+        working-directory: app/android
+        run: |
+          if [ -n "$PW" ]; then export UNITEX_KEYSTORE="$RUNNER_TEMP/unitex.keystore" UNITEX_KEYSTORE_PASSWORD="$PW"; fi
+          mkdir -p out; for a in x86_64 arm64-v8a armeabi-v7a; do gradle -q assembleRelease -Pabi=$a -PappVersion=$V; mv build/outputs/apk/release/*.apk out/$a.apk; done
+          mv out/arm64-v8a.apk out/Unitex-Android.apk; mv out/armeabi-v7a.apk out/Unitex-Android-32bit.apk; ls -la out
+      - name: Run it on an Android phone (emulated) and read a page through it
+        run: |
+          sudo chmod 666 /dev/kvm; export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
+          echo no | avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 > /dev/null
+          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &)
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb install -g app/android/out/x86_64.apk; adb shell am start -n io.github.catancats.unitex/.MainActivity
+          adb forward tcp:8766 tcp:8766
+          node scripts/test-app.mjs && R=0 || R=1
+          sleep 5; adb exec-out screencap -p > phone.png
+          adb shell am start -a android.intent.action.VIEW -d 'unitex://open?url=https%3A%2F%2Fexample.com%2F' && sleep 6; adb exec-out screencap -p > phone-site.png
+          adb logcat -d | grep -iE "unitex|AndroidRuntime|GeckoConsole" | tail -60; exit $R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phone-pictures, retention-days: 7, path: "*.png" }
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.signed == 'yes'
+        with: { name: app-android, retention-days: 7, path: "app/android/out/Unitex-*.apk" }
+
+  release:
+    needs: [site, desktop, android]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { V: "${{ needs.site.outputs.version }}" }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "app-*", merge-multiple: true, path: out }
+      # No signing key here: keep offering the Android app from the release before, labelled with its own version.
+      - if: needs.android.outputs.signed != 'yes'
+        run: |
+          gh api "repos/$GH_REPO/releases/latest" --jq '.tag_name as $t | .assets[] | select(.name | endswith(".apk")) | [.name, (if (.label // "") == "" then ($t | ltrimstr("v")) else .label end)] | @tsv' > apks || true
+          grep -q Android apks || exit 0
+          gh release download --pattern '*.apk' --dir out
+          while IFS="$(printf '\t')" read -r f l; do echo "out/$f#$l"; done < apks > labels
+      - run: |
+          set -- ; for f in out/*; do case "$f" in *.apk) [ -f labels ] && continue ;; esac; set -- "$@" "$f"; done
+          [ -f labels ] && while read -r l; do set -- "$@" "$l"; done < labels
+          gh release create "v$V" --title "Unitex $V" --notes "The Unitex app. How to install it: https://catancats.github.io/Unitex/install.html#app" "$@"
+
+  firefox:
+    needs: site
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { AMO_KEY: "${{ secrets.AMO_KEY }}", AMO_SECRET: "${{ secrets.AMO_SECRET }}" }
+    steps:
+      - if: env.AMO_KEY != ''
+        uses: actions/checkout@v4
+        with: { sparse-checkout: "extension" }
+      - if: env.AMO_KEY != ''
+        run: |
+          V=$(jq -r .version extension/manifest.json); URL=https://github.com/$GH_REPO/releases/download/firefox
+          curl -sfL $URL/updates.json | grep -q "\"$V\"" && exit 0
+          npx --yes web-ext@8 sign --source-dir extension --artifacts-dir out --channel unlisted --api-key "$AMO_KEY" --api-secret "$AMO_SECRET"
+          mv out/*.xpi unitex-helper.xpi; cp unitex-helper.xpi "unitex-helper-$V.xpi"
+          printf '{"addons":{"unitex-helper@catancats.github.io":{"updates":[{"version":"%s","update_link":"%s/unitex-helper-%s.xpi","update_hash":"sha256:%s"}]}}}' "$V" "$URL" "$V" "$(sha256sum unitex-helper.xpi | cut -d' ' -f1)" > updates.json
+          gh release view firefox >/dev/null 2>&1 || gh release create firefox --prerelease --title "Unitex Helper for Firefox" --notes "Signed by Mozilla. To install it, see https://catancats.github.io/Unitex/install.html#extension"
+          gh release upload firefox unitex-helper.xpi "unitex-helper-$V.xpi" --clobber && gh release upload firefox updates.json --clobber
