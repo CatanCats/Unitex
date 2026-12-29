@@ -37,7 +37,7 @@ jobs:
   desktop:
     needs: site
     if: needs.site.outputs.build == 'yes'
-    strategy: { matrix: { os: [windows-latest, macos-latest, ubuntu-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest, ubuntu-latest] } }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash, working-directory: app/electron } }
     env: { GH_TOKEN: "" }
@@ -48,8 +48,8 @@ jobs:
         with: { name: carried }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: mkdir site && cd site && unzip -q ../../../site.zip
       - run: npm ci --no-audit --no-fund && npm version --no-git-tag-version --allow-same-version ${{ needs.site.outputs.version }}
+      - run: node -e "new (require('adm-zip'))('../../site.zip').extractAllTo('site')"
       - run: npx electron-builder --publish never
       - name: Run it and read a page through it
         run: |
@@ -92,11 +92,11 @@ jobs:
           mv out/arm64-v8a.apk out/Unitex-Android.apk; mv out/armeabi-v7a.apk out/Unitex-Android-32bit.apk; ls -la out
       - name: Run it on an Android phone (emulated) and read a page through it
         run: |
-          sudo chmod 666 /dev/kvm; export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sudo chmod 666 /dev/kvm; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           yes | sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
           echo no | avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 > /dev/null
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &)
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 180 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emu.log; exit 1; }
           adb install -g app/android/out/x86_64.apk; adb shell am start -n io.github.catancats.unitex/.MainActivity
           adb forward tcp:8766 tcp:8766
           node scripts/test-app.mjs && R=0 || R=1
