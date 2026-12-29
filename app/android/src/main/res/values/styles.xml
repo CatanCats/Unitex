@@ -1,4 +1,5 @@
 <resources>
   <color name="brand">#5b5bd6</color>
-  <style name="Unitex" parent="android:Theme.DeviceDefault.DayNight"><item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item></style>
+  <bool name="light">true</bool><color name="page">#f6f6fb</color>
+  <style name="Unitex" parent="android:Theme.DeviceDefault.DayNight"><item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item><item name="android:windowLightStatusBar">@bool/light</item><item name="android:statusBarColor">@android:color/transparent</item><item name="android:windowBackground">@color/page</item></style>
 </resources>

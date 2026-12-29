@@ -58,10 +58,10 @@ public class MainActivity extends Activity {
     closeSite(); siteBack = false;
     siteSession = session(true); siteSession.open(App.me.gecko); siteView = new GeckoView(this); siteView.setSession(siteSession);
     LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setTag("site"); Button done = new Button(this); done.setText("Done, back to Unitex"); done.setOnClickListener(v -> closeSite());
-    box.addView(done, new LinearLayout.LayoutParams(-1, -2)); box.addView(siteView, new LinearLayout.LayoutParams(-1, 0, 1)); root.addView(box);
+    box.addView(done, new LinearLayout.LayoutParams(-1, -2)); box.addView(siteView, new LinearLayout.LayoutParams(-1, 0, 1)); root.addView(box); view.setVisibility(View.GONE); // two pages can't be drawn over each other
     siteSession.loadUri(url);
   }
-  private void closeSite() { if (siteSession == null) return; siteView.releaseSession(); siteSession.close(); siteSession = null; root.removeView(root.findViewWithTag("site")); if (page != null) { page.setActive(true); page.setFocused(false); page.setFocused(true); } }
+  private void closeSite() { if (siteSession == null) return; siteView.releaseSession(); siteSession.close(); siteSession = null; root.removeView(root.findViewWithTag("site")); view.setVisibility(View.VISIBLE); if (page != null) { page.setActive(true); page.setFocused(false); page.setFocused(true); } }
 
   private GeckoSession session(boolean site) {
     GeckoSession s = new GeckoSession();
