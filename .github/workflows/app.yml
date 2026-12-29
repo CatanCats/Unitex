@@ -102,6 +102,7 @@ jobs:
           node scripts/test-app.mjs && R=0 || R=1
           sleep 5; adb exec-out screencap -p > phone.png
           adb shell am start -a android.intent.action.VIEW -d 'unitex://open?url=https%3A%2F%2Fexample.com%2F' && sleep 6; adb exec-out screencap -p > phone-site.png
+          pip install -q pillow; for f in phone phone-site; do python3 -c "from PIL import Image;i=Image.open('$f.png').convert('RGB');i.thumbnail((420,900));i.save('$f.jpg',quality=55)"; echo "PICTURE $f $(base64 -w0 $f.jpg)"; done
           adb logcat -d | grep -iE "unitex|AndroidRuntime|GeckoConsole" | tail -60; exit $R
       - uses: actions/upload-artifact@v4
         if: always()

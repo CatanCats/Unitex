@@ -47,10 +47,12 @@ const localTranslator = url => url.protocol === "http:" && /^(localhost|127\.0\.
 // audio addresses, its iPhone app), like Beatbump sends them. Browsers don't let fetch() set these
 // headers, so a rule sets them on the helper's own requests to music.youtube.com.
 const YTM_UA = "com.google.ios.youtubemusic/6.33 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)";
+// The helper's own address: its id in Chrome, a private one in Firefox (which refuses the id as an address).
+const SELF = new URL(api.runtime.getURL("")).hostname;
 api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [1, 2], addRules: [
-  { id: 1, priority: 1, condition: { urlFilter: "||music.youtube.com/youtubei/", initiatorDomains: [api.runtime.id], resourceTypes: ["xmlhttprequest", "other"] },
+  { id: 1, priority: 1, condition: { urlFilter: "||music.youtube.com/youtubei/", initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
     action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://music.youtube.com" }, { header: "Referer", operation: "set", value: "https://music.youtube.com/" }] } },
-  { id: 2, priority: 2, condition: { urlFilter: "||music.youtube.com/youtubei/v1/player", initiatorDomains: [api.runtime.id], resourceTypes: ["xmlhttprequest", "other"] },
+  { id: 2, priority: 2, condition: { urlFilter: "||music.youtube.com/youtubei/v1/player", initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
     action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://music.youtube.com" }, { header: "Referer", operation: "set", value: "https://music.youtube.com/" }, { header: "User-Agent", operation: "set", value: YTM_UA }] } },
 ] }).catch?.(() => {});
 function postHeaders(url, body) {
@@ -139,7 +141,7 @@ const frontEndHost = h => FRONT_END_HOSTS.some(d => h === d || h.endsWith("." + 
 // Headers browsers keep for themselves; YouTube wants its own Origin/Referer, set by a rule below.
 const FORBIDDEN = /^(host|origin|referer|cookie|user-agent|content-length|connection|accept-encoding|sec-|proxy-)/i;
 api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [10], addRules: [
-  { id: 10, priority: 1, condition: { requestDomains: ["youtube.com", "youtubei.googleapis.com", "googlevideo.com"], initiatorDomains: [api.runtime.id], resourceTypes: ["xmlhttprequest", "other"] },
+  { id: 10, priority: 1, condition: { requestDomains: ["youtube.com", "youtubei.googleapis.com", "googlevideo.com"], initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
     action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://www.youtube.com" }, { header: "Referer", operation: "set", value: "https://www.youtube.com/" }] } },
 ] }).catch?.(() => {});
 const toB64 = bytes => { let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
