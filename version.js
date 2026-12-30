@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.25.3";
+const HELPER_LATEST = "1.25.4";
 const HELPER_CHANGES = {
+  "1.25.4": "Leaves out a tiny Music file that Microsoft Defender mistook for malware.",
   "1.25.3": "Games: reads Poki, Y8, Kongregate, Playgama and more.",
   "1.25.2": "Translate: Bing asks for fewer checks, and offline translation knows the language.",
   "1.25.1": "Works in Firefox and on Android again.",
@@ -72,6 +73,8 @@ async function saveHelper(dir, say = () => {}) {
   const todo = Object.keys(files).filter(p => files[p] !== had[p]).sort((a, b) => (a === "manifest.json") - (b === "manifest.json"));
   let n = 0;
   for (const p of todo) { say(`Saving ${++n} of ${todo.length}: ${p}`); await write(p, await grab(p)); }
+  // Files a newer version no longer has.
+  for (const p of Object.keys(had).filter(p => !files[p])) try { const parts = p.split("/"), name = parts.pop(); let d = dir; for (const x of parts) d = await d.getDirectoryHandle(x); await d.removeEntry(name); } catch {}
   await write("files.json", new Blob([JSON.stringify(files)]));
 }
 // The folder the helper runs from, picked by you: the folder itself, or the one it's in.
@@ -164,44 +167,25 @@ function helperUpdateBanner() {
   return box;
 }
 
-// ---------- the full-screen choice ----------
-// Without the app or the extension (or with one too old to update itself), Unitex opens on this: install the app,
-// install the extension, or go on without. "Continue anyway" is remembered for a day. Not on iPhone and iPad, where
-// neither can be installed.
-function setupScreen(kind) {
+// ---------- the app isn't running ----------
+// Shown instead of Unitex when this browser uses the app and it's closed. The welcome and the set-up are in intro.js.
+function setupScreen() {
   if (document.getElementById("setup")) return;
   const mk = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
   const big = (icon, title, text, href, onclick) => mk("a", { className: "setup-big", href, ...(onclick ? { onclick } : {}) }, mk("span", { className: "setup-icon", ariaHidden: "true", textContent: icon }), mk("b", { textContent: title }), mk("span", { textContent: text }));
-  const android = /android/i.test(navigator.userAgent);
-  const T = {
-    none: ["Set up Unitex", "Browsers don't let a website read Google, shops or news by itself. Pick one of these and Unitex can."],
-    old: ["Update Unitex Helper", `You have ${helperInstalled()}, which can't update itself. Do this once more and it will from then on.`],
-    app: ["Open the Unitex app", "Unitex uses the app on this device, and it isn't running right now."],
-  }[kind];
   const wait = () => { const t = setInterval(async () => { if (await window.unitexApp.find()) { clearInterval(t); location.reload(); } }, 2500); };
-  const box = mk("section", { id: "setup", tabIndex: -1, role: "dialog", ariaModal: "true", ariaLabel: T[0] },
+  const box = mk("section", { id: "setup", tabIndex: -1, role: "dialog", ariaModal: "true", ariaLabel: "Open the Unitex app" },
     mk("div", { className: "setup-in" },
-      mk("span", { className: "logo", ariaHidden: "true", textContent: "U" }), mk("h1", { textContent: T[0] }), mk("p", { textContent: T[1] }),
+      mk("span", { className: "logo", ariaHidden: "true", textContent: "U" }), mk("h1", { textContent: "Open the Unitex app" }), mk("p", { textContent: "Unitex uses the app on this device, and it isn't running right now." }),
       mk("div", { className: "setup-row" },
-        kind === "app" ? big("▶", "Open the app", "This page carries on once it's running.", "unitex://open", wait) : big("⬇", "Install the app", "Windows, Mac, Linux and Android. Unitex in its own window, and in your browser.", "install.html#app"),
-        big("🧩", kind === "old" ? "Update the extension" : "Install the extension", android ? "For Firefox on Android." : "Chrome, Edge, Brave, Opera, Vivaldi and Firefox.", "install.html#extension", kind === "app" ? () => window.unitexApp.forget() : null)),
-      mk("button", { type: "button", className: "setup-skip", textContent: "Continue anyway", onclick() {
-        if (kind === "app") { try { sessionStorage.setItem("unitex.app.skip", "1"); } catch {} location.reload(); return; }
-        try { localStorage.setItem("unitex.setup.later", String(Date.now())); } catch {}
-        box.remove(); document.documentElement.classList.remove("setup-on");
-      } })));
+        big("▶", "Open the app", "This page carries on once it's running.", "unitex://open", wait),
+        big("🧩", "Use the extension instead", "Chrome, Edge, Brave, Opera, Vivaldi and Firefox.", "install.html#extension", () => window.unitexApp.forget())),
+      mk("button", { type: "button", className: "setup-skip", textContent: "Continue anyway", onclick() { try { sessionStorage.setItem("unitex.app.skip", "1"); } catch {} location.reload(); } })));
   document.documentElement.classList.add("setup-on");
   document.body.append(box);
   box.focus({ preventScroll: true });
 }
 if (document.documentElement.hasAttribute("data-setup") && window.top === window && !isIOS) {
-  addEventListener("unitex-app-missing", () => setupScreen("app"));
-  if (window.unitexApp?.running === false) setupScreen("app");
-  let later = 0; try { later = +localStorage.getItem("unitex.setup.later") || 0; } catch {}
-  const kind = !helperInstalled() ? "none" : versionLess(helperInstalled(), HELPER_SELF_UPDATES) && !inApp() ? "old" : "";
-  if (kind && !helperComingBack() && Date.now() - later > 86400000) {
-    // Just sent here by the app: it's being looked for, so wait for the answer first.
-    if (kind === "none" && window.unitexApp?.ready) window.unitexApp.ready.then(i => { if (!i) setupScreen("none"); });
-    else setupScreen(kind);
-  }
+  addEventListener("unitex-app-missing", setupScreen);
+  if (window.unitexApp?.running === false) setupScreen();
 }

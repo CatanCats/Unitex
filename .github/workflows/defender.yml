@@ -1,0 +1,31 @@
+# Has Microsoft Defender look at what people download, so a false alarm shows up here first.
+name: Defender check
+on:
+  push: { branches: [main], paths: ["extension/**", "unitex-helper.zip", ".github/workflows/defender.yml"] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          Get-MpComputerStatus | Format-List AMServiceEnabled, AntivirusEnabled, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+          function Scan($p) { $o = & $mp -Scan -ScanType 3 -File (Resolve-Path $p).Path -DisableRemediation; $c = $LASTEXITCODE; Write-Host "== $p : exit $c"; if ($c) { $o | Write-Host }; return $c }
+          # Does it scan at all? The harmless standard test text every scanner must report.
+          New-Item -ItemType Directory t | Out-Null
+          [IO.File]::WriteAllText("$pwd\t\test.txt", 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*')
+          $works = Scan t
+          # The file it once took for a trojan (two one-line text helpers), to see whether it still does.
+          New-Item -ItemType Directory old | Out-Null
+          [IO.File]::WriteAllText("$pwd\old\buffer.8e6379eb.js", "class s{static toBase64(t){return btoa(t)}static fromBase64(t){return atob(t)}}export{s as I};`n")
+          $null = Scan old
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/Unitex-Windows.exe" -OutFile Unitex-Windows.exe
+          $bad = (Scan extension), (Scan unitex-helper.zip), (Scan Unitex-Windows.exe) | Where-Object { $_ -ne 0 }
+          if (-not $works) { Write-Host "::warning::Defender didn't report the test text, so this check proves nothing"; }
+          if ($bad) { Write-Host "::error::Defender reports a download"; exit 1 }
+          exit 0
