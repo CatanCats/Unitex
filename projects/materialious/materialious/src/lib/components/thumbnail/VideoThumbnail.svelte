@@ -27,8 +27,9 @@
 	import PlaylistManager from '../PlaylistManager.svelte';
 	import CategoryOptions from '../categories/CategoryOptions.svelte';
 	import Popup from '../popup/Popup.svelte';
+	import Download from '../watch/Download.svelte';
 	import PopupItem from '../popup/PopupItem.svelte';
-	import { deleteWatchHistoryItem, saveWatchHistory } from '#lib/api/index';
+	import { deleteWatchHistoryItem, isDownloadSupported, saveWatchHistory } from '#lib/api/index';
 	import type { ThumbnailVideo } from '#lib/thumbnail';
 	import { isAndroidTv, isMobile, truncate } from '#lib/utils';
 	import { isYTBackend } from '#lib/backend';
@@ -136,6 +137,7 @@
 	}
 
 	let actionsPopup: Popup | undefined = $state();
+	let download: Download | undefined = $state();
 	let actionsView: 'root' | 'share' | 'filter' | 'playlist' | 'category' = $state('root');
 	let creatingCategory = $state(false);
 
@@ -321,6 +323,11 @@
 					{queueAction === 'remove' ? $_('queue.remove') : $_('queue.add')}
 				</PopupItem>
 			{/if}
+			{#if actionsView === 'root' && isDownloadSupported() && !('liveNow' in video && video.liveNow)}
+				<PopupItem icon="download" onclick={() => (closeActions(), download?.open())}>
+					{$_('player.download')}
+				</PopupItem>
+			{/if}
 			{#if actionsView === 'root' || actionsView === 'share'}
 				<Share
 					shares={[
@@ -408,6 +415,7 @@
 				{/if}
 			{/if}
 		</Popup>
+		<Download bind:this={download} video={{ videoId: video.videoId, title: video.title }} menu />
 	{/if}
 	<div id="thumbnail-container">
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->

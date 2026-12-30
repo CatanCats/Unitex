@@ -45,7 +45,7 @@
 		sponsorBlockUrlStore
 	} from '#lib/store';
 	import { setStatusBarColor } from '#lib/theme/index';
-	import { getVideoYTjs } from '#lib/api/youtubejs/video';
+	import { getVideoYTjs, playWithoutToken } from '#lib/api/youtubejs/video';
 	import {
 		goToNextVideo,
 		goToPreviousVideo,
@@ -572,6 +572,16 @@
 			console.error(`[Player] ${source} playback failed:`, error);
 		}
 
+		// Unitex: YouTube stopped the normal stream: go on from the same place with one of its other apps' streams.
+		if (source === 'sabr' && !data.video.liveNow && !playWithoutToken.has(data.video.videoId)) {
+			playWithoutToken.add(data.video.videoId);
+			localFallbackInProgress = true;
+			void reloadVideo(playbackPosition(), true)
+				.catch((error) => reportPlaybackError('youtubejs', error))
+				.finally(() => (localFallbackInProgress = false));
+			return;
+		}
+
 		// Stop all automatic recovery loops; the user is now in control.
 		streamingFailureExhausted = true;
 		stallRecoveryExhausted = true;
@@ -610,8 +620,9 @@
 		}
 
 		if (
-			$playerYouTubeEmbedFallback &&
-			userRetryPending &&
+			(isYTBackend() // Unitex: nothing else worked: YouTube's own player, without having to press Retry
+				? !data.video.playbackUnavailable && !data.video.premium && !data.video.isUpcoming
+				: $playerYouTubeEmbedFallback && userRetryPending) &&
 			!embedAttempted &&
 			source !== 'youtubeEmbed'
 		) {

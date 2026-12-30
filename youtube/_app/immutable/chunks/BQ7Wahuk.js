@@ -1,0 +1,1 @@
+import{U as e,ft as t}from"./CB2WkW77.js";function n(n,r){return e(n)?r(`playlist.thisDevice`):t(n)?`Materialious`:`Invidious`}export{n as t};

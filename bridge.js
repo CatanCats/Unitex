@@ -244,7 +244,24 @@
     setTimeout(() => clearInterval(t), 20000);
   }
   if (app === "youtube" && ready()) {
-    window.materialiousCompanionFetch = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);
+    const youtube = viaHelper(["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "googlevideo.com"]);
+    // The script for YouTube's playback token is on www.google.com, which the helper reads as a plain page.
+    window.materialiousCompanionFetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!/^https:\/\/www\.google\.com\/js\//.test(url)) return youtube(input, init);
+      return new Promise((resolve, reject) => {
+        const id = "b" + (++seq) + Math.random().toString(36).slice(2), timer = setTimeout(() => { waiting.delete(id); reject(new TypeError("Unitex Helper didn't answer")); }, 20000);
+        waiting.set(id, r => { clearTimeout(timer); r.error ? reject(new TypeError(`Unitex Helper: ${r.error}`)) : resolve(new Response(r.html, { status: r.status })); });
+        window.postMessage({ type: "unitex-helper-fetch", id, url, anon: true }, location.origin);
+      });
+    };
+    // Ads inside videos are skipped automatically, also for who opened Videos before that was so (once: it can be changed in its settings).
+    try {
+      if (!localStorage.getItem("unitex.videos.skipads")) {
+        localStorage.setItem("unitex.videos.skipads", "1");
+        if (localStorage.getItem("sponsorBlockCategoriesv2") === "{}") localStorage.removeItem("sponsorBlockCategoriesv2");
+      }
+    } catch {}
     // Materialious's own "backendInUse" setting, chosen before it starts so it skips its Invidious setup page.
     try { if (localStorage.getItem("backendInUse") == null) localStorage.setItem("backendInUse", JSON.stringify("yt")); } catch {}
   }

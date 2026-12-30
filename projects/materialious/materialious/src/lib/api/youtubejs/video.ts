@@ -400,6 +400,9 @@ export async function mintPoTokenForVideo(videoId: string, forceRefresh = false)
 	}
 }
 
+/** Unitex: videos whose normal stream YouTube refused, to be played as its other apps do. */
+export const playWithoutToken = new Set<string>();
+
 export async function continueVideoPlayerYTjs(
 	videoId: string,
 	refreshPoToken = false
@@ -465,17 +468,17 @@ export async function continueVideoPlayerYTjs(
 	}
 
 	// Unitex: the web client can come back with no streams at all (YouTube's bot check, or a video the web client
-	// won't play without signing in). Ask again as YouTube's other apps, the way the live fallback above asks
-	// VISIONOS; their streams are played from their own manifest (manifestOnly) instead of through SABR.
+	// won't play without signing in), its token can't be made, or YouTube stops the stream (playWithoutToken). Then ask
+	// again as YouTube's other apps, the way the live fallback above asks VISIONOS; their streams are played from
+	// their own manifest (manifestOnly) instead of through SABR, and need no token.
 	let manifestOnly = false;
 	const hasStreams = (v: YT.VideoInfo) =>
 		!!v.streaming_data &&
 		(v.streaming_data.adaptive_formats.length > 0 ||
 			!!v.streaming_data.hls_manifest_url ||
 			!!v.streaming_data.dash_manifest_url);
-	if (!video.basic_info.is_live && !hasStreams(video)) {
-		const webReason = video.playability_status?.reason;
-		for (const client of ['TV', 'WEB_EMBEDDED', 'IOS', 'ANDROID_VR'] as const) {
+	const tryOtherApps = async () => {
+		for (const client of ['ANDROID_VR', 'TV', 'WEB_EMBEDDED', 'IOS'] as const) {
 			try {
 				const response = await innertube.actions.execute('/player', {
 					videoId,
@@ -489,22 +492,23 @@ export async function continueVideoPlayerYTjs(
 					}
 				});
 				const other = new YT.VideoInfo([response], innertube.actions, clientPlaybackNonce);
-				if (other.playability_status?.status === 'OK' && hasStreams(other)) {
+				const streams = other.streaming_data;
+				const direct =
+					!!streams?.hls_manifest_url ||
+					!!streams?.adaptive_formats.some((f) => f.url || f.signature_cipher || f.cipher);
+				if (other.playability_status?.status === 'OK' && direct) {
 					video = other;
 					rawPlayerResponse = response;
-					manifestOnly = true;
-					break;
+					return true;
 				}
 			} catch {
 				// Try the next client.
 			}
 		}
-		if (!manifestOnly) {
-			throw new Error(
-				webReason ? `YouTube says: ${webReason}` : 'YouTube returned no playable streams for this video'
-			);
-		}
-	}
+		return false;
+	};
+	if (!video.basic_info.is_live && (!hasStreams(video) || playWithoutToken.has(videoId)))
+		manifestOnly = await tryOtherApps();
 
 	assertPlayable(video);
 
@@ -513,10 +517,15 @@ export async function continueVideoPlayerYTjs(
 
 	// SABR starts only after this token exists, so the first media request
 	// already carries an attestation for this video.
-	const poToken = await mintPoTokenForVideo(videoId, refreshPoToken).catch((error) => {
-		if (manifestOnly) return '';
-		throw error;
-	});
+	let poToken = '';
+	if (!manifestOnly) {
+		try {
+			poToken = await mintPoTokenForVideo(videoId, refreshPoToken);
+		} catch (error) {
+			// Live streams play from their manifest anyway.
+			if (!video.basic_info.is_live && !(manifestOnly = await tryOtherApps())) throw error;
+		}
+	}
 	const poTokenMintedAt = Date.now();
 
 	let dashUri: string | undefined;

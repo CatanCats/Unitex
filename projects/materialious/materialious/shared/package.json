@@ -19,6 +19,10 @@
 			"types": "./dist/download/index.d.ts",
 			"default": "./dist/download/index.js"
 		},
+		"./download/browser": {
+			"types": "./dist/download/browser.d.ts",
+			"default": "./dist/download/browser.js"
+		},
 		"./invidious": {
 			"types": "./dist/invidious/auth.d.ts",
 			"default": "./dist/invidious/auth.js"

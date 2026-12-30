@@ -677,7 +677,9 @@ function isAndroid(): boolean {
 	return Capacitor.getPlatform() === 'android';
 }
 
-export async function getDownloadFormats(video: VideoPlay): Promise<AvailableFormats> {
+export async function getDownloadFormats(
+	video: Pick<VideoPlay, 'videoId'> & Partial<VideoPlay>
+): Promise<AvailableFormats> {
 	if (isAndroid()) {
 		return await getDownloadFormatsAndroid(video.videoId);
 	}
@@ -700,8 +702,13 @@ export async function getDownloadFormats(video: VideoPlay): Promise<AvailableFor
 		return await resp.json();
 	}
 
+	// Unitex: by the browser itself.
+	if (isYTBackend()) {
+		return (await import('#lib/web/youtube/download')).getDownloadFormatsBrowser(video.videoId);
+	}
+
 	if (isCompanionAvailable()) {
-		return getCompanionFormats(video);
+		return getCompanionFormats(video as VideoPlay);
 	}
 
 	throw new Error('Downloads are not supported in this environment');
@@ -711,13 +718,14 @@ export function isDownloadSupported(): boolean {
 	return (
 		isAndroid() ||
 		isElectron() ||
-		(isOwnBackend() !== null && !isYTBackend()) ||
+		isYTBackend() ||
+		isOwnBackend() !== null ||
 		isCompanionAvailable()
 	);
 }
 
 export async function startDownload(
-	video: VideoPlay,
+	video: Pick<VideoPlay, 'videoId'> & Partial<VideoPlay>,
 	selection: DownloadSelection,
 	onProgress?: (progress: number) => void
 ): Promise<DownloadResult> {
@@ -733,8 +741,13 @@ export async function startDownload(
 		return await startWebDownload(video.videoId, selection, onProgress);
 	}
 
+	if (isYTBackend()) {
+		const { startBrowserDownload } = await import('#lib/web/youtube/download');
+		return startBrowserDownload(video.videoId, selection, onProgress);
+	}
+
 	if (isCompanionAvailable()) {
-		return startCompanionDownload(video, selection);
+		return startCompanionDownload(video as VideoPlay, selection);
 	}
 
 	throw new Error('Downloads are not supported in this environment');

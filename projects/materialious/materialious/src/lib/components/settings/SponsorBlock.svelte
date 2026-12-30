@@ -121,7 +121,11 @@
 
 <nav class="no-padding">
 	<div class="max">
-		<p>{$_('enabled')}</p>
+		<!-- Unitex -->
+		<p>Block ads automatically</p>
+		<p class="small-text">
+			YouTube's own ads never play. This also skips the sponsor messages inside videos.
+		</p>
 	</div>
 	<label class="switch">
 		<input

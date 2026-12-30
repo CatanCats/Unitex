@@ -12,7 +12,12 @@ export const sponsorBlockUrlStore: Writable<string | null | undefined> = persist
 
 export const sponsorBlockCategoriesStore: Writable<
 	Record<string, 'automatic' | 'manual' | 'timeline' | undefined>
-> = persist(writable({}), createStorage(), 'sponsorBlockCategoriesv2');
+> = persist(
+	// Unitex: the ads inside videos are skipped from the start.
+	writable({ sponsor: 'automatic', selfpromo: 'automatic' }),
+	createStorage(),
+	'sponsorBlockCategoriesv2'
+);
 
 export const sponsorBlockDisplayToastStore: Writable<boolean> = persist(
 	writable(false),

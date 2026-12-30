@@ -9,6 +9,7 @@
 		type DownloadSelection
 	} from '#lib/api/index';
 	import { _, locale } from '#lib/i18n/index';
+	import { isYTBackend } from '#lib/backend';
 	import { isOwnBackend } from '#lib/shared/index';
 	import type { VideoPlay } from '#lib/api/model';
 	import { Progress } from 'melt/builders';
@@ -18,7 +19,18 @@
 	import Segmented from '#lib/components/popup/Segmented.svelte';
 	import { PUBLIC_DOWNLOAD_DISABLED, PUBLIC_REQUIRE_BROWSER_COMPANION } from '$app/env/public';
 
-	let { video }: { video: VideoPlay } = $props();
+	let {
+		video,
+		menu = false
+	}: {
+		video: Pick<VideoPlay, 'videoId'> & Partial<VideoPlay>;
+		/** Unitex: opened from a video's ⋮ menu (open) instead of its own button. */
+		menu?: boolean;
+	} = $props();
+
+	export function open() {
+		void openDownloads();
+	}
 
 	let popup: Popup | undefined = $state();
 	let formats: AvailableFormats | null = $state(null);
@@ -217,6 +229,10 @@
 
 		downloading = true;
 		progress = -1;
+		if (menu)
+			addToast({
+				data: { text: `${$_('player.download')}: ${video.title ?? ''}`, icon: 'download' }
+			});
 
 		try {
 			const result = await startDownload(video, selection, (value) => {
@@ -224,7 +240,7 @@
 			});
 
 			const platform = Capacitor.getPlatform();
-			if (platform === 'android' || platform === 'electron' || isOwnBackend()) {
+			if (platform === 'android' || platform === 'electron' || isOwnBackend() || isYTBackend()) {
 				if (result.error) {
 					addToast({ data: { text: result.error, icon: 'error' } });
 				} else if (result.canceled) {
@@ -251,26 +267,32 @@
 </script>
 
 {#if PUBLIC_DOWNLOAD_DISABLED !== 'true' && PUBLIC_REQUIRE_BROWSER_COMPANION !== 'true' && isDownloadSupported() && !video.liveNow}
-	<button
-		class="surface-container-highest"
-		onclick={openDownloads}
-		aria-haspopup="dialog"
-		disabled={downloading}
-	>
-		{#if downloading}
-			<div class="download-progress" class:indeterminate={progress < 0} {...downloadProgress.root}>
-				<div {...downloadProgress.progress}></div>
-			</div>
-			{#if progress >= 0}
-				<span class="small-text">{Math.round(progress)}%</span>
+	{#if !menu}
+		<button
+			class="surface-container-highest"
+			onclick={openDownloads}
+			aria-haspopup="dialog"
+			disabled={downloading}
+		>
+			{#if downloading}
+				<div
+					class="download-progress"
+					class:indeterminate={progress < 0}
+					{...downloadProgress.root}
+				>
+					<div {...downloadProgress.progress}></div>
+				</div>
+				{#if progress >= 0}
+					<span class="small-text">{Math.round(progress)}%</span>
+				{/if}
+			{:else}
+				<i>download</i>
+				<div class="tooltip">
+					{$_('player.download')}
+				</div>
 			{/if}
-		{:else}
-			<i>download</i>
-			<div class="tooltip">
-				{$_('player.download')}
-			</div>
-		{/if}
-	</button>
+		</button>
+	{/if}
 
 	<Popup bind:this={popup} title={$_('player.download')} footer={formats ? footer : undefined}>
 		{#if loading}

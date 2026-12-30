@@ -7,7 +7,7 @@
 # project's server. Run from anywhere: scripts/build-projects.sh [name ...]  (no names = all).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BRIDGE='<script src="/Unitex/bridge.js?v=129"></script>'
+BRIDGE='<script src="/Unitex/bridge.js?v=130"></script>'
 
 inject_bridge() { # $1 = built index.html
   grep -q '/Unitex/bridge.js?v=' "$1" || sed -i "0,/<head>/s||<head>\n\t\t$BRIDGE|" "$1"
@@ -21,6 +21,8 @@ publish() { # $1 = build dir, $2 = served folder
 build_materialious() {
   cd "$ROOT/projects/materialious/materialious"
   npm ci --no-audit --no-fund --engine-strict=false
+  # YouTube's playback token, made in the browser (projects/materialious/unitex/worker.js).
+  npm run build:shared && (cd ../unitex && npm ci --no-audit --no-fund && node build.mjs)
   # Materialious's own settings: its "YouTube" backend (YouTube.js in the page, through Unitex Helper).
   BASE_PATH=/Unitex/youtube PUBLIC_DEFAULT_SETTINGS='{"backendInUse":"yt"}' npm run build
   rm -f build/sw.js build/workbox-*.js # nothing uses them: no offline copy (vite.config.ts)

@@ -23,8 +23,13 @@ Each is marked "Unitex" in the code.
   `homeSections.ts`: "Popular" also works with YouTube (more of the last video search in Unitex, else trending) and is on.
 - `src/routes/(app)/+layout.svelte`: inside Unitex, Up next and Settings are in the side bar (Unitex's search bar is the
   top bar), and there's no donation banner.
-- `src/lib/api/youtubejs/video.ts`, `model.ts`, `src/lib/player/manifestFetch.ts`, `sabr/index.ts`, `Player.svelte`: when
-  YouTube's web answer has no streams, ask as its other apps (`manifestOnly`).
+- Playing: `unitex/` (bundled into `static/unitex-token.js`) runs the server's own code for YouTube's playback token in a
+  browser worker, used by `src/lib/web/youtube/minter.ts`; Materialious's website asks its server (`/api/poToken`).
+  `src/lib/api/youtubejs/video.ts`, `model.ts`, `src/lib/player/manifestFetch.ts`, `sabr/index.ts`, `Player.svelte`: when
+  there's no token, or YouTube has no streams or stops them, ask as its other apps (`manifestOnly`), then its own player.
+- Downloads: `src/lib/web/youtube/download.ts` does in the browser what the server does (`shared/src/download/mux.ts` is
+  the file-free part of `merge.ts`); `Download.svelte` is also in each video's menu (`VideoThumbnail.svelte`).
+- Ads: `stores/sponsorblock.ts` skips sponsor and self-promotion segments from the start; the setting says "Block ads".
 
 `scripts/build-projects.sh` builds it with Materialious's own settings (`PUBLIC_DEFAULT_SETTINGS={"backendInUse":"yt"}`)
 and adds `<script src="/Unitex/bridge.js">` to the built `index.html`. To update it: replace the folder with the new version
