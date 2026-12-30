@@ -140,7 +140,7 @@ function helperProblem(asked, res) {
     if (/failed to fetch|networkerror|load failed/i.test(res.error) && /(^|\.)(google\.[a-z.]+|yahoo\.com)$/.test(askedHost)) return `couldn't load ${site} — it may be asking for a cookie consent: open ${site} once yourself and accept`;
     return res.error;
   }
-  if (res.status === 429) return /(^|\.)google\./.test(askedHost) ? `asked for a CAPTCHA (open ${site} once yourself to clear it)` : `${site} is limiting searches right now (HTTP 429), try again in a few minutes`;
+  if (res.status === 429) return /(^|\.)google\./.test(askedHost) || /page:"\/captcha"/.test(res.html || "") ? `asked for a CAPTCHA (open ${site} once yourself to clear it)` : `${site} is limiting searches right now (HTTP 429), try again in a few minutes`;
   if (res.status >= 400) return `HTTP ${res.status}`;
   return "";
 }
@@ -680,17 +680,61 @@ const STORE_SOURCES = {
 
 // An engine's news result as a news item: the outlet, a thumbnail and the date it shows.
 const newsShape = r => ({ ...r, thumb: r.image, outlet: r.domain, meta: r.ts ? ago(r.ts) : "" });
-// Google Images: imgres?imgurl=<picture>&imgrefurl=<page>, or the older "ou"/"ru" data.
-function googleImage(a, img, base) {
-  let page, full;
-  try {
-    const u = new URL(a.getAttribute("href"), base);
-    if (/\/imgres$/.test(u.pathname)) { full = u.searchParams.get("imgurl"); page = u.searchParams.get("imgrefurl"); }
+// Google Images: the page carries its results as data in its scripts, one after another:
+//   ["https://encrypted-tbn0.gstatic.com/images?q=tbn:…",183,275],["https://site/full.jpg",1067,1600], … "2003":[null,"…","https://the page","Title"
+function googleImages(html) {
+  const text = html.replace(/\\x([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\\//g, "/");
+  const at = [...text.matchAll(/\["(https:\/\/encrypted-tbn\d\.gstatic\.com\/images\?[^"\s]+)",\s*\d+,\s*\d+\s*\],\s*\["(https?:\/\/[^"\s]+)",\s*\d+,\s*\d+/g)], seen = new Set(), out = [];
+  at.forEach((m, n) => {
+    const own = text.slice(m.index + m[0].length, Math.min(at[n + 1]?.index ?? Infinity, m.index + m[0].length + 6000));
+    const [, url, title] = own.match(/"2003":\s*\[[^\[\]]*?"(https?:\/\/[^"\s]+)",\s*"((?:[^"\\]|\\.)*)"/) || [];
+    if (seen.has(m[2]) || !url || isEnginePage(url)) return;
+    seen.add(m[2]); out.push({ thumb: m[1], full: m[2], url, title: (title || "").replace(/\\(.)/g, "$1") || new URL(url).hostname, via: "Google Images" });
+  });
+  return out;
+}
+// The same from the tiles on the page (data-lpage: the page the picture is on), whose small pictures a script fills in.
+function googleTiles(html, doc, base) {
+  const pics = {};
+  for (const m of html.matchAll(/s\s*=\s*'(data:image[^']+)';\s*var ii\s*=\s*\[([^\]]*)\]/g)) for (const [, id] of m[2].matchAll(/'([^']+)'/g)) pics[id] = m[1].replace(/\\x([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  return [...doc.querySelectorAll("[data-lpage]")].map(t => {
+    const url = t.getAttribute("data-lpage"), img = [...t.querySelectorAll("img")].find(i => !isIconImg(i)) || t.querySelector("img"), thumb = img && (pics[img.id] || bestImg(img, base));
+    return thumb && /^https?:/.test(url) && !isEnginePage(url) && { thumb, url, title: img.getAttribute("alt") || new URL(url).hostname, via: "Google Images" };
+  }).filter(Boolean);
+}
+// Reads a value written as plain JavaScript data ({a:"x",b:[1,void 0]}), the way SvelteKit sites (Brave) put it in their
+// pages. It only reads: nothing is run. names: what single letters stand for. Returns [value, where it ended].
+function readData(s, i, names = {}) {
+  const skip = () => { while (/\s/.test(s[i])) i++; }, fail = () => { throw new Error("unreadable data"); };
+  const word = re => { re.lastIndex = i; const m = re.exec(s); if (!m) fail(); i = re.lastIndex; return m[0]; };
+  const value = () => {
+    skip(); const c = s[i];
+    if (c === '"') return JSON.parse(word(/"(?:[^"\\]|\\.)*"/y).replace(/\\'/g, "'"));
+    if (c === "{" || c === "[") {
+      const o = c === "{" ? {} : [], end = c === "{" ? "}" : "]"; i++; skip();
+      while (s[i] !== end) {
+        if (c === "[") { if (s[i] === ",") { i++; skip(); o.push(undefined); continue; } o.push(value()); }
+        else { const k = s[i] === '"' ? value() : word(/[\w$]+/y); skip(); if (s[i++] !== ":") fail(); if (k !== "__proto__") o[k] = value(); else value(); }
+        skip(); if (s[i] === ",") { i++; skip(); } else if (s[i] !== end) fail();
+      }
+      i++; return o;
+    }
+    if (s.startsWith("new ", i)) { word(/new \w+\(/y); skip(); const v = s[i] === ")" ? undefined : value(); skip(); if (s[i++] !== ")") fail(); return v; }
+    const w = word(/void 0|![01]|-?[\d.]+(?:e[+-]?\d+)?|[A-Za-z_$][\w$]*/iy);
+    return w === "void 0" ? undefined : w === "!0" || w === "true" ? true : w === "!1" || w === "false" ? false : w === "null" ? null : /^[-\d.]/.test(w) ? Number(w) : Object.hasOwn(names, w) ? names[w] : undefined;
+  };
+  return [value(), i];
+}
+// Every result list in such a page ("results":[…]), as it is.
+function dataResults(html) {
+  const lists = [];
+  for (const m of html.matchAll(/["{,]?results"?:\s*(?=\[)/g)) try {
+    // Values used more than once are passed in by letter: (function(a,b){return {…}}("x","y"))
+    const names = {}, f = html.lastIndexOf("(function(", m.index), head = f >= 0 && html.slice(f, f + 4000).match(/^\(function\(([\w$,]*)\)\{return /);
+    if (head) try { let [, i] = readData(html, f + head[0].length); if (i > m.index && html.startsWith("}(", i)) { i++; const args = readData("[" + html.slice(i + 1, i + 200000).replace(/\)\)/, "]"), 0)[0]; head[1].split(",").forEach((n, k) => { names[n] = args[k]; }); } } catch {}
+    lists.push(readData(html, m.index + m[0].length, names)[0]);
   } catch {}
-  const meta = attrJson(a.closest("[data-ou]") || a, "data-ou") || (() => { try { return JSON.parse(a.closest(".rg_bx, div")?.querySelector(".rg_meta")?.textContent || "null"); } catch { return null; } })();
-  full = full || a.closest("[data-ou]")?.getAttribute("data-ou") || meta?.ou;
-  page = page || meta?.ru || unwrapLink(a.getAttribute("href"), base);
-  return { page: page && unwrapLink(page, base), full: full && unwrapLink(full, base) };
+  return lists;
 }
 
 const HELPER_VERTICALS = {
@@ -721,31 +765,17 @@ const HELPER_VERTICALS = {
   },
   images: {
     google: { paged: true, name: "Google Images", async run(q, { page: P = 0 } = {}) {
-      // Google's basic (no-JavaScript) image results.
-      const { doc, base } = await helperDoc(`https://www.google.com/search?q=${encodeURIComponent(q)}&tbm=isch&start=${P * 20}&gbv=1&hl=en`);
-      return [...doc.querySelectorAll("a[href] img")].map(img => {
-        if (isIconImg(img)) return null;
-        const a = img.closest("a"), thumb = bestImg(img, base); const { page: url, full } = googleImage(a, img, base);
-        return url && thumb && !isEnginePage(url) && { thumb, full: full || undefined, url, title: img.getAttribute("alt") || new URL(url).hostname, via: "Google Images" };
-      }).filter(Boolean).slice(0, 20);
+      // Google's own Images tab. (Its old page without JavaScript, gbv=1, only says "Update your browser" now.)
+      const url = `https://www.google.com/search?q=${encodeURIComponent(q)}&udm=2&hl=en`, { html, doc, base } = await helperDoc(url), found = googleImages(html), all = found.length ? found : googleTiles(html, doc, base);
+      if (!all.length && /\/httpservice\/retry\/enablejs|If you're having trouble accessing Google/.test(html)) throw blocked("asked for a bot check (open Google Images once yourself to clear it)", url);
+      if (!all.length && !/did not match any/i.test(html)) throw new Error("Google's page has changed and couldn't be read");
+      return all.slice(P * 30, P * 30 + 30); // one page has about 100
     }},
     brave: { paged: true, name: "Brave Images", async run(q, { page: P = 0 } = {}) {
-      const { doc, base, html } = await helperDoc(`https://search.brave.com/images?q=${encodeURIComponent(q)}&offset=${P}`);
-      // Brave embeds the results as data in the page, with the full picture ("properties":{"url":…}).
-      const un = v => v && v.replace(/\\u002F/g, "/").replace(/\\\//g, "/");
-      const data = [];
-      for (const m of html.matchAll(/"url":"(https?:[^"]+)","thumbnail":\{"src":"(https?:[^"]+)"/g)) {
-        const rest = html.slice(m.index + m[0].length, m.index + m[0].length + 3000).split(/"thumbnail":\{/)[0];
-        data.push({ url: un(m[1]), thumb: un(m[2]), full: un(rest.match(/"properties":\{"url":"(https?:[^"]+)"/)?.[1]) || undefined, title: un(html.slice(Math.max(0, m.index - 600), m.index).match(/"title":"([^"]*)"[^{}]*$/)?.[1]) || "", via: "Brave Images" });
-      }
-      const fromDom = [...doc.querySelectorAll("a[href] img")].map(img => {
-        if (isIconImg(img)) return null;
-        const a = img.closest("a"); const url = unwrapLink(a.getAttribute("href"), base); const thumb = bestImg(img, base);
-        if (!url || !thumb || isEnginePage(url) || /(^|\.)brave\.com$/.test(new URL(url).hostname)) return null;
-        const d = data.find(x => x.url === url || x.thumb === thumb);
-        return { thumb, full: d?.full, url, title: img.getAttribute("alt") || d?.title || new URL(url).hostname, via: "Brave Images" };
-      }).filter(Boolean);
-      return (fromDom.length ? fromDom : data).slice(0, 20);
+      const url = `https://search.brave.com/images?q=${encodeURIComponent(q)}${P ? `&offset=${P}` : ""}`, { html } = await helperDoc(url), lists = dataResults(html);
+      const out = lists.flat().filter(r => r?.thumbnail?.src && /^https?:/.test(r.url || "")).map(r => ({ thumb: r.thumbnail.src, full: r.properties?.url || undefined, url: r.url, title: r.title || new URL(r.url).hostname, via: "Brave Images" }));
+      if (!out.length && !lists.length) throw /page:"\/captcha"/.test(html) ? blocked("asked for a CAPTCHA (open Brave Search once yourself to clear it)", url) : new Error("Brave's page has changed and couldn't be read");
+      return out;
     }},
     mojeek: { paged: true, name: "Mojeek Images", async run(q, { page: P = 0 } = {}) {
       const { doc, base } = await helperDoc(`https://www.mojeek.com/search?q=${encodeURIComponent(q)}&fmt=images&s=${P * 10 + 1}`);

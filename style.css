@@ -2267,8 +2267,8 @@ body.start-hero-on .rtop .searchbar { visibility: hidden; }
 #topics .area-art, .start-tiles .area-card .area-art, .area-tiles .area-art, .rnav .area-art { width: 118px !important; height: 136px !important; aspect-ratio: auto !important; border-radius: 22px; }
 #topics .area-emoji, .start-tiles .area-emoji, .area-tiles .area-emoji, .rnav .area-emoji { font-size: 3.6rem !important; }
 #topics .area-name, .start-tiles .area-name, .area-tiles .area-name, .rnav .area-name { font-size: .8rem !important; white-space: nowrap; text-align: center; }
-.tiles-wrap.all > .quick { flex-wrap: wrap !important; justify-content: center !important; overflow: visible !important; }
-.tiles-wrap.all > .quick > * { margin-left: 0 !important; margin-right: 0 !important; }
+.tiles-wrap.all > .quick:is(.quick, #\9) { flex-wrap: wrap !important; justify-content: center !important; overflow: visible !important; }
+.tiles-wrap.all > .quick:is(.quick, #\9) > * { margin-left: 0 !important; margin-right: 0 !important; }
 #area-tiles-wrap { margin-top: 4px; }
 
 /* ---------- An area's start, laid out like its own site: picture banner, white search card, categories under it ---------- */
@@ -2420,3 +2420,5 @@ body.game-on.start-hero-on .rtop .searchbar { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { #intro, #intro * { animation: none !important; } }
 .intro-foot button:disabled { opacity: .35; cursor: default; }
 .intro-mains { display: flex; flex-wrap: wrap; gap: 0 12px; } @media (max-width: 820px) { .intro-mains { justify-content: center; } }
+/* Translate's tile has the translate sign instead of an emoji. */
+.area-card[href*="tab=translate"] .area-emoji { font-size: 2.5rem; font-weight: 700; letter-spacing: -.02em; color: #fff; white-space: nowrap; }

@@ -307,6 +307,7 @@ const AREAS = [
   ["music", "", "Music", "🎵", "YouTube Music", "#1a1a1a", "#fff", "#ff4e45"],
   ["maps", "", "Maps", "🗺️", "Google, Bing, OpenStreetMap", "#e8f0e3", "#202124", "#34a853"],
   ["books", "", "Books", "📚", "Open Library, Google Books, Gutenberg", "#3b2a1a", "#fff", "#e0a44a"],
+  ["translate", "", "Translate", "文A", "Google, Bing, or offline", "#1a56c4", "#fff", "#8ab4f8"],
   ["ai", "", "AI", "✨", "Chat with AI", "#1e1b4b", "#fff", "#8b5cf6"],
 ];
 // Chips in the same row, each with its icon on its site's colour, the sites it reads on hover.

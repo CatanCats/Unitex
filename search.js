@@ -232,10 +232,6 @@ for (const id of Object.keys(LISTING_SITES)) {
 
 // Image sources return [{ thumb, url, title, via }].
 const IMAGE_SOURCES = {
-  openverse: { paged: true, name: "Openverse", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=20&page=${P + 1}`);
-    return (d.results || []).map(i => ({ thumb: i.thumbnail || i.url, full: i.url, url: i.foreign_landing_url || i.url, title: i.title, via: "Openverse", license: [i.license?.toUpperCase(), i.license_version].filter(Boolean).join(" "), creator: i.creator, site: i.source }));
-  }},
   commons: { paged: true, name: "Wikimedia Commons", async run(q, { page: P = 0 } = {}) {
     const d = await getJson(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=16&gsroffset=${P * 16}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*`);
     return Object.values(d.query?.pages || {}).sort((a, b) => a.index - b.index)
@@ -360,26 +356,6 @@ const PLACE_SOURCES = {
 // ---------- more image and video sources (they let other websites read them) ----------
 
 Object.assign(IMAGE_SOURCES, {
-  nasa: { paged: true, name: "NASA Image Library", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image&page_size=16&page=${P + 1}`);
-    return (d.collection?.items || []).filter(i => i.links?.[0]?.href).map(i => ({ thumb: i.links[0].href, full: i.links[0].href.replace("~thumb", "~medium"), url: `https://images.nasa.gov/details/${i.data?.[0]?.nasa_id}`, title: i.data?.[0]?.title, via: "NASA", creator: i.data?.[0]?.center, license: "Public domain (NASA)" }));
-  }},
-  artic: { paged: true, name: "Art Institute of Chicago", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(q)}&fields=id,title,image_id,artist_title,is_public_domain&limit=16&page=${P + 1}`);
-    return (d.data || []).filter(a => a.image_id).map(a => ({ thumb: `https://www.artic.edu/iiif/2/${a.image_id}/full/400,/0/default.jpg`, full: `https://www.artic.edu/iiif/2/${a.image_id}/full/1200,/0/default.jpg`, url: `https://www.artic.edu/artworks/${a.id}`, title: a.title, via: "Art Institute of Chicago", creator: a.artist_title, license: a.is_public_domain ? "Public domain" : "" }));
-  }},
-  cleveland: { paged: true, name: "Cleveland Museum of Art", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(q)}&has_image=1&limit=16&skip=${P * 16}`);
-    return (d.data || []).filter(a => a.images?.web?.url).map(a => ({ thumb: a.images.web.url, full: a.images.print?.url || a.images.web.url, url: a.url, title: a.title, via: "Cleveland Museum of Art", creator: a.creators?.[0]?.description, license: "CC0" }));
-  }},
-  europeana: { paged: true, name: "Europeana", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://api.europeana.eu/record/v2/search.json?wskey=api2demo&query=${encodeURIComponent(q)}&media=true&qf=TYPE:IMAGE&rows=16&start=${P * 16 + 1}`);
-    return (d.items || []).filter(i => i.edmPreview?.[0]).map(i => ({ thumb: i.edmPreview[0], full: i.edmIsShownBy?.[0] || i.edmPreview[0], url: i.guid, title: i.title?.[0], via: "Europeana", creator: i.dataProvider?.[0], license: (i.rights?.[0] || "").replace(/^https?:\/\//, "") }));
-  }},
-  inaturalist: { paged: true, name: "iNaturalist (nature photos)", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://api.inaturalist.org/v1/observations?q=${encodeURIComponent(q)}&photos=true&quality_grade=research&per_page=16&page=${P + 1}`);
-    return (d.results || []).filter(o => o.photos?.[0]?.url).map(o => ({ thumb: o.photos[0].url.replace("square", "medium"), full: o.photos[0].url.replace("square", "large"), url: o.uri, title: o.taxon?.preferred_common_name || o.taxon?.name || o.species_guess, via: "iNaturalist", creator: o.user?.login, license: (o.photos[0].license_code || "").toUpperCase() }));
-  }},
   wikipedia: { paged: true, name: "Wikipedia", async run(q, { page: P = 0 } = {}) {
     const d = await getJson(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=12&gsroffset=${P * 12}&prop=pageimages&piprop=thumbnail|original&pithumbsize=400&format=json&origin=*`);
     return Object.values(d.query?.pages || {}).sort((a, b) => a.index - b.index).filter(p => p.thumbnail?.source)
@@ -1054,7 +1030,7 @@ function mergeMain(settled) {
 }
 
 // The strip of images on the All tab uses a few fast sources; the Images tab uses them all.
-const STRIP_SOURCES = Object.fromEntries(Object.entries(IMAGE_SOURCES).filter(([n]) => ["openverse", "commons", "wikipedia", "nasa", "helper_bing", "helper_google"].includes(n)));
+const STRIP_SOURCES = Object.fromEntries(Object.entries(IMAGE_SOURCES).filter(([n]) => ["commons", "wikipedia", "helper_bing", "helper_google"].includes(n)));
 
 // "Show more": reveals what's already loaded, then asks every source that can page for its next page.
 // It keeps going as long as any source returns something new.
