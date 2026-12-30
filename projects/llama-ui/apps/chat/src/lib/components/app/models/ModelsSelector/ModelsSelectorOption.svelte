@@ -18,6 +18,7 @@
 		ModelRowActions
 	} from '#lib/components/app/index.ts';
 	import {
+		LLAMA_SERVER,
 		MODEL_LOAD_ICONS,
 		MODELS_SELECTOR_NAME_CLASS,
 		SETTINGS_KEYS
@@ -130,7 +131,8 @@
 		const list: MenuAction[] = [];
 
 		// a router loads and unloads on request; a lone server keeps its one model loaded
-		if (serverStore.isRouterMode) {
+		// (Unitex: an online AI has nothing to load)
+		if (serverStore.isRouterMode && !option.tags?.includes('cloud')) {
 			list.push(
 				isLoading
 					? {
@@ -168,6 +170,8 @@
 		}
 
 		// the details sit last, behind a divider: they leave the row rather than change it
+		if (!LLAMA_SERVER) return list;
+
 		list.push({
 			icon: Info,
 			label: 'Manage model',

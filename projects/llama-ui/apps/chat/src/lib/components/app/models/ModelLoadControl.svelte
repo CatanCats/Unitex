@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Cloud, Download } from '@lucide/svelte';
 	import { ActionIcon } from '#lib/components/app/index.ts';
 	import { ICON_CLASS_DEFAULT, MODEL_LOAD_ICONS } from '#lib/constants/index.ts';
 	import { modelsStore } from '#lib/stores/index.ts';
@@ -27,10 +28,18 @@
 		revealOnHover = true,
 		showAction = true
 	}: Props = $props();
+
+	// Unitex: an online AI has nothing to load here; one on this computer may still have to download
+	let isCloud = $derived(option.tags?.includes('cloud') ?? false);
+	let toDownload = $derived(
+		isLoaded ? undefined : option.tags?.find((tag) => tag.startsWith('download:'))?.slice(9)
+	);
 </script>
 
 <div class={['flex h-5 w-5 shrink-0 items-center justify-center', className]}>
-	{#if isLoading}
+	{#if isCloud}
+		<Cloud aria-label="Online" class="size-icon-sm text-muted-foreground/70" />
+	{:else if isLoading}
 		<MODEL_LOAD_ICONS.loading
 			class="{ICON_CLASS_DEFAULT} animate-spin text-muted-foreground {showAction && revealOnHover
 				? 'group-hover:hidden [@media(pointer:coarse)]:hidden'
@@ -60,6 +69,10 @@
 			{#if isFailed}
 				<MODEL_LOAD_ICONS.failed
 					class="size-icon-sm text-(--fill-danger) group-hover:hidden [@media(pointer:coarse)]:hidden"
+				/>
+			{:else if toDownload !== undefined}
+				<Download
+					class="size-icon-sm text-muted-foreground group-hover:hidden [@media(pointer:coarse)]:hidden"
 				/>
 			{:else}
 				<span
@@ -116,11 +129,13 @@
 			{:else}
 				<ActionIcon
 					class="size-icon-lg hover:text-foreground"
-					icon={MODEL_LOAD_ICONS.load}
+					icon={toDownload !== undefined ? Download : MODEL_LOAD_ICONS.load}
 					iconSize="size-icon-md"
 					onclick={() => modelsStore.status.load(option.model)}
 					stopPropagationOnClick
-					tooltip="Load model"
+					tooltip={toDownload !== undefined
+						? `Download and load model${toDownload && ` (${toDownload})`}`
+						: 'Load model'}
 					tooltipAsTitle
 				/>
 			{/if}

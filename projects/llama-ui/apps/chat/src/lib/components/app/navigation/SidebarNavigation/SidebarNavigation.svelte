@@ -639,7 +639,8 @@
 			(uiStore.isSidebarExpanded || (!isCollapsedRail && isFloating && isPeeking)) &&
 				'md:sidebar-surface max-md:shadow-(--elevation-surface)',
 			isFloating && !isCollapsedRail && 'md:-mr-[calc(var(--sidebar-width)-3rem)]',
-			isStripHidden && 'md:pointer-events-none',
+			// Unitex: the collapsed rail's keys show wherever the pointer is on it, not only over the logo
+			isStripHidden && !isCollapsedRail && 'md:pointer-events-none',
 			// on a phone the expanded chat form fills the screen, so the logo button over
 			// its corner fades away (and goes inert) until the form collapses
 			'max-md:transition-opacity',

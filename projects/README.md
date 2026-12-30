@@ -52,9 +52,11 @@ and put these changes back on top.
 - `constants/app.constants.ts`: `LLAMA_SERVER`, false in Unitex's build (`VITE_PUBLIC_LLAMA_SERVER=false`): no service worker
   (`hooks/use-pwa.svelte.ts`), context gauge (`ChatFormActions.svelte`, `ChatScreen.svelte`) or reasoning effort (`ModelsSelector.svelte`).
 - `routes/(chat)/+page.svelte`: a chat started from a link (`?q=`, Unitex's search bar) is named after its question.
-- Unitex's logo instead of its own, with a link home in the open sidebar (`UnitexLogo.svelte`, `SidebarNavigationHeader.svelte`); a new
-  chat's typing box is higher, leaving room for Unitex's tiles, and the top right is left free for Unitex's buttons (`ChatScreen.svelte`,
-  `ChatScreenGreeting.svelte`, `ChatScreenMobileHeader.svelte`).
+- Unitex's logo instead of its own, with a link home in the open sidebar (`UnitexLogo.svelte`, `SidebarNavigationHeader.svelte`); the top
+  right is left free for Unitex's buttons (`ChatScreen.svelte`, `ChatScreenGreeting.svelte`, `ChatScreenMobileHeader.svelte`).
+- The list of AIs has the online ones apart from the ones on this computer (`ModelsSelectorList.svelte`); online ones can't be loaded or
+  unloaded, and ones that still have to download show it (`ModelLoadControl.svelte`, `ModelsSelectorOption.svelte`).
+- The collapsed sidebar shows its keys wherever the pointer is on it (`SidebarNavigation.svelte`).
 - `bridge.js`: its "System" theme is Unitex's, and so are its colours and font.
 
 `scripts/build-projects.sh llama` builds it. To update it: replace the folder with llama.cpp's `ui/` and put these changes back on top.

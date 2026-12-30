@@ -11,6 +11,7 @@ import {
 	DEFAULT_REASONING_EFFORT,
 	FAVORITE_MODELS_LOCALSTORAGE_KEY,
 	HIDDEN_MODELS_LOCALSTORAGE_KEY,
+	LLAMA_SERVER,
 	MODEL_GROUP_OPEN_LOCALSTORAGE_KEY,
 	MODEL_REMOVE_BLOCKED_FALLBACK,
 	MODEL_REMOVE_BLOCKED_REASONS,
@@ -270,6 +271,13 @@ class ModelsStore implements ModelPropsHost, ModelStatusHost {
 
 		if (loadingModel) {
 			await this.selectModelById(loadingModel.id);
+
+			return;
+		}
+
+		// Unitex: its list starts with the AI chosen in Unitex's settings, loaded or not
+		if (!LLAMA_SERVER) {
+			await this.selectModelById(availableModels[0].id);
 
 			return;
 		}

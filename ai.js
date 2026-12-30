@@ -165,6 +165,23 @@ async function pickModel() {
 
 const stripThink = t => t.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trimStart();
 
+// Loads a model that runs in the page: one at a time, and only the first time it has to download.
+const loadWebModel = (() => {
+  let turn = Promise.resolve();
+  return (m, onProgress) => (turn = turn.catch(() => {}).then(async () => {
+    const id = await webModelId(m);
+    if (webEngine_ && webEngineModel === id) return;
+    if (!webllm) webllm = await import(WEBLLM_URL);
+    const progress = r => onProgress?.(r.progress, /fetch|load/i.test(r.text) ? `Downloading ${m.name} (only the first time)` : `Starting ${m.name}`);
+    webEngineModel = "";
+    if (!webEngine_) webEngine_ = await webllm.CreateMLCEngine(id, { initProgressCallback: progress });
+    else { webEngine_.setInitProgressCallback?.(progress); await webEngine_.reload(id); }
+    webEngineModel = id;
+    onProgress?.(1, "");
+    store.set("unitex.ai.downloaded", { ...store.get("unitex.ai.downloaded", {}), [m.id]: true });
+  }));
+})();
+
 // Streams an answer. messages: [{ role: "system"|"user"|"assistant", content }]. onText gets the text so far.
 async function aiGenerate(m, messages, onText, onProgress, maxTokens = 500) {
   if (m.kind === "chrome") {
@@ -184,13 +201,7 @@ async function aiGenerate(m, messages, onText, onProgress, maxTokens = 500) {
     for await (const chunk of stream) { out = out && chunk.startsWith(out) ? chunk : out + chunk; onText(out); }
     return out;
   }
-  if (!webllm) webllm = await import(WEBLLM_URL);
-  const id = await webModelId(m);
-  const progress = r => onProgress?.(r.progress, /fetch|load/i.test(r.text) ? `Downloading ${m.name} (only the first time)` : `Starting ${m.name}`);
-  if (!webEngine_) { webEngine_ = await webllm.CreateMLCEngine(id, { initProgressCallback: progress }); webEngineModel = id; }
-  else if (webEngineModel !== id) { webEngine_.setInitProgressCallback?.(progress); await webEngine_.reload(id); webEngineModel = id; }
-  onProgress?.(1, "");
-  store.set("unitex.ai.downloaded", { ...store.get("unitex.ai.downloaded", {}), [m.id]: true });
+  await loadWebModel(m, onProgress);
   const msgs = m.base.startsWith("Qwen3") ? messages.map((x, i) => i === messages.length - 1 ? { ...x, content: x.content + " /no_think" } : x) : messages;
   const chunks = await webEngine_.chat.completions.create({ messages: msgs, stream: true, temperature: 0.3, max_tokens: maxTokens });
   let out = "";
@@ -368,12 +379,28 @@ async function chatContext(q) {
   try { return aiContext(mergeMain(await withTimeout(settle(MAIN_SOURCES, q), 12000)).main); } catch { return []; }
 }
 
+let nanoKept = null; // Gemini Nano, kept ready between questions
 window.unitexAi = {
   // The one chosen in Settings first. An AI that can't run in this browser isn't listed.
   async models() {
     const { avail } = await pickModel(), first = chosenAi();
     const all = [...ONLINE_AIS, ...AI_MODELS.filter(m => avail[m.id].state !== "no")];
-    return all.sort((a, b) => (b.id === first) - (a.id === first)).map(m => ({ id: m.name, description: m.note }));
+    const running = m => m.kind === "chrome" ? !!nanoKept : !!webEngineModel && webEngineModel.startsWith(m.base + "-");
+    return all.sort((a, b) => (b.id === first) - (a.id === first)).map(m => aiEngine(m.id) ? { id: m.name, cloud: true, loaded: true }
+      : { id: m.name, loaded: running(m), download: avail[m.id].state === "ready" ? "" : (m.note.match(/about [\d.]+ GB/) || ["once"])[0] });
+  },
+  // Gets one of this computer's AIs ready to answer, or lets go of its memory again.
+  async load(name, onProgress) {
+    const m = AI_MODELS.find(x => x.name === name); if (!m) return;
+    if (m.kind === "web") return loadWebModel(m, onProgress);
+    if (nanoKept || !globalThis.LanguageModel) { nanoKept ||= {}; return; }
+    nanoKept = await LanguageModel.create({ monitor: mon => mon.addEventListener("downloadprogress", e => onProgress?.(e.loaded, "")),
+      expectedInputs: [{ type: "text", languages: ["en"] }], expectedOutputs: [{ type: "text", languages: ["en"] }] });
+  },
+  async unload(name) {
+    const m = AI_MODELS.find(x => x.name === name); if (!m) return;
+    if (m.kind === "chrome") { nanoKept?.destroy?.(); nanoKept = null; }
+    else if (webEngineModel?.startsWith(m.base + "-")) { webEngineModel = ""; await webEngine_?.unload?.(); }
   },
   // onText gets the whole answer so far, onNote what it's waiting for (a download). Returns { text, model }.
   async answer({ model, messages, maxTokens, onText, onNote, signal }) {

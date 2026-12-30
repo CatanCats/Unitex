@@ -5,6 +5,7 @@
 	import { DialogConfirmation, DialogConfirmDownload } from '#lib/components/app/dialogs/index.ts';
 	import { GroupedList, ModelAvatar, ModelsSelectorOption } from '#lib/components/app/index.ts';
 	import {
+		LLAMA_SERVER,
 		MODEL_ROW_WINDOW,
 		MODELS_SELECTOR_FAMILY_HEADING_CLASS,
 		SELECTOR_GROUP_STICKY_OFFSET,
@@ -137,6 +138,8 @@
 		modelItemGroups(favorites).filter((group) => !isInSelected(group))
 	);
 	let loadedRest = $derived(modelItemGroups(loaded).filter((group) => !isInSelected(group)));
+	// Unitex: the order of its own list
+	const listed = $derived(modelsStore.models.map((model) => model.id));
 	// a model's files stay folded under its line until it is opened: the models opened, by the key
 	// of their group
 	const opened = new SvelteSet<string>();
@@ -461,50 +464,76 @@
 	/>
 {/snippet}
 
-<!-- one list without headings, in the order of what matters now: the conversation's model, the
+<!-- Unitex: the online AIs, then the ones on this computer, each in their own order, so none moves
+     between the two when it is picked or loaded -->
+{#if !LLAMA_SERVER}
+	{#each [{ cloud: true, label: 'Online' }, { cloud: false, label: 'On this computer' }] as part (part.label)}
+		{@const rows = modelItemGroups(
+			groups.available
+				.flatMap((group) => group.items)
+				.concat(favorites, loaded)
+				.filter(
+					(item, i, all) =>
+						all.findIndex((other) => other.option.id === item.option.id) === i &&
+						(item.option.tags?.includes('cloud') ?? false) === part.cloud
+				)
+				.sort((a, b) => listed.indexOf(a.option.id) - listed.indexOf(b.option.id))
+		)}
+
+		{#if rows.length > 0}
+			<p class="px-2 pt-2 pb-1 text-caption font-semibold text-muted-foreground">{part.label}</p>
+
+			{#each rows as group (group.key)}
+				{@render modelGroup(group, dressOf(group.base))}
+			{/each}
+		{/if}
+	{/each}
+{:else}
+	<!-- one list without headings, in the order of what matters now: the conversation's model, the
      models that are up, the favorites, then the rest. Each part leaves out what one above shows -->
-{#if selectedDownload}
-	{@render downloadRow(selectedDownload)}
-{:else if selectedGroup}
-	{@render modelGroup(
-		selectedGroup,
-		dressOf(selectedGroup.base),
-		undefined,
-		dictationChildren.length > 0
-	)}
-{/if}
-
-{#each loadedRest as group (group.key)}
-	{@render modelGroup(group, dressOf(group.base))}
-{/each}
-
-{#each favoriteGroups as group (`fav-${group.key}`)}
-	{@render modelGroup(group, dressOf(group.base))}
-{/each}
-
-{#each downloadEntries as entry (entry.repoWithTag)}
-	{#if entry !== selectedDownload}
-		{@render downloadRow(entry)}
+	{#if selectedDownload}
+		{@render downloadRow(selectedDownload)}
+	{:else if selectedGroup}
+		{@render modelGroup(
+			selectedGroup,
+			dressOf(selectedGroup.base),
+			undefined,
+			dictationChildren.length > 0
+		)}
 	{/if}
-{/each}
 
-{#snippet localRows()}
-	{@render listRows(
-		modelItemGroups(localGroups.available.flatMap((group) => group.items)).filter(
-			(group) => !isInSelected(group)
-		),
-		'local'
-	)}
+	{#each loadedRest as group (group.key)}
+		{@render modelGroup(group, dressOf(group.base))}
+	{/each}
 
-	{#if hasMoreLocal}
-		<div bind:this={sentinelEl} aria-hidden="true" class="h-px"></div>
-	{/if}
-{/snippet}
+	{#each favoriteGroups as group (`fav-${group.key}`)}
+		{@render modelGroup(group, dressOf(group.base))}
+	{/each}
 
-<!-- the server's own models are listed as they are, since there is no other provider yet to tell
+	{#each downloadEntries as entry (entry.repoWithTag)}
+		{#if entry !== selectedDownload}
+			{@render downloadRow(entry)}
+		{/if}
+	{/each}
+
+	{#snippet localRows()}
+		{@render listRows(
+			modelItemGroups(localGroups.available.flatMap((group) => group.items)).filter(
+				(group) => !isInSelected(group)
+			),
+			'local'
+		)}
+
+		{#if hasMoreLocal}
+			<div bind:this={sentinelEl} aria-hidden="true" class="h-px"></div>
+		{/if}
+	{/snippet}
+
+	<!-- the server's own models are listed as they are, since there is no other provider yet to tell
      them from -->
-{#if groups.available.length > 0}
-	{@render localRows()}
+	{#if groups.available.length > 0}
+		{@render localRows()}
+	{/if}
 {/if}
 
 <DialogConfirmation

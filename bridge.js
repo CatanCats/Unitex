@@ -82,7 +82,7 @@
       for (const sheet of up.document.styleSheets) { try { for (const r of sheet.cssRules) if (/\.(area-|quick\b|tiles-|view-all)/.test(r.cssText)) rules.push(r.cssText); } catch {} }
       document.head.appendChild(Object.assign(document.createElement("style"), { id: "unitex-tiles-css", textContent: rules.join("\n") + (app === "ai"
         ? "#unitex-tiles{--fg:var(--fg-default);--muted:var(--fg-muted);--accent:var(--action-primary);pointer-events:auto;margin-top:12px}:not([data-chat-form-lifted])>#unitex-tiles,.opacity-0~#unitex-tiles{display:none}" +
-          "#unitex-tiles.all{max-height:calc(68dvh - 170px);overflow-y:auto}@media (min-width:768px){#unitex-tiles{position:absolute;top:100%;left:0;right:0}#unitex-tiles.all{max-height:calc(66dvh - 74px)}}"
+          "#unitex-tiles.all{max-height:calc(50dvh - 130px);overflow-y:auto}@media (min-width:768px){#unitex-tiles{position:absolute;top:100%;left:0;right:0}#unitex-tiles.all{max-height:calc(50dvh - 74px)}}"
         : ".unitex-tiles-place{padding:0 1rem}#unitex-tiles{--fg:var(--on-surface);--muted:var(--on-surface-variant);--accent:var(--primary);margin-bottom:12px}#unitex-tiles :is(a,button,span){letter-spacing:normal}" +
         "#unitex-tiles .view-all{height:auto;min-width:0;margin:0;color:var(--primary);background:none;box-shadow:none}#unitex-tiles .view-all::after{content:none}") }));
     }
@@ -274,13 +274,39 @@
       done.then(() => { put("data: [DONE]\n\n"); out.close().catch(() => {}); }, () => {});
       return new Response(body_.readable, { headers: { "Content-Type": "text/event-stream" } });
     }
+    // Loading and unloading the AIs on this computer, reported the way llama-server does (its /models/sse feed).
+    const feeds = new Set(), loading = new Map(), utf8 = new TextEncoder();
+    const tell = (model, event, data) => feeds.forEach(c => { try { c.enqueue(utf8.encode(`data: ${JSON.stringify({ model, event, data })}\n\n`)); } catch { feeds.delete(c); } });
+    const status = (model, value, more) => tell(model, "status_change", { status: value, ...more });
+    async function load(model) {
+      if (loading.has(model)) return;
+      const run = {}; loading.set(model, run);
+      const at = value => loading.get(model) === run && status(model, "loading", { progress: { stages: ["text_model"], current: "text_model", value: value || 0 } });
+      at(0);
+      try {
+        const a = await ai(); await a.load(model, at);
+        if (loading.get(model) !== run) { if (!loading.has(model)) await a.unload(model); return; } // stopped meanwhile
+        loading.delete(model); status(model, "loaded");
+      } catch (e) {
+        console.error(`${model}:`, e);
+        if (loading.get(model) === run) { loading.delete(model); status(model, "failed"); }
+      }
+      tell(model, "models_reload"); // it's downloaded now, and another one may have made room for it
+    }
+    async function unload(model) {
+      if (loading.delete(model)) { status(model, "unloaded", { exit_code: 1 }); return; }
+      await (await ai()).unload(model); status(model, "unloaded");
+    }
     async function server(path, req) {
       if (path === "props") return json(props);
-      if (path === "v1/models" || (path === "models" && req.method === "GET")) return json({ object: "list", data: (await (await ai()).models()).map(m => ({ id: m.id, name: m.id, object: "model", owned_by: "unitex", created: 0, in_cache: true, path: "", status: { value: "loaded" }, architecture: { input_modalities: ["text"] } })) });
+      if (path === "v1/models" || (path === "models" && req.method === "GET")) return json({ object: "list", data: (await (await ai()).models()).map(m => ({ id: m.id, name: m.id, object: "model", owned_by: "unitex", created: 0, in_cache: true, path: "",
+        tags: m.cloud ? ["cloud"] : m.download ? ["download:" + m.download] : [], status: { value: loading.has(m.id) ? "loading" : m.loaded ? "loaded" : "unloaded" }, architecture: { input_modalities: ["text"] } })) });
       if (path === "v1/chat/completions") return chat(await req.json(), req.signal);
       if (path === "slots" || path === "tools" || path === "v1/streams/lookup") return json([]);
-      if (path === "models/load" || path === "models/unload" || (path === "v1/stream" && req.method === "DELETE")) return json({ success: true });
-      if (path === "models/sse") return new Response(new ReadableStream({}), { headers: { "Content-Type": "text/event-stream" } }); // nothing to report, ever
+      if (path === "models/load") { const { model } = await req.json(); load(model); return json({ success: true }); }
+      if (path === "models/unload") { const { model } = await req.json(); await unload(model); return json({ success: true }); }
+      if (path === "v1/stream" && req.method === "DELETE") return json({ success: true });
+      if (path === "models/sse") { let feed; return new Response(new ReadableStream({ start(c) { feeds.add(feed = c); }, cancel() { feeds.delete(feed); } }), { headers: { "Content-Type": "text/event-stream" } }); }
       if (path === "storage/settings") return json({ writable: false });
       return fail("Unitex doesn't have this.", 404);
     }
@@ -368,5 +394,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=170" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=171" }));
 })();

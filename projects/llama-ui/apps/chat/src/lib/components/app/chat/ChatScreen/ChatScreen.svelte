@@ -414,12 +414,10 @@
 					: deviceStore.isIOSSafari
 						? 'bottom-2 left-2 right-2'
 						: 'bottom-3 right-2 left-2',
-			// Lifted on a new chat until the resting card's top edge is a third down the screen,
+			// Lifted on a new chat until the resting card's top edge is on the screen's middle,
 			// by its sticky bottom offset and not a translate, which a quick reversal starts a
 			// frame ahead of the card's height
-			isFormLifted && 'md:[--chat-form-drop:calc(66dvh-1rem-var(--chat-form-resting-height))]',
-			// Unitex: a third down the screen, with its area tiles under it; on a phone too
-			isFormLifted && !uiStore.isComposerExpanded && 'max-md:bottom-auto max-md:top-[30dvh]',
+			isFormLifted && 'md:[--chat-form-drop:calc(50dvh-1rem-var(--chat-form-resting-height))]',
 			isFormLifted && !uiStore.isComposerExpanded
 				? 'md:bottom-[calc(var(--chat-form-drop)+1rem)]'
 				: // the row under the form reaches the bottom and pads itself (see ChatForm)

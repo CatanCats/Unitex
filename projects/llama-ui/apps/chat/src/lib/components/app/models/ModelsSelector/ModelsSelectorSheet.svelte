@@ -20,10 +20,20 @@
 	} from '@ggml-org/llama-ui/app/sheets';
 	import { SHEET_CONTENT_CLASS } from '@ggml-org/llama-ui/constants';
 	import * as Drawer from '@ggml-org/llama-ui/ui/drawer';
-	import { Check, Info, Loader2, Mic, MicOff, MoreHorizontal, PowerOff } from '@lucide/svelte';
+	import {
+		Check,
+		Download,
+		Info,
+		Loader2,
+		Mic,
+		MicOff,
+		MoreHorizontal,
+		PowerOff
+	} from '@lucide/svelte';
 	import { DialogConfirmDictationUnlink } from '#lib/components/app/dialogs/index.ts';
 	import DropdownMenuActions from '#lib/components/app/navigation/DropdownMenuActions.svelte';
 	import {
+		LLAMA_SERVER,
 		MODELS_SHEET_GROUP_KEYS,
 		MODELS_SHEET_TEXT,
 		ROW_LONG_PRESS_MS,
@@ -128,27 +138,44 @@
 			title: family.label
 		}));
 	});
-	let fullGroups = $derived([
-		...(loadedItems.length > 0
-			? [
-					{
-						items: loadedItems,
-						key: MODELS_SHEET_GROUP_KEYS.LOADED,
-						title: MODELS_SHEET_TEXT.LOADED
-					}
+	// Unitex: the online AIs, then the ones on this device
+	const isCloud = (item: ModelItem) => item.option.tags?.includes('cloud') ?? false;
+	const unitexGroups = $derived.by(() => {
+		const listed = modelsStore.models.map((model) => model.id);
+		const items = [...loadedItems, ...favoriteItems, ...otherGroups.flatMap((group) => group.items)]
+			.filter((item, i, all) => all.findIndex((o) => o.option.id === item.option.id) === i)
+			.sort((a, b) => listed.indexOf(a.option.id) - listed.indexOf(b.option.id));
+
+		return [
+			{ items: items.filter(isCloud), key: 'online', title: 'Online' },
+			{ items: items.filter((item) => !isCloud(item)), key: 'device', title: 'On this device' }
+		].filter((group) => group.items.length > 0);
+	});
+	let fullGroups = $derived(
+		!LLAMA_SERVER
+			? unitexGroups
+			: [
+					...(loadedItems.length > 0
+						? [
+								{
+									items: loadedItems,
+									key: MODELS_SHEET_GROUP_KEYS.LOADED,
+									title: MODELS_SHEET_TEXT.LOADED
+								}
+							]
+						: []),
+					...(favoriteItems.length > 0
+						? [
+								{
+									items: favoriteItems,
+									key: MODELS_SHEET_GROUP_KEYS.FAVORITES,
+									title: MODELS_SHEET_TEXT.FAVORITES
+								}
+							]
+						: []),
+					...otherGroups
 				]
-			: []),
-		...(favoriteItems.length > 0
-			? [
-					{
-						items: favoriteItems,
-						key: MODELS_SHEET_GROUP_KEYS.FAVORITES,
-						title: MODELS_SHEET_TEXT.FAVORITES
-					}
-				]
-			: []),
-		...otherGroups
-	]);
+	);
 
 	// a held row's menu, anchored to the row; raw, so a row's item still equals the one held
 	let menuItem = $state.raw<ModelItem | null>(null);
@@ -177,7 +204,7 @@
 		const actions: MenuAction[] = [];
 
 		// a router unloads its models; a lone server keeps its one model loaded
-		if (serverStore.isRouterMode) {
+		if (serverStore.isRouterMode && !isCloud(item)) {
 			if (modelsStore.isModelLoading(model)) {
 				actions.push({
 					icon: Loader2,
@@ -220,6 +247,8 @@
 				}
 			});
 		}
+
+		if (!LLAMA_SERVER) return actions;
 
 		actions.push({
 			icon: Info,
@@ -314,6 +343,8 @@
 			{@render role(MODELS_SHEET_TEXT.IN_CHAT, Check, 'text-(--action-primary)')}
 		{:else if dictates}
 			{@render role(MODELS_SHEET_TEXT.DICTATION, Mic, 'text-destructive')}
+		{:else if item.option.tags?.some((tag) => tag.startsWith('download:'))}
+			<Download aria-label="Not downloaded yet" class="size-4 shrink-0 text-muted-foreground" />
 		{/if}
 	</InsetListRow>
 {/snippet}
