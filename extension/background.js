@@ -49,11 +49,14 @@ const localTranslator = url => url.protocol === "http:" && /^(localhost|127\.0\.
 const YTM_UA = "com.google.ios.youtubemusic/6.33 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)";
 // The helper's own address: its id in Chrome, a private one in Firefox (which refuses the id as an address).
 const SELF = new URL(api.runtime.getURL("")).hostname;
-api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [1, 2], addRules: [
+api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [1, 2, 3], addRules: [
   { id: 1, priority: 1, condition: { urlFilter: "||music.youtube.com/youtubei/", initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
     action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://music.youtube.com" }, { header: "Referer", operation: "set", value: "https://music.youtube.com/" }] } },
   { id: 2, priority: 2, condition: { urlFilter: "||music.youtube.com/youtubei/v1/player", initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
     action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://music.youtube.com" }, { header: "Referer", operation: "set", value: "https://music.youtube.com/" }, { header: "User-Agent", operation: "set", value: YTM_UA }] } },
+  // Bing Translator's own request, sent the way its page sends it.
+  { id: 3, priority: 1, condition: { urlFilter: "||www.bing.com/ttranslatev3", initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
+    action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://www.bing.com" }, { header: "Referer", operation: "set", value: "https://www.bing.com/translator" }] } },
 ] }).catch?.(() => {});
 function postHeaders(url, body) {
   if (url.hostname === "music.youtube.com") {
@@ -77,6 +80,12 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
   // binary body (base64), answered with status, headers and the body (base64), for their own hosts only.
   if (msg.beatbump) { beatbumpRequest(msg.beatbump).then(reply, err => reply({ error: String(err) })); return true; }
   if (msg.request) { frontEndRequest(msg.request).then(reply, err => reply({ error: String(err) })); return true; }
+  // Offline translation: which language is this? The browser itself knows, nothing is sent anywhere.
+  if (msg.detect != null) {
+    if (!api.i18n?.detectLanguage) { reply({ language: "" }); return; }
+    api.i18n.detectLanguage(String(msg.detect).slice(0, 2000), r => { void api.runtime.lastError; reply({ language: (r?.languages?.[0]?.language || "").split("-")[0] }); });
+    return true;
+  }
   // Unitex has just saved a newer version over this helper's own folder (version.js): start again from it.
   if (msg.reload) { reply({ status: 200 }); setTimeout(() => api.runtime.reload(), 200); return; }
   let url;

@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.25.1";
+const HELPER_LATEST = "1.25.2";
 const HELPER_CHANGES = {
+  "1.25.2": "Translate: Bing asks for fewer checks, and offline translation knows the language.",
   "1.25.1": "Works in Firefox and on Android again.",
   "1.25.0": "Updates itself from now on: Unitex saves the new version into the helper's folder and restarts it.",
   "1.24.0": "News about corruption and press freedom: Freedom of the Press Foundation, The Juice Media, The Shot, The Klaxon, Declassified Australia, OCCRP, ICIJ, Bellingcat and The Intercept.",

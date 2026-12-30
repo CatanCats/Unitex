@@ -9,8 +9,8 @@ document.documentElement.dataset.unitexHelperBase = api.runtime.getURL("");
 
 window.addEventListener("message", e => {
   if (e.source !== window || e.data?.type !== "unitex-helper-fetch") return;
-  const { id, url, post, image, anon, bingTab, request, beatbump, reload } = e.data;
-  api.runtime.sendMessage(reload ? { reload: true } : beatbump ? { beatbump } : request ? { request } : bingTab ? { url, bingTab: true } : image ? { url, image: true } : post != null ? { url, post } : anon ? { url, anon: true } : { url }, res => {
+  const { id, url, post, image, anon, bingTab, request, beatbump, reload, detect } = e.data;
+  api.runtime.sendMessage(detect != null ? { detect } : reload ? { reload: true } : beatbump ? { beatbump } : request ? { request } : bingTab ? { url, bingTab: true } : image ? { url, image: true } : post != null ? { url, post } : anon ? { url, anon: true } : { url }, res => {
     const error = api.runtime.lastError?.message;
     window.postMessage({ type: "unitex-helper-result", id, ...(res || { error: error || "no response" }) }, location.origin);
   });

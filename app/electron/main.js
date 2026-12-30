@@ -89,9 +89,10 @@ else {
   // (declarativeNetRequest) aren't supported by the app's Chromium.
   function helperHeaders() {
     const YTM_UA = "com.google.ios.youtubemusic/6.33 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)";
-    session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ["https://*.youtube.com/*", "https://youtubei.googleapis.com/*", "https://*.googlevideo.com/*"] }, (d, cb) => {
+    session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ["https://*.youtube.com/*", "https://youtubei.googleapis.com/*", "https://*.googlevideo.com/*", "https://www.bing.com/ttranslatev3*"] }, (d, cb) => {
       const h = d.requestHeaders, from = h.Origin || h.origin || "";
       if (d.webContentsId && !from.startsWith("chrome-extension://")) return cb({});
+      if (d.url.startsWith("https://www.bing.com/")) { delete h.origin; h.Origin = "https://www.bing.com"; h.Referer = "https://www.bing.com/translator"; return cb({ requestHeaders: h }); }
       const music = d.url.startsWith("https://music.youtube.com/"), o = music ? "https://music.youtube.com" : "https://www.youtube.com";
       delete h.origin; h.Origin = o; h.Referer = o + "/";
       if (d.url.startsWith("https://music.youtube.com/youtubei/v1/player")) h["User-Agent"] = YTM_UA;
