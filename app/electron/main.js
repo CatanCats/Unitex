@@ -96,7 +96,6 @@ else {
       const music = d.url.startsWith("https://music.youtube.com/"), o = music ? "https://music.youtube.com" : "https://www.youtube.com";
       delete h.origin; h.Origin = o; h.Referer = o + "/";
       if (d.url.startsWith("https://music.youtube.com/youtubei/v1/player")) h["User-Agent"] = YTM_UA;
-      else if (!music) h["User-Agent"] = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"; // see rule 11 in extension/background.js
       cb({ requestHeaders: h });
     });
   }

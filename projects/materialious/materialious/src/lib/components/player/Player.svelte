@@ -1090,7 +1090,16 @@
 				if (controller.signal.aborted) return;
 				pendingStartTime = startTime;
 				streamingFailureExhausted = false;
-				await player.load(dashUrl, startTime);
+				// Unitex: YouTube can also just send nothing: then play it another way, too.
+				const slow = setTimeout(() => {
+					if (sabrAdapter && !controller.signal.aborted)
+						reportPlaybackError('sabr', new Error('YouTube sent no video'));
+				}, 15_000);
+				try {
+					await player.load(dashUrl, startTime);
+				} finally {
+					clearTimeout(slow);
+				}
 				if (!controller.signal.aborted) streamLoaded = true;
 
 				if (data.content.timestamps) {

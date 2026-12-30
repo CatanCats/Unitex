@@ -255,8 +255,6 @@
         window.postMessage({ type: "unitex-helper-fetch", id, url, anon: true }, location.origin);
       });
     };
-    // Helpers before 1.25.5 send another browser name than the token is made for: YouTube would stop the video after a minute.
-    window.unitexNoToken = older(helper(), "1.25.5");
     // Ads inside videos are skipped automatically, also for who opened Videos before that was so (once: it can be changed in its settings).
     try {
       if (!localStorage.getItem("unitex.videos.skipads")) {
@@ -280,5 +278,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=162" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=163" }));
 })();

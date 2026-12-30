@@ -155,12 +155,6 @@ api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [10], addRules: [
   { id: 10, priority: 1, condition: { requestDomains: ["youtube.com", "youtubei.googleapis.com", "googlevideo.com"], initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
     action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://www.youtube.com" }, { header: "Referer", operation: "set", value: "https://www.youtube.com/" }] } },
 ] }).catch?.(() => {});
-// YouTube's playback token is made for the browser name YouTube.js uses (bgutils-js USER_AGENT, as Materialious's own
-// server and apps send); with another name on the requests YouTube stops the video after about a minute.
-api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [11], addRules: [
-  { id: 11, priority: 1, condition: { requestDomains: ["www.youtube.com", "googlevideo.com"], initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
-    action: { type: "modifyHeaders", requestHeaders: [{ header: "User-Agent", operation: "set", value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)" }] } },
-] }).catch?.(() => {});
 const toB64 = bytes => { let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
 const fromB64 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
 async function frontEndRequest(req) {

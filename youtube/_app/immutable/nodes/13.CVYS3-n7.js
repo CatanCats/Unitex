@@ -1,1 +1,0 @@
-import{n as e}from"../chunks/BLXQ4ufn.js";import{n as t}from"../chunks/BSJoA7Ml.js";import"../chunks/BYugxi-g.js";import{n,t as r}from"../chunks/ClZC02RK.js";var i=e({load:()=>a});async function a({url:e}){let i=e.searchParams.get(`list`);if(i)throw n(302,t(`/(app)/playlist/[slug]`,{slug:i}));r(404)}export{i as universal};

@@ -19,6 +19,10 @@
 			"types": "./dist/download/index.d.ts",
 			"default": "./dist/download/index.js"
 		},
+		"./poToken": {
+			"types": "./dist/poToken.d.ts",
+			"default": "./dist/poToken.js"
+		},
 		"./download/browser": {
 			"types": "./dist/download/browser.d.ts",
 			"default": "./dist/download/browser.js"

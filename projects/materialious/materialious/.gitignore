@@ -20,4 +20,3 @@ android/release.jks*
 /materialious-dev.db*
 .playwright-cli/
 static/nodejsAndroid/
-static/unitex-token.js

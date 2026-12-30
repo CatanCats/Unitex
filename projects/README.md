@@ -23,12 +23,12 @@ Each is marked "Unitex" in the code.
   `homeSections.ts`: "Popular" also works with YouTube (more of the last video search in Unitex, else trending) and is on.
 - `src/routes/(app)/+layout.svelte`: inside Unitex, Up next and Settings are in the side bar (Unitex's search bar is the
   top bar), and there's no donation banner.
-- Playing: `unitex/` (bundled into `static/unitex-token.js`) runs the server's own code for YouTube's playback token in a
-  browser worker, used by `src/lib/web/youtube/minter.ts`; Materialious's website asks its server (`/api/poToken`).
+- Playing: YouTube's puzzle for the playback token is solved in the page itself, with the server's code
+  (`src/lib/web/youtube/minter.ts`; Materialious's website asks its server, `/api/poToken`). The page, YouTube.js and the
+  helper's requests all go by the browser's own name: a token made under another name stops working after a minute.
   `src/lib/api/youtubejs/video.ts`, `model.ts`, `src/lib/player/manifestFetch.ts`, `sabr/index.ts`, `Player.svelte`: when
-  there's no token, or YouTube has no streams or stops them, ask as its other apps (`manifestOnly`), then its own player.
-  The token is only good with the browser name it was made for (`USER_AGENT` in bgutils-js) on every request: rule 11 in
-  `extension/background.js` and `helperHeaders` in `app/electron/main.js`. Without it YouTube stops the video after a minute.
+  there's no token, or YouTube has no streams, stops them or sends nothing, ask as its other apps (`manifestOnly`), then
+  its own player.
 - Downloads: `src/lib/web/youtube/download.ts` does in the browser what the server does (`shared/src/download/mux.ts` is
   the file-free part of `merge.ts`); `Download.svelte` is also in each video's menu (`VideoThumbnail.svelte`).
 - Ads: `stores/sponsorblock.ts` skips sponsor and self-promotion segments from the start; the setting says "Block ads".

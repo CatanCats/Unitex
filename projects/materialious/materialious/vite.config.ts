@@ -48,7 +48,7 @@ export default defineConfig({
 					globStrict: false,
 					// Keeps the plugin's defaults; adds the Android on-device Node.js bundle,
 					// which runs in the native Node.js runtime and never in the browser.
-					globIgnores: ['**/node_modules/**/*', 'server/**', 'client/nodejsAndroid/**', 'client/unitex-token.js']
+					globIgnores: ['**/node_modules/**/*', 'server/**', 'client/nodejsAndroid/**']
 				},
 				manifest: {
 					description: 'Modern material design for YouTube and Invidious.',
