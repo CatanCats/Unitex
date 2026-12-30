@@ -13,6 +13,15 @@
   const ready = () => !!helper() && !older(helper(), NEED);
   const originalFetch = window.fetch.bind(window);
 
+  // The browser kept this page from before an update, and the files it asks for are gone: a blank page. Gets the new page.
+  const outdated = () => {
+    const k = "unitex.fresh." + location.pathname; let last = Date.now(); // (without storage: never, rather than again and again)
+    try { last = +sessionStorage.getItem(k) || 0; sessionStorage.setItem(k, Date.now()); } catch {}
+    if (Date.now() - last > 60000) originalFetch(location.href.split("#")[0], { cache: "reload" }).then(r => { if (r.ok) location.reload(); }).catch(() => {});
+  };
+  addEventListener("error", e => { const u = e.target?.src || e.target?.href; if (/^(SCRIPT|LINK)$/.test(e.target?.tagName) && String(u).startsWith(location.origin + "/Unitex/") && !/^(icon|manifest)$/.test(e.target.rel)) outdated(); }, true);
+  addEventListener("unhandledrejection", e => { if (/dynamically imported module|Importing a module script failed/i.test(e.reason?.message)) outdated(); });
+
   let seq = 0;
   const waiting = new Map();
   window.addEventListener("message", e => {
@@ -359,5 +368,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=169" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=170" }));
 })();

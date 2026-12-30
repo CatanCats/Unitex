@@ -1496,6 +1496,8 @@ async function showFrontend(app, q) {
   const path = frontendPath ?? f.path(q);
   frontendPath = null;
   let src = `${app}/${path}`;
+  // The browser may keep a page for 10 minutes: after an update AI's is a new address, not the old page without its files.
+  if (app === "ai") { const v = document.querySelector('script[src*="search.js?v="]')?.src.split("v=")[1]; if (v) src = src.replace("index.html", "index.html?v=" + v).replace(/(\?v=\w+)\?/, "$1&"); }
   if (f.inHelper) {
     const base = document.documentElement.dataset.unitexHelperBase;
     if (!base || versionLess(helperVersion() || "0.0.0", f.inHelper)) {
