@@ -621,7 +621,7 @@
 
 		if (
 			(isYTBackend() // Unitex: nothing else worked: YouTube's own player, without having to press Retry
-				? !data.video.playbackUnavailable && !data.video.premium && !data.video.isUpcoming
+				? !data.video.premium && !data.video.premiereTimestamp
 				: $playerYouTubeEmbedFallback && userRetryPending) &&
 			!embedAttempted &&
 			source !== 'youtubeEmbed'
