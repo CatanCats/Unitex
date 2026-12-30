@@ -6,7 +6,7 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 |---|---|---|---|---|
 | Videos | [Materialious](https://github.com/Materialious/Materialious) | AGPL-3.0 | `ccfcce7` (1.19.21) | Built as static files into `youtube/`. Unitex Helper is its "companion" (`window.materialiousCompanionFetch`, set by `bridge.js`), so it runs YouTube itself with its "YouTube" backend. |
 | Music | [Beatbump](https://github.com/giwty/Beatbump) | AGPL-3.0 | `e0090ab` | Inside Unitex Helper: its published front end (copied from its official image `ghcr.io/giwty/beatbump`, `app/build`) at the extension's root, and its Go server compiled to WebAssembly by `beatbump-helper/`. `extension/unitex-music.js` sends its `/api/v1` calls to that server; its two inline scripts are moved word for word into `beatbump-theme.js` and `beatbump-start.js`. |
-| AI | [NextChat](https://github.com/ChatGPTNextWeb/NextChat) | MIT | `1d3dc33` | Its own static export (`yarn export`) in `ai/`; it calls AI providers straight from the browser with your own key. |
+| AI | [llama.cpp's web UI](https://github.com/ggml-org/llama.cpp/tree/master/ui) (`llama-ui`) | MIT | `533fce6` | Its own static build of `ui/apps/chat` in `ai/`; its server is `bridge.js` + `window.unitexAi` in `ai.js`: Google's, Bing's and Brave's AI answers through the helper, or an AI on this computer. |
 | Shopping (Products, Houses, Cars, Second-hand), Books, Recipes, Events, Movies & TV | [Vendure Angular Storefront](https://github.com/vendurehq/storefront-angular-starter) | MIT | `45b2f4e` | Built with a `unitex` configuration into `shop/` (plain browser files). Vendure's Shop API (its own `schema.graphql`) is answered in the browser from Unitex's product finder: stores are its collections, Store/Condition are its filters, the cart is kept in the browser, and each product links to its store. Books use the same shop, filled from Unitex's book search. With no search, the shop's home shows recommended shelves (recent searches plus each area's shelves) as collections, and the area's categories sit under a Categories menu; picking one searches Unitex. Items without a picture get an emoji cover. The area's sections (Products, Houses…; Books, Free to read…) are the first links of the shop's menu and open that section in Unitex. The cart is Unitex's Saved list (Add to cart reads ♡ Save; the cart button opens Saved). Inside Unitex its Sign In bar and footer are hidden (bridge.js). |
 | Browser games | [Bite Arcade](https://github.com/bite-arcade/bite-arcade) | MIT | `c4bab8c` + live site | Its GitHub copy (here) has no games, so `scripts/build-arcade.py` copies its live site (bite-arcade.com: pages, 483 games, thumbnails) into `arcade/` and takes out its branding, links to its other sites, social/SEO metadata and its Playgama partner ID. The games are Playgama's (and a few other publishers'), loaded in a frame as on the original site. |
 | (not used) | [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | see folder | Copied in, not wired in yet. |
@@ -47,15 +47,15 @@ and put these changes back on top.
 - `beatbump-helper/`: Unitex's entry point with Beatbump's own route table from `main.go`, and a stand-in for
   `github.com/glebarez/sqlite` that uses ncruces's pure-Go SQLite in memory. Nothing in Beatbump's go.mod changes.
 
-## Changes made to NextChat
-- No tracking: NextChat always adds Google Analytics with its own ID (`DEFAULT_GA_ID`); `scripts/build-projects.sh`
-  takes it out of the exported pages.
+## Changes made to llama.cpp's web UI
+- No tracking: it has none of its own. Built without Hugging Face sign-in and sharing (`VITE_PUBLIC_HUGGING_FACE=false`), and
+  without tools and MCP servers (`VITE_PUBLIC_AGENTIC=false`), so by itself it only talks to its server, which is Unitex's page.
+- `constants/app.constants.ts`: `LLAMA_SERVER`, false in Unitex's build (`VITE_PUBLIC_LLAMA_SERVER=false`): no service worker
+  (`hooks/use-pwa.svelte.ts`), context gauge (`ChatFormActions.svelte`, `ChatScreen.svelte`) or reasoning effort (`ModelsSelector.svelte`).
+- `routes/(chat)/+page.svelte`: a chat started from a link (`?q=`, Unitex's search bar) is named after its question.
+- `bridge.js`: its "System" theme is Unitex's, and so are its colours and font.
 
-- `next.config.mjs`: `basePath: process.env.BASE_PATH`, so it can be served under `/Unitex/ai`; and, for the static
-  export only, `app/mcp/actions.ts` is swapped for `app/mcp/actions.export.ts`. MCP is a server feature written as
-  Next.js server actions, which Next.js can't export, so the export reports MCP as off. Normal server builds are unchanged.
-- `scripts/build-projects.sh nextchat` adds the `/Unitex/ai` prefix to the few addresses NextChat writes from the
-  site root (`/masks.json`, `/audio-processor.js`, `/serviceWorker*.js`, `/site.webmanifest`) in the built files.
+`scripts/build-projects.sh llama` builds it. To update it: replace the folder with llama.cpp's `ui/` and put these changes back on top.
 
 ## Changes made to the Vendure Angular Storefront (all additions; no storefront code edited)
 

@@ -233,6 +233,82 @@
         `:root,body,body.light,body.dark{${vars}}html,body{background:${v("--bg")}!important}body,body *:not(i):not(.material-symbols-outlined){font-family:${font}!important}` }));
     } catch {}
   }
+  // AI is llama.cpp's web UI: what it asks llama-server is answered here, by the AIs of Unitex's page around it
+  // (window.unitexAi in ai.js). Nothing it asks its server leaves the browser from here.
+  if (app === "ai") {
+    let up = null; try { if (window.parent !== window) up = window.parent; } catch {}
+    if (!up) { location.replace("/Unitex/search.html?tab=ai"); return; }
+    const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "Content-Type": "application/json" } });
+    const fail = (message, code = 500) => json({ error: { code, message, type: "server_error" } }, code);
+    // Unitex's page may still be loading its own scripts.
+    const ai = async () => { for (let i = 0; i < 100 && !up.unitexAi; i++) await new Promise(r => setTimeout(r, 100)); if (!up.unitexAi) throw new Error("Unitex's AI didn't load. Reload the page."); return up.unitexAi; };
+    const modalities = { vision: false, audio: false, video: false };
+    const props = { role: "router", total_slots: 1, model_path: "", modalities, chat_template: "", bos_token: "", eos_token: "", build_info: "Unitex", cors_proxy_enabled: false,
+      default_generation_settings: { id: 0, id_task: -1, n_ctx: 0, speculative: false, is_processing: false, params: {}, prompt: "", next_token: {} } };
+    async function chat(body, signal) {
+      const id = "chatcmpl-" + Math.random().toString(36).slice(2), a = await ai();
+      const ask = (onText, onNote) => a.answer({ model: body.model, messages: body.messages || [], maxTokens: body.max_tokens, onText, onNote, signal });
+      if (!body.stream) { const r = await ask(() => {}, () => {}); return json({ id, object: "chat.completion", model: r.model, choices: [{ index: 0, message: { role: "assistant", content: r.text }, finish_reason: "stop" }] }); }
+      // The answer starts once there's something to show, so what goes wrong before that is a plain error, which the page shows.
+      const enc = new TextEncoder(), body_ = new TransformStream(), out = body_.writable.getWriter();
+      let sent = "", noted = "", begun; const started = new Promise(r => { begun = r; });
+      const put = s => { out.write(enc.encode(s)).catch(() => {}); begun(); };
+      const chunk = (delta, model = body.model, finish_reason = null) => put(`data: ${JSON.stringify({ id, object: "chat.completion.chunk", model, choices: [{ index: 0, delta, finish_reason }] })}\n\n`);
+      const text = (t, model) => { if (t.length > sent.length && t.startsWith(sent)) { chunk({ content: t.slice(sent.length) }, model); sent = t; } };
+      signal?.addEventListener("abort", () => out.abort(new DOMException("Aborted", "AbortError")).catch(() => {}));
+      const done = ask(text, n => { if (n !== noted) { noted = n; chunk({ reasoning_content: n + "\n\n" }); } })
+        .then(r => { text(r.text, r.model); chunk({}, r.model, "stop"); }, e => { if (!sent) { if (!noted) throw e; text(e.message); } chunk({}, body.model, "stop"); });
+      await Promise.race([started, done]);
+      done.then(() => { put("data: [DONE]\n\n"); out.close().catch(() => {}); }, () => {});
+      return new Response(body_.readable, { headers: { "Content-Type": "text/event-stream" } });
+    }
+    async function server(path, req) {
+      if (path === "props") return json(props);
+      if (path === "v1/models" || (path === "models" && req.method === "GET")) return json({ object: "list", data: (await (await ai()).models()).map(m => ({ id: m.id, name: m.id, object: "model", owned_by: "unitex", created: 0, in_cache: true, path: "", status: { value: "loaded" }, architecture: { input_modalities: ["text"] } })) });
+      if (path === "v1/chat/completions") return chat(await req.json(), req.signal);
+      if (path === "slots" || path === "tools" || path === "v1/streams/lookup") return json([]);
+      if (path === "models/load" || path === "models/unload" || (path === "v1/stream" && req.method === "DELETE")) return json({ success: true });
+      if (path === "models/sse") return new Response(new ReadableStream({}), { headers: { "Content-Type": "text/event-stream" } }); // nothing to report, ever
+      if (path === "storage/settings") return json({ writable: false });
+      return fail("Unitex doesn't have this.", 404);
+    }
+    const root = "/Unitex/ai/";
+    window.fetch = (input, init) => {
+      const u = new URL(input instanceof Request ? input.url : String(input), location.href), path = u.pathname.slice(root.length);
+      if (u.origin !== location.origin || !u.pathname.startsWith(root) || !/^(props|slots|tokenize|tools|models|storage|cors-proxy|v1)(\/|$)/.test(path)) return originalFetch(input, init);
+      return server(path.replace(/\/$/, ""), new Request(input instanceof Request ? input : u, init)).catch(e => { if (e.name === "AbortError") throw e; return fail(e.message); });
+    };
+    // Its "System" theme is Unitex's light or dark, also when that's switched while it's open.
+    const isDark = () => { try { const m = getComputedStyle(up.document.body).backgroundColor.match(/[\d.]+/g).map(Number); return 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] <= 160; } catch { return false; } };
+    let dark = isDark();
+    const media = window.matchMedia.bind(window), schemes = [];
+    window.matchMedia = q => {
+      const want = /prefers-color-scheme:\s*(dark|light)/.exec(q)?.[1];
+      if (!want) return media(q);
+      const list = new EventTarget();
+      Object.defineProperties(list, { matches: { get: () => dark === (want === "dark") }, media: { value: q } });
+      list.addListener = f => list.addEventListener("change", f); list.removeListener = f => list.removeEventListener("change", f);
+      schemes.push(list);
+      return list;
+    };
+    // … and its page, buttons and font are Unitex's.
+    const look = document.documentElement.appendChild(document.createElement("style"));
+    const paint = () => {
+      const cs = getComputedStyle(up.document.documentElement), v = n => cs.getPropertyValue(n).trim();
+      look.textContent = ":root,.dark{" + Object.entries({ "--surface-page": "--bg", "--surface-raised": "--card", "--fg-default": "--fg", "--fg-muted": "--muted", "--action-primary": "--accent", "--fg-on-action": "--accent-fg" })
+        .map(([k, u]) => v(u) && `${k}:${v(u)}!important`).filter(Boolean).join(";") + `;--font-sans:${getComputedStyle(up.document.body).fontFamily}!important}`;
+    };
+    try {
+      paint();
+      new up.MutationObserver(() => setTimeout(() => { paint(); const now = isDark(); if (now !== dark) { dark = now; schemes.forEach(l => l.dispatchEvent(Object.assign(new Event("change"), { matches: l.matches, media: l.media }))); } }, 50))
+        .observe(up.document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+    } catch {}
+    // Which chat this question got, so refreshing Unitex opens it again instead of asking once more (FRONTENDS.ai in search.js).
+    const asked = new URLSearchParams(location.search).get("q") || (() => { try { return JSON.parse(sessionStorage.getItem("unitex.ai.at") || "{}").q; } catch {} })();
+    if (asked) setInterval(() => { if (/^#\/chat\//.test(location.hash)) sessionStorage.setItem("unitex.ai.at", JSON.stringify({ q: asked, at: location.hash })); }, 500);
+    // The page here before this one (NextChat) left a service worker behind.
+    navigator.serviceWorker?.getRegistrations().then(rs => rs.forEach(r => { if (new URL(r.scope).pathname.startsWith(root)) r.unregister(); })).catch(() => {});
+  }
   // Settings › Videos opens Materialious's own settings dialog (youtube/#unitex-settings).
   if (app === "youtube" && location.hash === "#unitex-settings") {
     const t = setInterval(() => {
@@ -270,7 +346,7 @@
 
   // Without the helper the front end can't reach its server: say so once, at the top.
   // (The shop needs no helper of its own: Unitex's page reads the stores before opening it.)
-  if (!ready() && app !== "shop" && app !== "arcade" && app !== "appstore") addEventListener("DOMContentLoaded", () => {
+  if (!ready() && app !== "shop" && app !== "ai" && app !== "arcade" && app !== "appstore") addEventListener("DOMContentLoaded", () => {
     const bar = document.createElement("div");
     bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 14px;background:#fff3cd;color:#222;font:14px system-ui;text-align:center";
     bar.innerHTML = helper()
@@ -280,5 +356,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=166" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=167" }));
 })();

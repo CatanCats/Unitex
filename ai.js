@@ -1,4 +1,4 @@
-// Unitex AI: the overview on the All tab and the AI tab. There is one AI.
+// Unitex AI: the overview on the All tab, and the AIs behind the AI tab's page.
 //  - You pick the AI in the overview or in Settings. By default it is Google's own AI answer (the AI Overview, or Google's AI Mode when there is no overview),
 //    read from Google's results page: no account, no sign-in, nothing to pick.
 //  - Without the helper, an AI that already runs on this computer (Gemini Nano in Chrome, or a model downloaded before)
@@ -163,37 +163,10 @@ async function pickModel() {
   return { id: tries[0] || "", tries, avail };
 }
 
-// aiWarmUp (in core.js) starts Chrome's one-time AI download on the first click or key press.
-const waitNano = () => new Promise((resolve, reject) => {
-  const started = Date.now();
-  const t = setInterval(() => {
-    if (nanoReady) { clearInterval(t); nanoReady.then(resolve); }
-    else if (Date.now() - started > 20000) { clearInterval(t); reject(new Error("Chrome's built-in AI isn't ready yet")); }
-  }, 300);
-});
-
-// Generates with the first model that works, falling back to the next.
-async function aiGenerateAny(tries, messages, onText, onProgress, onModel) {
-  let last;
-  for (const mid of tries) {
-    onModel?.(aiModel(mid));
-    try { return { text: await aiGenerate(aiModel(mid), messages, onText, onProgress), model: aiModel(mid) }; }
-    catch (e) {
-      last = e;
-      if (aiModel(mid).kind === "chrome" && /gesture|activation/i.test(e.message)) {
-        onProgress?.(0, "Chrome is getting its built-in AI ready (only once). It starts as soon as you click or type anywhere on the page");
-        await waitNano();
-        try { return { text: await aiGenerate(aiModel(mid), messages, onText, onProgress), model: aiModel(mid) }; } catch (e2) { last = e2; }
-      }
-    }
-  }
-  throw last || new Error("no AI model can run in this browser");
-}
-
 const stripThink = t => t.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trimStart();
 
 // Streams an answer. messages: [{ role: "system"|"user"|"assistant", content }]. onText gets the text so far.
-async function aiGenerate(m, messages, onText, onProgress) {
+async function aiGenerate(m, messages, onText, onProgress, maxTokens = 500) {
   if (m.kind === "chrome") {
     const { api } = await aiAvailability(m);
     const monitor = mon => mon.addEventListener("downloadprogress", e => onProgress?.(e.loaded, "Downloading Gemini Nano"));
@@ -219,7 +192,7 @@ async function aiGenerate(m, messages, onText, onProgress) {
   onProgress?.(1, "");
   store.set("unitex.ai.downloaded", { ...store.get("unitex.ai.downloaded", {}), [m.id]: true });
   const msgs = m.base.startsWith("Qwen3") ? messages.map((x, i) => i === messages.length - 1 ? { ...x, content: x.content + " /no_think" } : x) : messages;
-  const chunks = await webEngine_.chat.completions.create({ messages: msgs, stream: true, temperature: 0.3, max_tokens: 500 });
+  const chunks = await webEngine_.chat.completions.create({ messages: msgs, stream: true, temperature: 0.3, max_tokens: maxTokens });
   let out = "";
   for await (const c of chunks) { out += c.choices[0]?.delta?.content || ""; onText(stripThink(out)); }
   return stripThink(out);
@@ -380,137 +353,59 @@ async function renderAiOverview(q, results) {
 }
 
 // ---------- the AI tab ----------
-// A chat, like ChatGPT's and Perplexity's: your messages and the AI's answers, the pages an answer can lean on as numbered source
-// cards, a bar under each answer (copy, regenerate, open in ChatGPT, share as text), suggested follow-ups, an answer style
-// (balanced, concise, detailed, simple), Stop while it writes, New chat, and a History of your last chats kept in this browser.
+// The page is llama.cpp's own web UI (projects/llama-ui, built into ai/). bridge.js answers what it asks its server with
+// this: the AIs above are its models, and a chat's messages go to the one picked in it.
 
-const AI_CHATS_KEY = "unitex.ai.chats";
-const AI_STYLES = { balanced: ["Balanced", "", ""], concise: ["Concise", "briefly", "Answer in at most three short sentences."], detailed: ["Detailed", "in detail", "Give a thorough answer with short sections and examples."], simple: ["Simple", "explained simply", "Explain it simply, as to a beginner, without jargon."] };
-const newChatId = () => String(Date.now()) + Math.random().toString(36).slice(2, 6);
-const savedChats = () => store.get(AI_CHATS_KEY, []);
-let aiThread = { id: newChatId(), q: "", turns: [] };
-function saveThread() {
-  const turns = aiThread.turns.filter(t => t.content).map(({ role, content, model }) => ({ role, content, model }));
-  if (!turns.length) return;
-  const rest = savedChats().filter(c => c.id !== aiThread.id);
-  store.set(AI_CHATS_KEY, [{ id: aiThread.id, q: aiThread.q, t: Date.now(), turns }, ...rest].slice(0, 20));
+const lastText = m => typeof m?.content === "string" ? m.content : (m?.content || []).map(p => p.text || "").filter(Boolean).join("\n\n");
+// Google's, Bing's and Brave's answers come as plain lines: a blank line between paragraphs, none inside a list.
+const asMarkdown = t => t.split("\n").reduce((out, l) => out + (out ? /^- /.test(l) && /(^|\n)- [^\n]*$/.test(out) ? "\n" : "\n\n" : "") + l, "");
+// [1] becomes a link to that result. A "[1" still being written waits for its end.
+const linkCites = (t, ctx, done) => (done ? t : t.replace(/\[[\d,\s]*$/, "")).replace(/\[(\d+(?:,\s*\d+)*)\](?!\()/g, (all, ns) =>
+  ns.split(/,\s*/).map(n => { const c = ctx.find(x => x.n === +n); return c ? `[\\[${n}\\]](${c.url})` : `[${n}]`; }).join(""));
+// The pages an AI on this computer can lean on: Unitex's own search (search.js; Settings has none).
+async function chatContext(q) {
+  if (typeof settle !== "function") return [];
+  try { return aiContext(mergeMain(await withTimeout(settle(MAIN_SOURCES, q), 12000)).main); } catch { return []; }
 }
-const chatText = turns => turns.map(t => `${t.role === "user" ? "You" : "Unitex AI"}: ${t.content}`).join("\n\n");
-const FOLLOW_UPS = ["Explain it simply", "Give me examples", "What are the pros and cons?", "Summarise that in 3 bullet points", "What should I watch out for?", "Compare it with alternatives"];
 
-async function renderAiTab(q, results) {
-  const box = $("ai-chat");
-  const ctx = aiContext(results, 10);
-  if (aiThread.q !== q) aiThread = { id: newChatId(), q, turns: [] };
-  const { avail } = await pickModel();
-  let busy = false, cancelled = false, historyOpen = false, style = store.get("unitex.ai.style", "balanced");
-  if (!AI_STYLES[style]) style = "balanced";
-
-  const thread = el("div", { className: "aic-thread", ariaLive: "polite" });
-  const bar = progressBar();
-  const sel = aiSelect(chosenAi(), v => { settings.overview = v; saveSettings(); }, avail);
-  const styleSel = el("select", { className: "f-input", ariaLabel: "Answer style" }, ...Object.entries(AI_STYLES).map(([id, [name]]) => el("option", { value: id, textContent: name, selected: id === style })));
-  styleSel.onchange = () => { style = styleSel.value; store.set("unitex.ai.style", style); };
-  const input = el("textarea", { className: "aic-input", rows: 1, placeholder: "Ask a follow-up…", ariaLabel: "Ask a follow-up" });
-  const send = el("button", { type: "submit", className: "aic-send", ariaLabel: "Send" }, "↑");
-  const form = el("form", { className: "aic-composer" }, input, send);
-  const historyBox = el("div", { className: "aic-history", hidden: true });
-
-  const sourcesRow = () => ctx.length ? el("div", { className: "aic-sources" }, el("small", { textContent: "Related results" }),
-    el("div", { className: "aic-source-strip" }, ...ctx.slice(0, 6).map(c => el("a", { className: "aic-source", href: c.url, rel: "noopener", title: c.title },
-      el("span", { className: "aic-n", textContent: c.n }), domainIcon(c.site, 14), el("span", {}, el("b", { textContent: c.site }), el("small", { textContent: short(c.title, 46) })))))) : null;
-
-  const copyBtn = (label, text) => el("button", { type: "button", className: "aic-act", textContent: label, async onclick() { try { await navigator.clipboard.writeText(text()); const was = this.textContent; this.textContent = "Copied ✓"; setTimeout(() => { this.textContent = was; }, 1400); } catch { /* clipboard blocked */ } } });
-  const turnEl = (t, i, last) => t.role === "user"
-    ? el("div", { className: "aic-msg user" }, el("p", { textContent: t.content }))
-    : el("div", { className: "aic-msg bot" },
-        el("div", { className: "aic-who" }, el("span", { className: "ai-badge", textContent: "AI" }), t.model || "Unitex AI"),
-        t.el || aiRich(t.content, ctx),
-        t.content && el("div", { className: "aic-actions" },
-          copyBtn("⧉ Copy", () => t.content),
-          el("button", { type: "button", className: "aic-act", textContent: "↻ Regenerate", disabled: busy, onclick: () => regenerate(i) }),
-          el("a", { className: "aic-act", href: `https://chatgpt.com/?q=${encodeURIComponent(aiThread.turns[i - 1]?.content || q)}`, target: "_blank", rel: "noopener", textContent: "Ask ChatGPT ↗" }),
-          copyBtn("⇪ Share as text", () => chatText(aiThread.turns.slice(0, i + 1)))),
-        t.content && i <= 1 && sourcesRow(),
-        last && t.content && !busy && el("div", { className: "aic-suggest" }, ...FOLLOW_UPS.slice(0, 4).map(s => el("button", { type: "button", className: "aic-chip", textContent: s, onclick: () => ask(s) }))));
-  const draw = () => {
-    fill(thread, ...aiThread.turns.map((t, i) => turnEl(t, i, i === aiThread.turns.length - 1)));
-    send.textContent = busy ? "■" : "↑"; send.title = busy ? "Stop" : "Send"; send.classList.toggle("stop", busy);
-    thread.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  };
-
-  // A follow-up is asked as its own question: a short one keeps the topic, and the style words steer Google's answer.
-  const askText = question => {
-    const base = question.trim().split(/\s+/).length >= 4 || question.toLowerCase().includes(q.toLowerCase()) ? question : `${q} ${question}`;
-    return [base, AI_STYLES[style][1]].filter(Boolean).join(" ");
-  };
-  const prompt = () => { const p = systemPrompt(q, ctx); return AI_STYLES[style][2] ? { ...p, content: p.content + "\n" + AI_STYLES[style][2] } : p; };
-
-  async function ask(question, avoid) {
-    if (busy) return;
-    busy = true; cancelled = false;
-    const chosen = chosenAi();
-    const history = aiThread.turns.filter(t => t.content).map(t => ({ role: t.role, content: t.content }));
-    if (!aiThread.turns.some(t => t.role === "user" && t.content === question)) aiThread.turns.push({ role: "user", content: question });
-    const answer = { role: "assistant", question, model: aiName(chosen), content: "", el: el("p", { className: "hint ai-gen", textContent: `Generating with ${aiName(chosen)}…` }) };
-    aiThread.turns.push(answer);
-    draw();
-    let { chain } = await aiChain(chosen);
-    if (avoid) chain = [...chain.filter(c => c !== avoid), ...chain.filter(c => c === avoid)]; // regenerate: try another AI first
-    for (const pid of chain) {
-      if (cancelled) break;
+window.unitexAi = {
+  // The one chosen in Settings first. An AI that can't run in this browser isn't listed.
+  async models() {
+    const { avail } = await pickModel(), first = chosenAi();
+    const all = [...ONLINE_AIS, ...AI_MODELS.filter(m => avail[m.id].state !== "no")];
+    return all.sort((a, b) => (b.id === first) - (a.id === first)).map(m => ({ id: m.name, description: m.note }));
+  },
+  // onText gets the whole answer so far, onNote what it's waiting for (a download). Returns { text, model }.
+  async answer({ model, messages, maxTokens, onText, onNote, signal }) {
+    const chosen = [...ONLINE_AIS, ...AI_MODELS].find(m => m.name === model)?.id || chosenAi();
+    const asked = messages.filter(m => m.role === "user").map(lastText), q = (asked.at(-1) || "").trim();
+    if (!q) throw new Error("There's no question to answer.");
+    if (aiEngine(chosen) && !helperVersion()) throw new Error(`${aiName(chosen)} is read through Unitex Helper, which isn't installed. Install it, or pick an AI on this computer.`);
+    if (aiEngine(chosen) && q.length > 1500) throw new Error(`${aiName(chosen)} only takes a short question. Pick an AI on this computer for long texts and files.`);
+    // A short follow-up keeps the topic of the chat, since a results page only sees this one question.
+    const topic = asked[0].trim(), alone = asked.length < 2 || q.split(/\s+/).length >= 4 || q.toLowerCase().includes(topic.toLowerCase());
+    const { chain } = await aiChain(chosen);
+    let ctx = null, last;
+    for (const id of chain) {
+      if (signal?.aborted) break;
+      const note = id === chosen ? "" : `*${aiName(chosen)} had no answer, so this is from ${aiName(id)}.*\n\n`;
       try {
-        answer.model = aiName(pid) + (pid !== chosen && !avoid ? ` (back-up: ${aiName(chosen)} had no answer)` : "");
-        answer.el = el("p", { className: "hint ai-gen", textContent: `Generating with ${aiName(pid)}…` }); draw();
-        const text = await runAi(pid, askText(question), [prompt(), ...history, { role: "user", content: question }], t => { if (!cancelled) { answer.el = aiRich(t, ctx); answer.content = t; draw(); } }, (v, t) => bar.set(v, t));
-        if (cancelled) break;
-        answer.content = text; answer.pid = pid;
+        if (aiEngine(id)) {
+          const text = await aiEngine(id).run(alone ? q : `${topic} ${q}`);
+          return { text: note + asMarkdown(text), model: aiName(id) };
+        }
+        if (!ctx) { onNote("Reading the search results"); ctx = await chatContext((alone ? q : `${topic} ${q}`).slice(0, 200)); }
+        const own = messages.filter(m => m.role === "system").map(lastText).join("\n"), sys = systemPrompt(q.slice(0, 200), ctx);
+        const talk = messages.filter(m => /^(user|assistant)$/.test(m.role)).map(m => ({ role: m.role, content: lastText(m) }));
+        const stop = () => webEngine_?.interruptGenerate?.();
+        signal?.addEventListener("abort", stop);
+        let text;
+        try { text = await aiGenerate(aiModel(id), [{ ...sys, content: own ? `${own}\n\n${sys.content}` : sys.content }, ...talk], t => onText(note + linkCites(t, ctx), aiName(id)), (v, t) => t && onNote(`${t}: ${Math.round((v || 0) * 100)}%`), maxTokens > 0 ? maxTokens : 1500); }
+        finally { signal?.removeEventListener("abort", stop); }
         if (!text.trim()) throw new Error("wrote nothing");
-        answer.el = null;
-        break;
-      } catch (e) { if (!cancelled) answer.content = ""; }
+        return { text: note + linkCites(text, ctx, true), model: aiName(id) };
+      } catch (e) { last = e; }
     }
-    if (cancelled && answer.content) { answer.el = null; answer.model += " (stopped)"; }
-    else if (!answer.content) {
-      answer.model = aiName(chosen);
-      answer.el = el("p", { className: "hint" }, helperVersion() ? "No answer could be read this time. Try asking it another way, or pick another AI above." : "The online AIs need Unitex Helper. Pick an AI on this computer above, or ", !helperVersion() && el("a", { href: "install.html", textContent: "get Unitex Helper" }));
-    }
-    bar.set(0, "");
-    busy = false;
-    saveThread();
-    draw();
-  }
-  const regenerate = i => {
-    if (busy) return;
-    const prev = aiThread.turns[i];
-    const question = aiThread.turns[i - 1]?.content || q;
-    aiThread.turns.splice(i - 1, 2); // the question and its answer go; ask() adds them again
-    ask(question, prev?.pid);
-  };
-
-  send.onclick = e => { if (busy) { e.preventDefault(); cancelled = true; } };
-  form.onsubmit = e => { e.preventDefault(); if (busy) return; const v = input.value.trim(); if (v) { input.value = ""; input.style.height = ""; ask(v); } };
-  input.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } };
-  input.oninput = () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; };
-
-  const drawHistory = () => {
-    const chats = savedChats();
-    fill(historyBox, el("div", { className: "aic-history-head" }, el("b", { textContent: "Your chats" }), chats.length > 0 && el("button", { type: "button", className: "aic-act", textContent: "Clear all", onclick() { store.set(AI_CHATS_KEY, []); drawHistory(); } })),
-      chats.length ? el("ul", {}, ...chats.map(c => el("li", {},
-        el("button", { type: "button", className: "aic-hist-item", onclick() { aiThread = { id: c.id, q: c.q, turns: c.turns.map(t => ({ ...t })) }; query = c.q; go(); } }, el("b", { textContent: short(c.q, 60) }), el("small", { textContent: `${c.turns.filter(t => t.role === "user").length} messages · ${ago(c.t / 1000)}` })),
-        el("button", { type: "button", className: "aic-x", ariaLabel: "Delete this chat", textContent: "✕", onclick() { store.set(AI_CHATS_KEY, savedChats().filter(x => x.id !== c.id)); drawHistory(); } }))))
-        : el("p", { className: "hint", textContent: "Your chats show up here." }));
-  };
-
-  fill(box, el("div", { className: "aichat" },
-    el("div", { className: "aic-head" }, el("span", { className: "ai-badge", textContent: "AI" }), el("h2", { textContent: "Ask AI" }),
-      el("div", { className: "aic-tools" }, el("label", { className: "ai-model" }, "AI ", sel), el("label", { className: "ai-model" }, "Style ", styleSel),
-        el("button", { type: "button", className: "aic-act", textContent: "＋ New chat", onclick() { aiThread = { id: newChatId(), q, turns: [] }; draw(); ask(q); } }),
-        el("button", { type: "button", className: "aic-act", textContent: "🕘 History", onclick() { historyOpen = !historyOpen; historyBox.hidden = !historyOpen; if (historyOpen) drawHistory(); } }))),
-    historyBox,
-    el("p", { className: "hint aic-note", textContent: "Google, Bing Copilot and Brave are read through Unitex Helper; AIs on this computer write from the search results and keep everything in your browser. Check important facts." }),
-    bar.box, thread, form));
-  box.hidden = false;
-  draw();
-  if (!aiThread.turns.length) ask(q);
-}
+    throw new Error(`${aiName(chosen)} couldn't answer${last ? ` (${last.message})` : ""}. Ask it another way, or pick another AI.`);
+  },
+};

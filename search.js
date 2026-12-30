@@ -485,7 +485,7 @@ const TABS = [
   { id: "all",      name: "All",      kind: "web", subs: [
     { id: "all", name: "Everything" }, { id: "recipes", name: "Recipes", topic: "recipes", kind: "frontend", app: "shop" }, { id: "events", name: "Events", topic: "events", kind: "frontend", app: "shop" },
     { id: "movies", name: "Movies & TV", topic: "movies", kind: "frontend", app: "shop" }, { id: "learn", name: "Learn", topic: "learn" } ] },
-  // AI is NextChat itself (projects/nextchat, its own static export in ai/), shown inside the page.
+  // AI is llama.cpp's own web UI (projects/llama-ui, built into ai/), shown inside the page; ai.js answers it.
   { id: "ai",       name: "AI",       kind: "frontend", app: "ai" },
   { id: "shopping", name: "Shopping", kind: "web", shop: true, subs: [
     { id: "products", name: "🛍️ Products", topic: "shopping", kind: "frontend", app: "shop" }, { id: "houses", name: "🏠 Houses", topic: "houses", kind: "frontend", app: "shop" }, { id: "cars", name: "🚗 Cars", topic: "cars", kind: "frontend", app: "shop" } ] },
@@ -1150,7 +1150,11 @@ const FRONTENDS = {
     return ""; // Materialious's home: your subscriptions' videos, or trending ones when there are none
   } },
   // Beatbump lives inside Unitex Helper (it needs a site root of its own): its page is the helper's index.html.
-  ai: { name: "NextChat", path: () => "" },
+  // Its own link for a question (?q=): another question starts another chat.
+  ai: { name: "AI", path: q => {
+    let last = {}; try { last = JSON.parse(sessionStorage.getItem("unitex.ai.at") || "{}"); } catch {}
+    return !q ? "index.html" : last.q === q ? `index.html${last.at}` : `index.html?q=${encodeURIComponent(q)}`;
+  } },
   // Shopping › Products is Vendure's Angular storefront (projects/vendure-storefront, built into shop/); its
   // Shop API is answered in the browser from the results Unitex's product finder leaves in sessionStorage (see prepare).
   shop: { name: "Shop", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults, none: c => shopArea(c).none() },
@@ -1570,7 +1574,7 @@ async function go() {
   note.hidden = !autoMode;
   renderNotice();
   if (topicId === "opensource") $("alts").hidden = true; else renderAlternatives($("alts"), query);
-  for (const id of ["did-you-mean", "related", "answer", "image-strip", "image-grid", "media-grid", "topic-sites", "cards", "shortlist", "ai-overview", "tab-bar", "ai-chat"]) $(id).hidden = true;
+  for (const id of ["did-you-mean", "related", "answer", "image-strip", "image-grid", "media-grid", "topic-sites", "cards", "shortlist", "ai-overview", "tab-bar"]) $(id).hidden = true;
   if (topicId !== lastTopic) { filters = {}; lastTopic = topicId; }
   document.body.classList.toggle("mode-on", modeOn);
   // Each area looks like the company people know it from: Shopping like Amazon, Houses like realestate.com.au, Jobs like SEEK… (style.css).
@@ -1613,16 +1617,6 @@ async function go() {
   if (!query && c.view === "books") { $("status").textContent = ""; $("results").replaceChildren(el("li", { className: "store-li" }, bookStore())); return; }
   if (!query) { $("status").textContent = modeOn ? "" : TOPIC_FORMS[topicId] && c.kind === "web" ? "Fill in the form above, or type a search." : c.shop ? "Type what you want to buy: Unitex searches every store at once." : "Type something to search."; return; }
   const id = ++runId;
-
-  if (c.kind === "ai") {
-    $("status").textContent = "Searching, so the AI can read the results…";
-    const settled = await settle(MAIN_SOURCES, query);
-    if (id !== runId) return;
-    renderSources(settled, MAIN_SOURCES, LOCKED_ENGINES());
-    $("status").textContent = "";
-    renderAiTab(query, mergeMain(settled).main);
-    return;
-  }
 
   if (c.kind !== "web") {
     const q = c.suffix && !query.toLowerCase().includes(c.suffix) ? `${query} ${c.suffix}` : query;

@@ -2,12 +2,12 @@
 # Builds the front ends copied into projects/ and puts each one where GitHub Pages serves it.
 #   projects/materialious  ->  youtube/
 #   projects/vendure-storefront -> shop/ (Vendure's Angular storefront, "unitex" configuration: Unitex's product finder as backend)
-#   projects/nextchat      ->  ai/      (its own static export, `yarn export`)
+#   projects/llama-ui      ->  ai/      (llama.cpp's web UI, ui/apps/chat; bridge.js and ai.js are its llama-server)
 # Each built index.html gets <script src="/Unitex/bridge.js"> first, which makes Unitex Helper the
 # project's server. Run from anywhere: scripts/build-projects.sh [name ...]  (no names = all).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BRIDGE='<script src="/Unitex/bridge.js?v=135"></script>'
+BRIDGE='<script src="/Unitex/bridge.js?v=136"></script>'
 
 inject_bridge() { # $1 = built index.html
   grep -q '/Unitex/bridge.js?v=' "$1" || sed -i "0,/<head>/s||<head>\n\t\t$BRIDGE|" "$1"
@@ -29,23 +29,14 @@ build_materialious() {
   publish build youtube
 }
 
-build_nextchat() {
-  cd "$ROOT/projects/nextchat"
-  # Its lock file points some packages at mirrors (npmmirror, huaweicloud); install the same versions from npm.
-  cp yarn.lock /tmp/nextchat-yarn.lock
-  sed -i 's|https://registry.npmmirror.com/|https://registry.npmjs.org/|g; s|https://mirrors.huaweicloud.com/repository/npm/|https://registry.npmjs.org/|g' yarn.lock
-  yarn install --frozen-lockfile --ignore-engines || true
-  cp /tmp/nextchat-yarn.lock yarn.lock
-  BASE_PATH=/Unitex/ai yarn export
-  rm -rf "${ROOT:?}/ai"; cp -r out "$ROOT/ai"
-  # A few addresses in NextChat are written from the site root; give them the /Unitex/ai prefix.
-  grep -rlE '"/(masks\.json|audio-processor\.js|serviceWorkerRegister\.js|serviceWorker\.js|site\.webmanifest)"' "$ROOT/ai" |
-    xargs -r sed -i -E 's#"/(masks\.json|audio-processor\.js|serviceWorkerRegister\.js|serviceWorker\.js|site\.webmanifest)"#"/Unitex/ai/\1"#g'
-  sed -i "s#register('/serviceWorker.js')#register('/Unitex/ai/serviceWorker.js')#" "$ROOT/ai/serviceWorkerRegister.js"
-  # No tracking: NextChat always adds Google Analytics with its own ID (DEFAULT_GA_ID; GA_ID can only change it).
-  # Its <GoogleAnalytics> element in the exported pages becomes null, and its preload link goes.
-  grep -rlE 'gaId|googletagmanager' "$ROOT/ai" --include=*.html --include=*.txt |
-    xargs -r perl -pi -e 's/\[(\\?)"\$\1",\1"\$L\w+\1",null,\{\1"gaId\1":\1"G-\w+\1"\}\]/null/g; s#<link rel="preload" href="https://www\.googletagmanager\.com/[^"]*" as="script"/>##g'
+build_llama() {
+  cd "$ROOT/projects/llama-ui/apps/chat"
+  npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+  # Its own switches: no Hugging Face sign-in and sharing, no tools and MCP servers or anything else that needs a real llama-server.
+  VITE_PUBLIC_APP_NAME='Unitex AI' VITE_PUBLIC_HUGGING_FACE=false VITE_PUBLIC_AGENTIC=false VITE_PUBLIC_LLAMA_SERVER=false npm run build
+  rm -f dist/sw.js dist/service-worker.js dist/apple-splash-*.png
+  sed -i '/apple-touch-startup-image/d' dist/index.html
+  publish dist ai
 }
 
 build_vendure() {
@@ -57,5 +48,5 @@ build_vendure() {
   publish dist/browser shop
 }
 
-names=("$@"); [ ${#names[@]} -eq 0 ] && names=(materialious nextchat vendure)
+names=("$@"); [ ${#names[@]} -eq 0 ] && names=(materialious llama vendure)
 for n in "${names[@]}"; do echo "== $n"; "build_$n"; done

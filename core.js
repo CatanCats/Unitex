@@ -240,7 +240,7 @@ function openSavedDrawer() {
 })();
 
 // Chrome only lets a page download its built-in AI right after a click or key press, so Unitex starts that
-// download on the first one (searching from the home page counts too). waitNano resolves when it's ready.
+// download on the first one (searching from the home page counts too).
 var nanoReady;
 // Only when Gemini Nano is the chosen AI: nothing downloads for people who didn't pick it.
 async function aiWarmUp() {
@@ -412,7 +412,7 @@ function openSettings(startTab = "search", host) {
       return [mapRow, kr];
     },
     videos: () => [el("p", { className: "sd-note", textContent: "Videos' own settings: player, quality, SponsorBlock, captions and more." }), areaFrame("youtube/#unitex-settings", "Video settings")],
-    chat: () => [el("p", { className: "sd-note", textContent: "The AI tab's own settings: model, language, chat style and more." }), areaFrame("ai/#/settings", "AI chat settings")],
+    chat: () => [el("p", { className: "sd-note", textContent: "The AI tab's own settings: theme, sending, system message and more." }), areaFrame("ai/#/settings", "AI chat settings")],
     helper: () => [
       el("div", { className: "sd-card" }, el("b", { textContent: helperV ? `Unitex Helper ${helperV} is installed` : "Unitex Helper isn't installed" }),
         el("p", { textContent: helperV ? "Google, Bing, stores, jobs, property and Google's AI answers can be read." : "Without it, Google, Bing, stores, engine AI answers and many sites can't be read." }),
