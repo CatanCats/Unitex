@@ -240,11 +240,16 @@
   async function bingText(source, target, text, retried) {
     const p = await bingParams(retried);
     const body = new URLSearchParams({ fromLang: bcode(source), to: bcode(target), text, tryFetchingGenderDebiasedTranslations: "true", token: p.token, key: p.key }).toString();
-    const res = await helperFetchNow(`${BING}/ttranslatev3?isVertical=1&IG=${p.ig}&IID=${p.iid}.1`, 15000, body);
+    const res = await helperFetchNow(`${BING}/ttranslatev3?isVertical=1&IG=${p.ig}&IID=${p.iid}.1`, 15000, body).catch(e => {
+      // "HTTP 401": the page's key isn't accepted (any more). Ask again with a new one, twice at most.
+      if (/^HTTP (400|401|403)$/.test(e.message) && (retried || 0) < 2) { bingSession = null; return null; }
+      throw e;
+    });
+    if (!res) return bingText(source, target, text, (retried || 0) + 1);
     let d = null; try { d = JSON.parse(res.html); } catch {}
     if (d?.ShowCaptcha || d?.showCaptcha) { bingSession = null; throw blocked("Bing asked for a CAPTCHA (open Bing Translator once yourself to clear it)", `${BING}/translator`); }
     if (!Array.isArray(d)) {
-      if (!retried && (d?.statusCode === 205 || d?.statusCode === 400 || d?.statusCode === 401)) { bingSession = null; return bingText(source, target, text, true); }
+      if (!retried && (d?.statusCode === 205 || d?.statusCode === 400 || d?.statusCode === 401)) { bingSession = null; return bingText(source, target, text, 1); }
       throw new Error(d?.errorMessage || (d?.statusCode ? `Bing answered with an error (${d.statusCode})` : "Bing Translator didn't answer with a translation"));
     }
     const tr = d[0]?.translations?.[0];

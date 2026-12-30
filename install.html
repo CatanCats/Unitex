@@ -7,7 +7,7 @@
 <meta name="description" content="Unitex Helper lets Unitex show results from Google, Bing, Brave, Mojeek and Yandex, and products from Amazon and eBay, loaded in your own browser.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5bd6'/%3E%3Cpath d='M10 9v9a6 6 0 0 0 12 0V9' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=152">
+<link rel="stylesheet" href="style.css?v=153">
 <style>
   .install { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
   .install h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 8px; letter-spacing: -0.02em; }
@@ -93,8 +93,8 @@
   <p class="hint">When you search, Unitex asks the helper for each engine's or store's page. The helper loads it on your device, with your cookies, and Unitex picks out the results. Only Unitex's pages can use it, and only for a fixed list of sites. The app has the same helper inside, and answers only on this device. You can read all of it in <a href="https://github.com/CatanCats/Unitex/tree/main/extension">extension/</a> and <a href="https://github.com/CatanCats/Unitex/tree/main/app">app/</a>.</p>
   <p class="hint">Want to check what your browser blocks without it? <a href="test.html">Run the access test</a>.</p>
 </main>
-<script src="applink.js?v=152"></script>
-<script src="version.js?v=152"></script>
+<script src="applink.js?v=153"></script>
+<script src="version.js?v=153"></script>
 <script>
 const $ = id => document.getElementById(id), ua = navigator.userAgent;
 const os = isIOS ? "ios" : /android/i.test(ua) ? "android" : /windows/i.test(ua) ? "windows" : /mac/i.test(ua) ? "mac" : "linux";
@@ -163,6 +163,6 @@ addEventListener("unitex-app-missing", () => { $("status").textContent = "This b
 const mark = () => { for (const a of document.querySelectorAll(".pick a")) a.classList.toggle("on", a.getAttribute("href") === location.hash); };
 addEventListener("hashchange", mark); mark();
 </script>
-<script src="admin.js?v=152"></script>
+<script src="admin.js?v=153"></script>
 </body>
 </html>
