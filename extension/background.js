@@ -26,6 +26,8 @@ ALLOWED_HOSTS.push("flatmates.com.au", "v3.sg.media-imdb.com", "view.com.au", "w
 // More news: Teslarati, Electrek, CleanTechnica, InsideEVs, Rest of World, Global Voices, Democracy Now!,
 // Wikinews, Tildes, and community feeds on Lemmy and Mastodon.
 ALLOWED_HOSTS.push("cleantechnica.com", "electrek.co", "en.wikinews.org", "globalvoices.org", "insideevs.com", "lemmy.ml", "lemmy.world", "mander.xyz", "mastodon.social", "restofworld.org", "tildes.net", "www.democracynow.org", "www.teslarati.com");
+// Games: the lists of the game sites (arcade/js/live.js).
+ALLOWED_HOSTS.push("poki.com", "www.y8.com", "lagged.com", "www.kongregate.com", "playgama.com", "www.htmlgames.com", "www.onlinegames.io", "api.famobi.com");
 // Corruption and press-freedom news.
 ALLOWED_HOSTS.push("declassifiedaus.org", "freedom.press", "theintercept.com", "theklaxon.com.au", "theshot.net.au", "www.bellingcat.com", "www.icij.org", "www.occrp.org", "www.thejuicemedia.com");
 // The only address the helper may send a form to: Google News's own link decoder, which turns a

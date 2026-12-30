@@ -39,6 +39,7 @@ const FILTER_SHEETS = {
   events: { title: "Filters", sections: [
     ["Date", "chips", "when"], ["Category", "chips", "category"], ["Price", "chips", "price"], ["Format", "chips", "format"], ["Location", "place", "where"], ["More", "checks", "extras"]] },
   apps: { title: "Filters", sections: [["Platform", "chips", "platform"], ["Type", "chips", "kind"], ["Licence", "chips", "license"]] },
+  games: { title: "Filters", sections: [["Game", "text", "what"], ["Kind of game", "chips", "genre"], ["Where it plays", "chips", "play"], ["Game sites", "checks", "site"]] },
   opensource: { title: "Filters", sections: [["Replace this app", "text", "replaces"], ["Or what it should do", "text", "what"], ["Runs on", "chips", "platform"], ["Licence", "chips", "lic"], ["More", "checks", "extras"]] },
   learn: { title: "Filters", sections: [["Level", "chips", "level"], ["Format", "chips", "format"], ["More", "checks", "extras"]] },
 };

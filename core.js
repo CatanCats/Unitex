@@ -301,7 +301,7 @@ const AREAS = [
   ["all", "movies", "Movies & TV", "🎬", "IMDb, TVmaze", "#121212", "#fff", "#f5c518"],
   ["all", "events", "Events", "🎟️", "Eventbrite, Ticketmaster", "#fff", "#1e0a3c", "#d1410c"],
   ["travel", "", "Travel", "✈️", "Flights, stays, things to do", "#003580", "#fff", "#febb02"],
-  ["games", "", "Games", "🎮", "500+ free browser games", "#1b1464", "#fff", "#7c4dff"],
+  ["games", "", "Games", "🎮", "Thousands of free browser games", "#1b1464", "#fff", "#7c4dff"],
   ["alternatives", "", "Alternatives", "🧩", "Free & open-source alternatives", "#0f3d2e", "#fff", "#2ea043"],
   ["videos", "", "Videos", "▶️", "YouTube", "#0f0f0f", "#fff", "#ff0033"],
   ["music", "", "Music", "🎵", "YouTube Music", "#1a1a1a", "#fff", "#ff4e45"],

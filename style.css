@@ -2370,3 +2370,10 @@ html.setup-on, html.setup-on body { overflow: hidden !important; }
 @media (max-width: 560px) { body.results-page:not(.settings-page) .rtop #theme { display: none; } body.results-page .rtop { gap: 8px; } .rtop .searchbar.compact { padding-left: 10px; min-width: 0; } }
 /* iPhone zooms the page when a smaller field is tapped. */
 @supports (-webkit-touch-callout: none) { select, input, textarea { font-size: 16px !important; } }
+
+/* Games: while a game is open it has the page, with the search back in the bar. */
+body.game-on .site-games, body.game-on .burger-row { display: none; }
+body.game-on.start-hero-on .rtop .searchbar { visibility: visible; }
+/* Games has ten sections: room for all of them above the search. */
+.site-games .start-card { max-width: 960px; width: 100%; }
+@media (max-width: 640px) { body.frontend-on.start-hero-on .start-banner { margin: 0; } }

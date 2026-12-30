@@ -174,6 +174,8 @@ const SUBCATS = {
     "Horror": ["supernatural horror", "slasher", "psychological horror"], "Documentary": ["nature documentary", "music documentary", "true crime documentary"], "Animation": ["anime", "pixar", "animated family"] },
   events: { "Live music": ["rock concert", "jazz", "classical music", "DJ sets"], "Comedy": ["stand-up comedy", "improv comedy"], "Markets": ["farmers market", "night market", "craft market"],
     "Theatre": ["musical", "play", "ballet", "opera"], "Sport": ["football", "cricket", "basketball", "motorsport"] },
+  games: { "Puzzle": ["sudoku", "jigsaw", "word", "logic"], "Racing": ["car", "drift", "bike", "parking"], "Card games": ["solitaire", "poker", "uno", "spider solitaire"], "Sports": ["soccer", "basketball", "golf", "pool"],
+    "Shooting": ["sniper", "zombie", "tank", "fps"], "Adventure": ["escape", "platformer", "minecraft", "survival"] },
   books: { "Fantasy": ["epic fantasy", "urban fantasy", "romantasy"], "Mystery": ["cozy mystery", "thriller", "detective novel"], "Romance": ["contemporary romance", "historical romance"], "Sci-fi": ["space opera", "cyberpunk", "dystopian fiction"],
     "History": ["ancient history", "world war 2", "biography"] },
 };

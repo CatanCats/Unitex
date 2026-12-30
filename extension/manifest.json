@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Unitex Helper",
-  "version": "1.25.2",
+  "version": "1.25.3",
   "description": "Lets Unitex show results from Google, Bing, Brave, Mojeek and Yandex, live news from Google News, Bing News, Yahoo News and news websites, products from stores, and apps from Google Play, Steam, F-Droid, Flathub and the Microsoft Store, music from YouTube Music, translations, and prices for price tracking, by loading their pages in your own browser.",
   "permissions": [
     "declarativeNetRequestWithHostAccess"
@@ -259,7 +259,15 @@
     "https://youtubei.googleapis.com/*",
     "https://*.googlevideo.com/*",
     "https://*.ytimg.com/*",
-    "https://*.ggpht.com/*"
+    "https://*.ggpht.com/*",
+    "https://poki.com/*",
+    "https://www.y8.com/*",
+    "https://lagged.com/*",
+    "https://www.kongregate.com/*",
+    "https://playgama.com/*",
+    "https://www.htmlgames.com/*",
+    "https://www.onlinegames.io/*",
+    "https://api.famobi.com/*"
   ],
   "background": {
     "service_worker": "background.js",

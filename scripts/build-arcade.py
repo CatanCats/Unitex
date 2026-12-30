@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Copies Bite Arcade's live site (https://bite-arcade.com, MIT, source: projects/bite-arcade) into arcade/,
-with its branding, its partner ID and its links to other sites taken out. The games are Playgama's (and a few
-other publishers'), loaded in a frame exactly as Bite Arcade loads them.
+with its branding, its partner ID and its links to other sites taken out, and makes three empty layouts of its
+pages (layouts()): index.html (the rows), category.html (a category or a search) and play.html (one game). The games
+aren't a fixed list: arcade/js/live.js (Unitex's own, kept) reads them live from many game sites. The start above
+them (headline, categories, search, tiles, sidebar) is Unitex's own, like every area's (START.games in startpage.js).
 
     scripts/build-arcade.py [mirror-dir]     (default: download the site into a temporary folder first)
 
 Taken out: the name, logo, favicons, slogan, "More Sites" links (Hearth Veil Press, Tiny-Arcade, PrivacyPDF,
 Niche AI Tool, AI Face Score, Patreon, X, Facebook), "Published by …" line, company pages, social/SEO metadata,
 the Playgama partner ID (?clid=…) on every game, and the guides (Bite Arcade's own articles).
-Kept: every page's layout and scripts, games, categories, thumbnails, and js/ads.js (its pop-up filter)."""
+Kept: the pages' layout, styles and scripts, and js/ads.js (its pop-up filter)."""
 import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile, urllib.parse
-from PIL import Image
 
 SITE = "https://bite-arcade.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,7 +66,7 @@ def clean(s):
     # With the logo gone the header's top row is empty on wide screens (narrow ones keep its menu button).
     s = s.replace("</head>", "<style>@media(min-width:768px){.site-header .header-inner{display:none}}</style>\n</head>", 1)
     # Unitex's bridge: inside Unitex the games take Unitex's background, so they feel like one page.
-    s = s.replace("<head>", '<head>\n<script src="/Unitex/bridge.js?v=126"></script>', 1)
+    s = s.replace("<head>", '<head>\n<script src="/Unitex/bridge.js?v=127"></script>', 1)
     # Footer: the site's description, company pages and copyright line.
     s = re.sub(r'\s*<div class="footer-col">\s*<h4>BiteArcade</h4>.*?</div>', "", s, flags=re.S)
     s = re.sub(r'\s*<div class="footer-col">\s*<h4>Company</h4>.*?</div>', "", s, flags=re.S)
@@ -86,25 +87,91 @@ def clean(s):
     return s
 
 
+def cut(s, start, end, n=1):
+    """s without the first part from start up to and including end."""
+    i = s.index(start); return s[:i] + s[s.index(end, i) + len(end):]
+
+
+def layouts(home, game):
+    """The three pages, from the cleaned home page and one cleaned game page."""
+    # (buttons where Bite Arcade had links; the game site's name under each title.)
+    css = "<style>.sort-btn{font-family:inherit;cursor:pointer}.sort-btn.active{color:#fff!important}.game-card__title{padding:0!important;margin:10px 12px 2px!important;text-align:left}.game-card__category{padding:0 12px 10px!important}</style>\\n"
+    live = css + '<script src="/Unitex/arcade/js/live.js?v=1"></script>\n</head>'
+    def common(s):
+        s = cut(s, '<header class="site-header">', "</header>")                       # its categories are in Unitex's start
+        s = re.sub(r"<script>\s*\(function\(\)\{var t=document\.getElementById\('navToggle'\).*?</script>", "", s, flags=re.S)
+        s = cut(s, '<footer class="site-footer">', "</footer>")
+        s = re.sub(r"<script>\s*</script>\n?", "", s)
+        s = re.sub(r"<title>.*?</title>", "<title>Games</title>", s, flags=re.S); s = re.sub(r'\s*<meta name="description"[^>]*>', "", s)
+        return s.replace("</head>", live, 1)
+    h = common(home)
+    h = cut(h, '<section class="hero">', "</section>")
+    h = cut(h, '<section class="category-section">', "</section>")                     # Featured Games: the area tiles are there instead
+    h = cut(h, '<section class="seo-text">', "</section>")
+    def row(m):
+        c = re.search(r'category/([a-z0-9-]+)"', m.group(0)).group(1)
+        r = re.sub(r'<a href="[^"]*" class="see-all">.*?</a>', f'<a href="/Unitex/arcade/category.html?c={c}" class="see-all">See All →</a>', m.group(0), flags=re.S)
+        return re.sub(r'<div class="game-grid">.*</div>', f'<div class="game-grid" data-cat="{c}"></div>', r, flags=re.S)
+    h = re.sub(r'<section class="category-section">.*?</section>', row, h, flags=re.S)
+    index = h.replace("<body", '<body data-live="home"', 1)
+    i, j = h.index("<main"), h.index("</main>")
+    category = h[:i] + """<main>
+  <div class="category-header"><h1 id="cat-title">Games</h1></div>
+  <div class="sort-bar" id="live-sites"></div>
+  <section class="game-grid-section"><div class="game-grid" id="live-grid"></div></section>
+  <p style="text-align:center;margin:24px 0"><button type="button" class="sort-btn" id="live-more">Show more games</button></p>
+""" + h[j:]
+    category = category.replace("<body", '<body data-live="browse"', 1)
+    g = common(game)
+    i, j = g.index("<main"), g.index("</main>")
+    controls = re.search(r'<div class="game-controls-bar">.*?</div>\s*\n\s*</div>', g, re.S).group(0)
+    controls = re.sub(r"toggleFavorite\('[^']*', '[^']*'\)", "toggleFavorite(window.gameSlug, window.gameTitle)", controls)
+    loading = re.search(r'<div id="gameLoadingOverlay".*?<div class="loading-progress">.*?</div></div>\s*</div>', g, re.S).group(0)
+    main = f"""<main class="game-page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/Unitex/arcade/">Games</a> <span class="sep">›</span> <span id="game-source"></span> <span class="sep">›</span> <span aria-current="page" data-game="title"></span></nav>
+  <div class="game-play-area">
+    <div class="game-main-col">
+      <div class="game-player-wrap">
+        <div class="game-player" id="gamePlayer">
+          <div class="game-cover" id="gameCover" style="display:none"></div>
+          <iframe id="gameIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" allowfullscreen allow="autoplay; fullscreen; gamepad" class="game-iframe" style="display:none"></iframe>
+          {loading}
+        </div>
+        {controls}
+      </div>
+      <section class="game-description">
+        <h2>About <span data-game="title"></span></h2>
+        <div class="gameplay-section" id="game-about"><h3>Gameplay</h3><p></p></div>
+        <div class="controls-section" id="game-how"><h3>Controls</h3><p></p></div>
+      </section>
+    </div>
+    <aside class="game-sidebar"><div class="sidebar-tags"><h3>Tags</h3><div class="tag-cloud" id="game-tags"></div></div></aside>
+  </div>
+  <section class="related-games"><h2>More Games Like This</h2><div class="game-grid" id="live-grid"></div></section>
+"""
+    g = g[:i] + main + g[j:]
+    # As tall as fits your window: in Unitex this page is as tall as what it holds, so its own height says nothing.
+    g = g.replace("var vh = window.innerHeight;", "var vh = window.innerHeight; try { vh = parent.innerHeight; } catch (e) {}")
+    g = re.sub(r"favs\.find\(function\(f\) \{ return f\.slug === '[^']*'; \}\)", "favs.find(function(f) { return f.slug === new URLSearchParams(location.search).get('u'); })", g)
+    # (live.js sets the game's address first.)
+    play = g.replace("<body", '<body data-live="play"', 1)
+    return {"index.html": index, "category.html": category, "play.html": play}
+
+
 def build(src):
-    if os.path.exists(OUT): shutil.rmtree(OUT)
-    for d, _, files in os.walk(src):
-        rel = os.path.relpath(d, src)
-        if rel.split(os.sep)[0] in ("assets", "guides"): continue
-        if rel.startswith("category" + os.sep): continue  # old page-2… lists the site no longer links to
-        for f in files:
-            a = os.path.join(d, f); b = os.path.join(OUT, rel, f)
-            if f.endswith(".xml") or re.match(r"(about|privacy|terms|dmca)\.html$", f): continue
-            if rel == "images" and f.endswith(".webp"):  # big covers: only as a thumbnail when one is missing
-                t = os.path.join(src, "images", "thumbs", f)
-                if os.path.exists(t): continue
-                os.makedirs(os.path.join(OUT, "images", "thumbs"), exist_ok=True)
-                im = Image.open(a); im.thumbnail((400, 400)); im.save(os.path.join(OUT, "images", "thumbs", f), "WEBP", quality=80)
-                continue
-            os.makedirs(os.path.dirname(b), exist_ok=True)
-            if f.endswith(".html"): open(b, "w").write(clean(open(a, errors="ignore").read()))
-            elif f == "ads.js": open(b, "w").write(open(a).read().replace("BiteArcade Ad Management Script v2", "Ad management script (pop-up filter)"))
-            else: shutil.copy(a, b)
+    read = lambda f: clean(open(os.path.join(src, f), errors="ignore").read())
+    games = sorted(f for f in os.listdir(os.path.join(src, "play")) if f.endswith(".html") and os.path.getsize(os.path.join(src, "play", f)))
+    write(layouts(read("index.html"), read("play/" + games[0])), src)
+
+
+def write(pages, src):
+    for name, s in pages.items(): open(os.path.join(OUT, name), "w").write(s)
+    os.makedirs(os.path.join(OUT, "css"), exist_ok=True)
+    for f in os.listdir(os.path.join(src, "css")):
+        a, b = os.path.join(src, "css", f), os.path.join(OUT, "css", f)
+        if os.path.abspath(a) != os.path.abspath(b): shutil.copy(a, b)
+    ads = open(os.path.join(src, "js", "ads.js")).read().replace("BiteArcade Ad Management Script v2", "Ad management script (pop-up filter)")
+    open(os.path.join(OUT, "js", "ads.js"), "w").write(ads)
 
 
 if __name__ == "__main__":

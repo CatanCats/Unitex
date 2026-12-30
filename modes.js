@@ -959,6 +959,14 @@ const TOPIC_FORMS = {
     build: v => words(v.license === "open" && "open source", v.license === "free" && "free", v.what || (v.kind === "games" ? "games" : "apps"), v.kind === "games" && v.what && "game", v.platform && `for ${v.platform}`),
     filters: v => ({ ratingSel: v.rating || undefined }) },
 
+  games: { title: "🎮 Find a game", fields: {
+      what: { label: "Game", placeholder: "e.g. chess", wide: true },
+      genre: { label: "Kind", options: opt([["", "Any"], ["action", "Action"], ["adventure", "Adventure"], ["arcade", "Arcade"], ["hypercasual", "Hypercasual"], ["io", "Io"], ["multiplayer", "Multiplayer"], ["2-player", "2 player"], ["puzzle", "Puzzle"], ["match-3", "Match 3"],
+        ["racing", "Racing"], ["shooting", "Shooting"], ["sports", "Sports"], ["horror", "Horror"], ["strategy", "Strategy"], ["cards", "Cards"], ["mahjong", "Mahjong"], ["cooking", "Cooking"], ["girls", "Dress up"], ["idle", "Idle"], ["quiz", "Quiz"]]) },
+      play: { label: "Plays", options: opt([["", "Any"], ["here", "Here in Unitex"], ["direct", "On its own site"]]) },
+      site: { label: "Sites", options: opt([["crazygames", "CrazyGames"], ["poki", "Poki"], ["y8", "Y8"], ["lagged", "Lagged"], ["kongregate", "Kongregate"], ["gamemonetize", "GameMonetize"], ["gamedistribution", "GameDistribution"], ["gamepix", "GamePix"], ["playgama", "Playgama"], ["htmlgames", "HTMLGames"], ["onlinegames", "OnlineGames.io"], ["famobi", "Famobi"], ["freetogame", "Bigger online games"]]) } },
+    build: v => words(v.genre, v.what, "games") },
+
   reviews: { title: "★ Check reviews before you buy", fields: {
       what: { label: "Product or service", placeholder: "e.g. robot vacuum", wide: true },
       care: { label: "What matters most", placeholder: "e.g. battery life, noise" },

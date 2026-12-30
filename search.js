@@ -1161,6 +1161,10 @@ let savedRegion = null;
 // ---------- front ends copied into Unitex (projects/, see scripts/build-projects.sh) ----------
 // Each is served from its own folder and shown in a frame under Unitex's header and tabs.
 // path(q) is the project's own address for a search; Unitex Helper is their server (bridge.js).
+const GAME_KINDS = START.games.modes.slice(1).map(m => m[0]);
+// The ☰ menu's kinds of games.
+const GAME_CATS = [["⚔️", "Action", "action games"], ["🗺️", "Adventure", "adventure games"], ["🕹️", "Arcade", "arcade games"], ["🧩", "Puzzle", "puzzle games"], ["🏁", "Racing", "racing games"], ["🎯", "Shooting", "shooting games"], ["⚽", "Sports", "sports games"], ["👥", "Multiplayer", "multiplayer games"],
+  ["🌐", "Io", "io games"], ["👆", "Hypercasual", "hypercasual games"], ["🃏", "Card games", "card games"], ["🀄", "Mahjong", "mahjong games"], ["♟️", "Strategy", "strategy games"], ["👻", "Horror", "horror games"], ["🍳", "Cooking", "cooking games"], ["❓", "Quiz", "quiz games"]];
 const FRONTENDS = {
   // With the YouTube backend Materialious's home is its Subscriptions page, empty until you subscribe (its Home
   // button still opens it); before a search Videos opens recommended videos instead: more of what you last searched for, or what's trending.
@@ -1174,10 +1178,16 @@ const FRONTENDS = {
   // Shopping › Products is Vendure's Angular storefront (projects/vendure-storefront, built into shop/); its
   // Shop API is answered in the browser from the results Unitex's product finder leaves in sessionStorage (see prepare).
   shop: { name: "Shop", path: q => q ? `search?search=${encodeURIComponent(q)}` : "", prepare: shopResults, none: c => shopArea(c).none() },
-  // Browser games: Bite Arcade's site with its branding and partner ID taken out (scripts/build-arcade.py → arcade/).
-  // It has no search of its own: a search that names one of its categories opens that category.
-  arcade: { name: "Games", path: q => { const c = ["action", "adventure", "arcade", "horror", "hypercasual", "io", "multiplayer", "puzzle", "racing", "shooting", "sports"]
-    .find(c => new RegExp(`\\b${c}\\b`, "i").test(String(q || "").replace(/\.io\b/i, " io "))); return c ? `category/${c}` : ""; } },
+  // Browser games: Bite Arcade's page design (scripts/build-arcade.py → arcade/), its games read live from many game
+  // sites (arcade/js/live.js). Without a search, the category picked in the start; with one, the search and its filters.
+  arcade: { name: "Games", path: q => {
+    const at = GAME_KINDS.find(m => m === store.get("unitex.startmode.games"));
+    if (!q) return at ? `category.html?c=${at}` : "";
+    const f = store.get("unitex.form.games", {}), set = f._q === q ? f : {};
+    const kind = set._q ? set.genre || "" : [...GAME_KINDS, "sports", "horror", "strategy", "mahjong", "cooking", "quiz"].find(k => new RegExp(`(^|\\s)\\.?${k}(\\s|$)`, "i").test(q)) || "";
+    const what = set._q ? set.what || "" : q.replace(kind ? new RegExp(`(^|\\s)\\.?${kind}(?=\\s|$)`, "i") : /$^/, " ").replace(/\b(free|online|browser|games?)\b/gi, " ").replace(/\s+/g, " ").trim();
+    return "category.html?" + new URLSearchParams(Object.entries({ c: kind, q: what, play: set.play || "", site: [].concat(set.site || []).join(",") }).filter(([, v]) => v));
+  } },
   // Flathub's front end; its API is answered in the browser from Unitex's app search (window.unitexApps below).
   appstore: { name: "Apps", path: q => q ? `en/apps/search/?q=${encodeURIComponent(q)}` : "en/" },
   music: { name: "Beatbump", inHelper: "1.22.1", path: q => `index.html${q ? "?q=" + encodeURIComponent(q) : ""}` },
@@ -1475,9 +1485,9 @@ function fitFrame(frame) {
 const heroCats = c => { const L = LANDINGS[c.topic]; return L ? (typeof L.cats === "function" ? L.cats() : L.cats) : []; };
 // The area's start (START in startpage.js): Books is the Books tab, every other area its topic.
 // Books and Videos are their tabs, every other area its topic.
-const startKey = c => ["books", "videos"].includes(c.id) ? c.id : c.topic;
-const shopHero = (app, q, c) => app === "shop" && !q && START[startKey(c)]
-  ? startPage(["books", "videos"].includes(c.id) ? { id: c.id, name: c.name } : topicById(c.topic), c.id === "books" ? BOOK_CATS : c.id === "videos" ? [] : heroCats(c)) : null;
+const startKey = c => ["books", "videos", "games"].includes(c.id) ? c.id : c.topic;
+const shopHero = (app, q, c) => (app === "shop" || app === "arcade") && !q && START[startKey(c)]
+  ? startPage(["books", "videos", "games"].includes(c.id) ? { id: c.id, name: c.name } : topicById(c.topic), c.id === "books" ? BOOK_CATS : c.id === "games" ? GAME_CATS : c.id === "videos" ? [] : heroCats(c)) : null;
 // One line per site that asked for a CAPTCHA, bot check or cookie consent while the shop was filled
 // ("eBay asked for a bot check, so its results are missing · Solve"); Solve opens it and searches again on return.
 const shopProblemNote = () => shopProblems.length ? el("div", { className: "notice slim shop-blocked", role: "status" },
@@ -1490,8 +1500,9 @@ async function showFrontend(app, q) {
   const hero = shopHero(app, q, cur());
   document.body.classList.toggle("start-hero-on", !!hero);
   // The shop and Apps are always part of the page (one page, one scroll bar), not a page in a box.
-  const fit = !!hero || app === "shop" || app === "appstore";
+  const fit = !!hero || app === "shop" || app === "appstore" || app === "arcade";
   document.body.classList.toggle("frontend-fit", fit);
+  document.body.classList.remove("game-on");
   const li = (...kids) => el("li", { className: "frontend-li" }, ...withSide(hero, ...kids));
   if (f.prepare) {
     const id = ++runId, c = cur();
@@ -1516,6 +1527,7 @@ async function showFrontend(app, q) {
   if (!frame) {
     frame = el("iframe", { className: "frontend", title: f.name, allow: "autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media" });
     frame.dataset.app = app;
+    if (app === "arcade") frame.addEventListener("load", () => gamePage(frame));
     $("results").replaceChildren(li(frame));
   }
   // Under a start the shop is part of the page: as tall as what it shows, and the page scrolls.
@@ -1527,6 +1539,18 @@ async function showFrontend(app, q) {
   if (fit) fitFrame(frame);
   if (reload || frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
   sizeFrontend();
+}
+// Games changes pages inside its frame: a game takes the whole page (no start above it), and the start's section
+// follows the category that's open. Back works, since the frame's own history does it.
+function gamePage(frame) {
+  let at; try { at = frame.contentWindow.location; } catch { return; }
+  const playing = /\/play\.html$/.test(at.pathname), kind = new URLSearchParams(at.search).get("c") || "home";
+  document.body.classList.toggle("game-on", playing);
+  if (playing) { window.scrollTo({ top: 0 }); return; }
+  if (query) return;
+  const mode = GAME_KINDS.includes(kind) ? kind : "home", i = START.games.modes.findIndex(m => m[0] === mode);
+  store.set("unitex.startmode.games", mode);
+  document.querySelectorAll(".site-games .start-mode").forEach((b, n) => { b.classList.toggle("on", n === i); b.setAttribute("aria-pressed", String(n === i)); });
 }
 // Open a page of a front end (e.g. a YouTube video in Materialious) from anywhere in Unitex.
 function openFrontend(tabId, path) { frontendPath = path; tab = tabId; sub = ""; userPicked = true; go(); }

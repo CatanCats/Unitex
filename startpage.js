@@ -103,6 +103,12 @@ const START = {
     modes: [["all", "Books", "📚"]],
     inputs: () => [["what", "Title, author or subject, e.g. Dune"]],
     go(m, v) { if (v.what) searchFor(v.what); } },
+  // Games: the sections are the games site's own categories; picking one shows it in the page below (arcade/).
+  games: { h1: "Find your next game.", h2: "CrazyGames, Poki, Y8 and many more, all at once.", colour: ["#1b1464", "#7c4dff"], cats: "side",
+    modes: [["home", "Home", "🏠", true], ["action", "Action", "⚔️", true], ["adventure", "Adventure", "🗺️", true], ["arcade", "Arcade", "🕹️", true], ["hypercasual", "Hypercasual", "👆", true], ["io", "Io", "🌐", true],
+      ["multiplayer", "Multiplayer", "👥", true], ["puzzle", "Puzzle", "🧩", true], ["racing", "Racing", "🏁", true], ["shooting", "Shooting", "🎯", true]],
+    inputs: () => [["what", "Game or kind of game, e.g. chess"]],
+    go(m, v) { if (v.what) return heroSubmit("games", { ...currentForm("games"), what: v.what, genre: m === "home" ? "" : m }); query = ""; go(); } },
   opensource: { h1: "Find a free alternative.", h2: "Open-source replacements for the apps you pay for.", colour: ["#0f3d2e", "#2ea043"],
     modes: [["alt", "Alternatives", "🧩"], ["self", "Self-hosted", "🏠", true], ["mobile", "Android", "📱", true], ["dev", "Developer tools", "🛠️", true], ["privacy", "Privacy", "🔒", true]],
     inputs: () => [["replaces", "The app you want to replace, e.g. Photoshop, Notion, Spotify"]],
@@ -207,7 +213,7 @@ const START_BANNERS = {
   houses: "linear-gradient(120deg, #23402f, #4f7a55 55%, #2c5d73)", cars: "linear-gradient(120deg, #0b2341, #2368c4)", shopping: "linear-gradient(120deg, #131921, #232f3e 60%, #37475a)",
   recipes: "linear-gradient(120deg, #7a1020, #c8102e)", movies: "linear-gradient(120deg, #000, #2b2b2b)",
   events: "linear-gradient(120deg, #1e0a3c, #d1410c)", jobs: "linear-gradient(120deg, #0d3880, #1c4fb0 60%, #e60278)", apps: "linear-gradient(120deg, #01875f, #34a853)",
-  opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", books: "linear-gradient(120deg, #3b2412, #8a5a2b 60%, #c08a4a)", videos: "linear-gradient(120deg, #1a1a1a, #7a0000 60%, #cc0000)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
+  opensource: "linear-gradient(120deg, #0f3d2e, #2ea043)", games: "linear-gradient(120deg, #1b1464, #4527a0 55%, #7c4dff)", books: "linear-gradient(120deg, #3b2412, #8a5a2b 60%, #c08a4a)", videos: "linear-gradient(120deg, #1a1a1a, #7a0000 60%, #cc0000)", default: "linear-gradient(120deg, #2a2a40, #5b5bd6)",
 };
 // A picture from the area's shelves (left by the shop's start page in this tab) for the banner.
 function startPicture(id) {

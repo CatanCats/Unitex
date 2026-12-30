@@ -181,12 +181,18 @@
     window.open(card.url, "_blank", "noopener");
   }, true);
   // One page, not a page in a page: the shop and the games site take Unitex's background (light theme; in the
-  // dark theme they keep their own, since their text is dark).
+  // dark theme they take its colours).
   if ((app === "shop" || app === "arcade" || app === "appstore") && window.top !== window) {
     try {
       const bg = getComputedStyle(window.parent.document.body).backgroundColor, m = bg.match(/\d+/g)?.map(Number);
       if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 160)
         document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: `html,body{background:${bg}!important}` }));
+      // Games in the dark theme: its own colour settings, in Unitex's colours.
+      else if (m && app === "arcade") {
+        const cs = getComputedStyle(window.parent.document.documentElement), v = n => cs.getPropertyValue(n).trim();
+        document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent:
+          `:root{--bg:${bg}!important;--bg-card:${v("--card")}!important;--bg-elevated:${v("--card")}!important;--bg-hover:${v("--card-2")}!important;--text:${v("--fg")}!important;--text-dim:${v("--muted")}!important;--text-muted:${v("--muted")}!important;--border:${v("--border")}!important;--border-light:${v("--border")}!important;--accent-light:${v("--accent-soft")}!important}html,body{background:${bg}!important}.control-btn:not(.control-btn--share):not(.favorited){background:${v("--card")}!important;color:${v("--fg")}!important}` }));
+      }
       // The shop in the dark theme too: its white panels and grey text in Unitex's dark colours.
       else if (m && app === "shop") {
         const cs = getComputedStyle(window.parent.document.documentElement), v = n => cs.getPropertyValue(n).trim();
@@ -199,7 +205,7 @@
     } catch {}
   }
   // Sized to its whole page by Unitex (fitFrame), a front end has no scroll bar of its own: Unitex's page scrolls it.
-  if ((app === "shop" || app === "appstore") && window.top !== window) {
+  if ((app === "shop" || app === "appstore" || app === "arcade") && window.top !== window) {
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "html.unitex-fit{overflow-y:hidden!important}" }));
     const fitted = () => { try { document.documentElement.classList.toggle("unitex-fit", window.frameElement?.dataset.fit === "1"); } catch {} };
     fitted(); setInterval(fitted, 1000);
@@ -253,5 +259,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=153" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=154" }));
 })();
