@@ -3,11 +3,17 @@
 plugins { id "com.android.application" version "9.5.3" }
 def abi = project.findProperty("abi") ?: "arm64-v8a"
 def ver = (project.findProperty("appVersion") ?: "1.0.0").toString()
+// -PupdatesFrom=http://… only for the test of updating itself (.github/workflows/app.yml): a stand-in for GitHub, and no waiting.
+def from = project.findProperty("updatesFrom")
 def n = ver.tokenize(".")*.toInteger()
 android {
   namespace "io.github.catancats.unitex"
   compileSdk { version = release(37) { minorApiLevel = 2 } }
-  defaultConfig { applicationId "io.github.catancats.unitex"; minSdk 26; targetSdk 36; versionName ver; versionCode n[0] * 1000000 + n[1] * 1000 + n[2]; ndk { abiFilters abi } }
+  defaultConfig { applicationId "io.github.catancats.unitex"; minSdk 26; targetSdk 36; versionName ver; versionCode n[0] * 1000000 + n[1] * 1000 + n[2]; ndk { abiFilters abi }
+    buildConfigField "String", "RELEASES", from ? "\"$from/\"" : '"https://github.com/CatanCats/Unitex/releases/"'
+    buildConfigField "String", "LATEST", from ? "\"$from/latest.json\"" : '"https://api.github.com/repos/CatanCats/Unitex/releases/latest"'
+    buildConfigField "int", "IDLE_SECONDS", from ? "5" : "300"
+    manifestPlaceholders = [cleartext: from ? "true" : "false"] }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   buildFeatures { buildConfig true }
   androidResources { noCompress "zip" }

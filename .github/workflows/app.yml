@@ -89,15 +89,22 @@ jobs:
         working-directory: app/android
         run: |
           if [ -n "$PW" ]; then export UNITEX_KEYSTORE="$RUNNER_TEMP/unitex.keystore" UNITEX_KEYSTORE_PASSWORD="$PW"; fi
-          mkdir -p out; for a in x86_64 arm64-v8a armeabi-v7a; do gradle -q assembleRelease -Pabi=$a -PappVersion=$V; mv build/outputs/apk/release/*.apk out/$a.apk; done
+          mkdir -p out; for a in arm64-v8a armeabi-v7a; do gradle -q assembleRelease -Pabi=$a -PappVersion=$V; mv build/outputs/apk/release/*.apk out/$a.apk; done
+          # Only for the test below: this version and a next one, which it should update itself to.
+          for v in $V $V.next; do gradle -q assembleRelease -Pabi=x86_64 -PappVersion=$(echo $v | awk -F. '{print $1"."$2"."$3+($4=="next")}') -PupdatesFrom=http://localhost:9000; mv build/outputs/apk/release/*.apk out/x86_64${v#$V}.apk; done
           mv out/arm64-v8a.apk out/Unitex-Android.apk; mv out/armeabi-v7a.apk out/Unitex-Android-32bit.apk; ls -la out
       - name: Run it on an Android phone (emulated) and read a page through it
+        env: { V: "${{ needs.site.outputs.version }}" }
         run: |
           sudo chmod 666 /dev/kvm; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           yes | sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
           echo no | avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 > /dev/null
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &)
           timeout 180 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emu.log; exit 1; }
+          NEXT=$(echo $V | awk -F. '{print $1"."$2"."$3+1}'); mkdir fake; cp app/android/out/x86_64.next.apk fake/new.apk
+          echo "{\"tag_name\":\"v$NEXT\",\"assets\":[{\"name\":\"Unitex-Android.apk\",\"label\":\"\",\"browser_download_url\":\"http://localhost:9000/new.apk\"}]}" > fake/latest.json
+          (python3 -m http.server 9000 -d fake > fake.log 2>&1 &); adb reverse tcp:9000 tcp:9000
+          is() { adb shell dumpsys package io.github.catancats.unitex | grep -m1 -oE 'versionName=[0-9.]+' | cut -d= -f2; }
           adb install -g app/android/out/x86_64.apk; adb shell am start -n io.github.catancats.unitex/.MainActivity
           adb forward tcp:8766 tcp:8766
           node scripts/test-app.mjs && R=0 || R=1
@@ -106,6 +113,10 @@ jobs:
           adb shell am start -a android.intent.action.VIEW -d 'unitex://open?url=https%3A%2F%2Fexample.com%2F'; sleep 8; pic phone-site
           adb shell input keyevent BACK; sleep 3; adb shell input swipe 540 1800 540 700 300; sleep 4; pic phone-back
           pip install -q pillow; for f in phone phone-site phone-back; do python3 -c "from PIL import Image;i=Image.open('$f.png').convert('RGB');i.thumbnail((420,900));i.save('$f.jpg',quality=55)"; echo "PICTURE $f $(base64 -w0 $f.jpg)"; done
+          # Updating itself: never while it's open, by itself once it's closed, and answering the browser again after that.
+          [ "$(is)" = "$V" ] && grep -q new.apk fake.log && echo "update: downloaded, and it waited while Unitex was open" || { echo "update: wrong before closing ($(is))"; cat fake.log; R=1; }
+          adb shell input keyevent HOME; for i in $(seq 30); do [ "$(is)" = "$NEXT" ] && break; sleep 3; done; echo "update: $V -> $(is) (wanted $NEXT)"; [ "$(is)" = "$NEXT" ] || R=1
+          for i in $(seq 20); do I=$(curl -sm 5 -H "Origin: https://catancats.github.io" http://localhost:8766/app/info || true); echo "$I" | grep -q "$NEXT" && break; sleep 3; done; echo "after updating it answers: $I"; echo "$I" | grep -q "$NEXT" || R=1
           adb logcat -d | grep -iE "unitex|AndroidRuntime|GeckoConsole" | tail -60; exit $R
       - uses: actions/upload-artifact@v4
         if: always()

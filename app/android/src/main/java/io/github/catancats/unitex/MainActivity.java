@@ -36,7 +36,9 @@ public class MainActivity extends Activity {
     });
     if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
   }
-  @Override protected void onStart() { super.onStart(); try { startForegroundService(new Intent(this, KeepService.class)); } catch (RuntimeException e) { /* Android said no: it runs while it's open */ } }
+  @Override protected void onStop() { super.onStop(); Updates.hidden(); }
+  boolean choosing() { return fileWait != null || asked != null; } // a file or a permission is being picked: coming right back
+  @Override protected void onStart() { super.onStart(); Updates.shown(); if (page != null) Updates.check(this); try { startForegroundService(new Intent(this, KeepService.class)); } catch (RuntimeException e) { /* Android said no: it runs while it's open */ } }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); handle(i); }
   @Override protected void onDestroy() { if (App.me.window == this) App.me.window = null; if (page != null) page.close(); if (siteSession != null) siteSession.close(); super.onDestroy(); }
   // unitex://open (from Unitex in the browser), with ?url= for a site's own check page.

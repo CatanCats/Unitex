@@ -24,6 +24,7 @@ class Server {
   }
   final String key; // only the app's own relay page knows it
   private final Host host;
+  volatile long used; // when a browser last asked it for something
   private volatile ZipFile site;
   private final ExecutorService pool = Executors.newCachedThreadPool();
   private final BlockingQueue<JSONObject> jobs = new LinkedBlockingQueue<>();
@@ -124,6 +125,7 @@ class Server {
     // A site's own page (its CAPTCHA or cookie question), opened in the app, whose cookies the helper uses.
     if (what.equals("open")) { String u = msg.getString("url"); if (u.startsWith("https://")) host.open(u); json(out, 200, "{}", cors); return; }
     if (!what.equals("helper")) { json(out, 404, "{}", cors); return; }
+    used = System.currentTimeMillis();
     String id = "a" + UUID.randomUUID(); CompletableFuture<String> w = new CompletableFuture<>();
     waiting.put(id, w); jobs.add(new JSONObject().put("id", id).put("msg", msg));
     String answer;

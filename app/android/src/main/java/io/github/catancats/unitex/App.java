@@ -59,6 +59,7 @@ public class App extends Application {
   }
   private void openRelay() {
     if (relay != null) return;
+    Updates.keepChecking();
     GeckoSession s = relay = new GeckoSession();
     s.setContentDelegate(new GeckoSession.ContentDelegate() {
       public void onCrash(GeckoSession x) { relay = null; openRelay(); }
