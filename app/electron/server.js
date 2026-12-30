@@ -8,7 +8,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".avif": "image/avif", ".ico": "image/x-icon", ".wasm": "application/wasm", ".woff2": "font/woff2", ".woff": "font/woff",
   ".ttf": "font/ttf", ".txt": "text/plain", ".xml": "application/xml", ".webmanifest": "application/manifest+json", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".zip": "application/zip" };
 
-function startServer({ root, info, open }) {
+function startServer({ root, info, open, ai }) {
   const key = crypto.randomBytes(24).toString("hex"); // only the app's own relay page knows it
   const jobs = [], waiting = new Map();
   let idle = null; // the relay's request, held open until there is something to do
@@ -50,6 +50,7 @@ function startServer({ root, info, open }) {
     // A site's own page (its CAPTCHA or cookie question), opened in the app, whose cookies the helper uses.
     if (what === "open") { const u = new URL(msg.url); if (u.protocol === "https:") open(u.href); return json(res, 200, {}, cors); }
     if (what !== "helper") return json(res, 404, {}, cors);
+    if (msg.ai) return json(res, 200, await ai(msg.ai).catch(e => ({ error: String(e?.message || e) })), cors);
     const id = "a" + crypto.randomUUID();
     const answer = await new Promise(ok => { waiting.set(id, ok); jobs.push({ id, msg }); hand(); setTimeout(() => { if (waiting.delete(id)) ok({ error: "the app didn't answer" }); }, 45000); });
     json(res, 200, answer, cors);

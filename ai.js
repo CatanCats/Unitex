@@ -1,6 +1,7 @@
 // Unitex AI: the overview on the All tab, and the AIs behind the AI tab's page.
 //  - You pick the AI in the overview or in Settings. By default it is Google's own AI answer (the AI Overview, or Google's AI Mode when there is no overview),
 //    read from Google's results page: no account, no sign-in, nothing to pick.
+//  - In the AI tab also ChatGPT, Gemini and Copilot, asked on their own websites in a tab the helper opens (extension/ai-site.js).
 //  - Without the helper, an AI that already runs on this computer (Gemini Nano in Chrome, or a model downloaded before)
 //    writes the answer from Unitex's own search results and cites them as [1], [2]…
 
@@ -265,6 +266,12 @@ const ONLINE_AIS = [
   { id: "bing", name: "Bing Copilot", note: "OpenAI's models, through Bing", run: q => bingAnswer(q) },
   { id: "brave", name: "Brave AI summary", note: "Brave's own answer", run: q => braveAnswer(q) },
 ];
+// In the AI tab, instead of what Bing's results page shows: the AIs themselves, on their own websites (askSite, below).
+const SITE_AIS = [
+  { id: "chatgpt", name: "ChatGPT", note: "chatgpt.com" },
+  { id: "gemini", name: "Gemini", note: "gemini.google.com" },
+  { id: "copilot", name: "Microsoft Copilot", note: "copilot.microsoft.com" },
+];
 const aiEngine = id => ONLINE_AIS.find(e => e.id === id);
 const aiName = id => aiEngine(id)?.name || aiModel(id)?.name || "AI";
 const chosenAi = () => (aiEngine(settings.overview) || aiModel(settings.overview)) ? settings.overview : "google";
@@ -379,15 +386,66 @@ async function chatContext(q) {
   try { return aiContext(mergeMain(await withTimeout(settle(MAIN_SOURCES, q), 12000)).main); } catch { return []; }
 }
 
+// The Android app can't open a site next to Unitex yet.
+const androidApp = () => /android/i.test(navigator.userAgent) && (location.origin === "http://localhost:8766" || !!document.documentElement.dataset.unitexApp);
+const siteAsk = async msg => {
+  if (location.origin === "http://localhost:8766") return (await fetch("/app/helper", { method: "POST", body: JSON.stringify({ ai: msg }) })).json(); // in the app
+  return new Promise((ok, no) => {
+    const id = "ai" + Math.random().toString(36).slice(2), end = r => { clearTimeout(t); removeEventListener("message", on); r.error ? no(new Error(r.error)) : ok(r); };
+    const on = e => { if (e.source === window && e.data?.type === "unitex-helper-result" && e.data.id === id) end(e.data); };
+    const t = setTimeout(() => end({ error: "Unitex Helper didn't answer" }), 20000);
+    addEventListener("message", on);
+    postMessage({ type: "unitex-helper-fetch", id, ai: msg }, location.origin);
+  });
+};
+const siteTabs = {}; // the tab each one is open in, and what was asked there: a follow-up goes on in the same chat
+async function askSite(ai, messages, onText, onNote, signal) {
+  const talk = messages.filter(m => /^(user|assistant)$/.test(m.role)), users = talk.filter(m => m.role === "user").map(lastText), q = users.at(-1);
+  const before = JSON.stringify(users.slice(0, -1)), sleep = ms => new Promise(r => setTimeout(r, ms));
+  let at = siteTabs[ai.id], state;
+  const mine = at && users.length > 1 && at.asked === before && (await siteAsk({ op: "step", tab: at.tab, q: at.q, turn: at.turn }).catch(() => ({ state: "closed" }))).state === "done";
+  if (!mine) {
+    if (at) siteAsk({ op: "close", tab: at.tab }).catch(() => {});
+    onNote(`Opening ${ai.name}`);
+    at = siteTabs[ai.id] = { ...(await siteAsk({ op: "open", site: ai.id })), turn: Date.now() };
+    // A chat that went on with another AI, or before its tab was closed: what was said so far goes along.
+    at.q = talk.length > 1 ? `Our conversation so far:\n\n${talk.slice(0, -1).map(m => `${m.role === "user" ? "Me" : "You"}: ${lastText(m)}`).join("\n\n")}\n\nMy next message: ${q}` : q;
+  } else { at.q = q; at.turn++; }
+  clearTimeout(at.idle);
+  at.asked = null;
+  let shown = false, since = Date.now(), sent = "", text = "";
+  const show = async () => { shown = true; onNote(`${ai.name} needs you: answer what its page asks (a security check, cookies or a sign-in) and Unitex goes on by itself`); await siteAsk({ op: "show", tab: at.tab }); };
+  for (;;) {
+    if (signal?.aborted) { siteAsk({ op: "stop", tab: at.tab }).catch(() => {}); throw new Error("stopped"); }
+    const r = await siteAsk({ op: "step", tab: at.tab, q: at.q, turn: at.turn });
+    if (r.state === "closed") { delete siteTabs[ai.id]; throw new Error("its tab was closed"); }
+    if (r.state !== state || (r.text || "") !== text) { state = r.state; if (r.state !== "check" && r.state !== "waiting") since = Date.now(); }
+    text = r.text || "";
+    if (shown && text) { shown = false; siteAsk({ op: "back", tab: at.tab }).catch(() => {}); }
+    if (state === "done") break;
+    // Whole paragraphs only, since the last one is still being written.
+    const whole = text.slice(0, Math.max(0, text.lastIndexOf("\n\n")));
+    if (whole.length > sent.length && whole.startsWith(sent) && (whole.match(/^```/gm) || []).length % 2 === 0) { sent = whole; onText(whole, ai.name); }
+    if (!shown && !text && Date.now() - since > (state === "check" ? 4000 : 15000)) await show();
+    if (Date.now() - since > (shown ? 300000 : 180000)) throw new Error("no answer came");
+    await sleep(state === "waiting" ? 500 : 800);
+  }
+  at.asked = JSON.stringify(users);
+  at.idle = setTimeout(() => { delete siteTabs[ai.id]; siteAsk({ op: "close", tab: at.tab }).catch(() => {}); }, 15 * 60000);
+  return text;
+}
+
 let nanoKept = null; // Gemini Nano, kept ready between questions
 window.unitexAi = {
-  // The one chosen in Settings first. An AI that can't run in this browser isn't listed.
+  // `start` is the one a new chat begins with. An AI that can't run in this browser isn't listed.
   async models() {
     const { avail } = await pickModel(), first = chosenAi();
-    const all = [...ONLINE_AIS, ...AI_MODELS.filter(m => avail[m.id].state !== "no")];
+    const all = [...(androidApp() ? [] : SITE_AIS), ...ONLINE_AIS.filter(e => e.id !== "bing"), ...AI_MODELS.filter(m => avail[m.id].state !== "no")];
+    // The last one asked in the AI tab, else the one in Settings.
+    const last = store.get("unitex.ai.tab", ""), start = all.find(m => m.id === last) || all.find(m => m.id === first) || all.find(m => m.id === "copilot") || all[0];
     const running = m => m.kind === "chrome" ? !!nanoKept : !!webEngineModel && webEngineModel.startsWith(m.base + "-");
-    return all.sort((a, b) => (b.id === first) - (a.id === first)).map(m => aiEngine(m.id) ? { id: m.name, cloud: true, loaded: true }
-      : { id: m.name, loaded: running(m), download: avail[m.id].state === "ready" ? "" : (m.note.match(/about [\d.]+ GB/) || ["once"])[0] });
+    return all.map(m => ({ start: m === start, ...(!aiModel(m.id) ? { id: m.name, cloud: true, loaded: true }
+      : { id: m.name, loaded: running(m), download: avail[m.id].state === "ready" ? "" : (m.note.match(/about [\d.]+ GB/) || ["once"])[0] }) }));
   },
   // Gets one of this computer's AIs ready to answer, or lets go of its memory again.
   async load(name, onProgress) {
@@ -404,9 +462,17 @@ window.unitexAi = {
   },
   // onText gets the whole answer so far, onNote what it's waiting for (a download). Returns { text, model }.
   async answer({ model, messages, maxTokens, onText, onNote, signal }) {
-    const chosen = [...ONLINE_AIS, ...AI_MODELS].find(m => m.name === model)?.id || chosenAi();
+    const chosen = [...SITE_AIS, ...ONLINE_AIS, ...AI_MODELS].find(m => m.name === model)?.id || chosenAi();
+    store.set("unitex.ai.tab", chosen);
     const asked = messages.filter(m => m.role === "user").map(lastText), q = (asked.at(-1) || "").trim();
     if (!q) throw new Error("There's no question to answer.");
+    const site = SITE_AIS.find(s => s.id === chosen);
+    if (site) {
+      if (!helperVersion()) throw new Error(`${site.name} is asked on its own website, in a tab Unitex Helper opens. Install Unitex Helper, or pick an AI on this computer.`);
+      if (versionLess(helperVersion(), "1.26.0")) throw new Error(`${site.name} needs Unitex Helper 1.26.0 (you have ${helperVersion()}). Update it, or pick another AI.`);
+      try { return { text: await askSite(site, messages, onText, onNote, signal), model: site.name }; }
+      catch (e) { throw new Error(`${site.name} couldn't answer: ${e.message}.`); }
+    }
     if (aiEngine(chosen) && !helperVersion()) throw new Error(`${aiName(chosen)} is read through Unitex Helper, which isn't installed. Install it, or pick an AI on this computer.`);
     if (aiEngine(chosen) && q.length > 1500) throw new Error(`${aiName(chosen)} only takes a short question. Pick an AI on this computer for long texts and files.`);
     // A short follow-up keeps the topic of the chat, since a results page only sees this one question.

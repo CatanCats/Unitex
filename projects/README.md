@@ -56,6 +56,7 @@ and put these changes back on top.
   right is left free for Unitex's buttons (`ChatScreen.svelte`, `ChatScreenGreeting.svelte`, `ChatScreenMobileHeader.svelte`).
 - The list of AIs has the online ones apart from the ones on this computer (`ModelsSelectorList.svelte`); online ones can't be loaded or
   unloaded, and ones that still have to download show it (`ModelLoadControl.svelte`, `ModelsSelectorOption.svelte`).
+- What an answer is waiting for is one plain line instead of a "Reasoning" block (`ChatMessageReasoningBlock.svelte`).
 - The collapsed sidebar shows its keys wherever the pointer is on it (`SidebarNavigation.svelte`).
 - `bridge.js`: its "System" theme is Unitex's, and so are its colours and font.
 

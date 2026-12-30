@@ -269,7 +269,8 @@
       const text = (t, model) => { if (t.length > sent.length && t.startsWith(sent)) { chunk({ content: t.slice(sent.length) }, model); sent = t; } };
       signal?.addEventListener("abort", () => out.abort(new DOMException("Aborted", "AbortError")).catch(() => {}));
       const done = ask(text, n => { if (n !== noted) { noted = n; chunk({ reasoning_content: n + "\n\n" }); } })
-        .then(r => { text(r.text, r.model); chunk({}, r.model, "stop"); }, e => { if (!sent) { if (!noted) throw e; text(e.message); } chunk({}, body.model, "stop"); });
+        .then(r => { let n = 0; while (n < sent.length && sent[n] === r.text[n]) n++; text(sent + r.text.slice(n), r.model); // (a website can still tidy what it wrote)
+          chunk({}, r.model, "stop"); }, e => { if (!sent) { if (!noted) throw e; text(e.message); } chunk({}, body.model, "stop"); });
       await Promise.race([started, done]);
       done.then(() => { put("data: [DONE]\n\n"); out.close().catch(() => {}); }, () => {});
       return new Response(body_.readable, { headers: { "Content-Type": "text/event-stream" } });
@@ -300,7 +301,7 @@
     async function server(path, req) {
       if (path === "props") return json(props);
       if (path === "v1/models" || (path === "models" && req.method === "GET")) return json({ object: "list", data: (await (await ai()).models()).map(m => ({ id: m.id, name: m.id, object: "model", owned_by: "unitex", created: 0, in_cache: true, path: "",
-        tags: m.cloud ? ["cloud"] : m.download ? ["download:" + m.download] : [], status: { value: loading.has(m.id) ? "loading" : m.loaded ? "loaded" : "unloaded" }, architecture: { input_modalities: ["text"] } })) });
+        tags: [m.cloud ? "cloud" : "", m.download ? "download:" + m.download : "", m.start ? "start" : ""].filter(Boolean), status: { value: loading.has(m.id) ? "loading" : m.loaded ? "loaded" : "unloaded" }, architecture: { input_modalities: ["text"] } })) });
       if (path === "v1/chat/completions") return chat(await req.json(), req.signal);
       if (path === "slots" || path === "tools" || path === "v1/streams/lookup") return json([]);
       if (path === "models/load") { const { model } = await req.json(); load(model); return json({ success: true }); }
@@ -394,5 +395,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=171" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=172" }));
 })();

@@ -275,9 +275,11 @@ class ModelsStore implements ModelPropsHost, ModelStatusHost {
 			return;
 		}
 
-		// Unitex: its list starts with the AI chosen in Unitex's settings, loaded or not
+		// Unitex: it says which AI a new chat begins with, loaded or not
 		if (!LLAMA_SERVER) {
-			await this.selectModelById(availableModels[0].id);
+			const start = availableModels.find((m) => m.tags?.includes('start')) ?? availableModels[0];
+
+			await this.selectModelById(start.id);
 
 			return;
 		}

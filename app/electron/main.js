@@ -49,6 +49,28 @@ else {
   // Another site's page in the app (its CAPTCHA or cookie question): the answer is remembered for the helper.
   function openSite(url) { const w = new BrowserWindow({ width: 1000, height: 760, autoHideMenuBar: true, webPreferences: prefs }); w.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: "deny" }; }); w.loadURL(url); }
 
+  // ChatGPT, Gemini and Copilot, asked on their own websites: extension/background.js's askAiSite, with a window for the tab.
+  const AI_SITES = { chatgpt: "https://chatgpt.com/", gemini: "https://gemini.google.com/app", copilot: "https://copilot.microsoft.com/" }, aiWindows = new Map();
+  async function askAiSite({ op, site: name, tab, q, turn }) {
+    if (op === "open") {
+      if (!Object.hasOwn(AI_SITES, name)) return { error: "not allowed" };
+      const w = new BrowserWindow({ show: false, width: 1000, height: 760, autoHideMenuBar: true, webPreferences: { ...prefs, backgroundThrottling: false } }), id = w.id;
+      aiWindows.set(id, w); w.on("closed", () => aiWindows.delete(id));
+      w.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: "deny" }; });
+      w.loadURL(AI_SITES[name]).catch(() => {});
+      return { tab: id };
+    }
+    const w = aiWindows.get(tab); if (!w) return { state: "closed" };
+    if (op === "show") { w.show(); w.focus(); return {}; }
+    if (op === "back") { w.hide(); return {}; }
+    if (op === "close") { w.destroy(); return {}; }
+    if (op !== "step" && op !== "stop") return { error: "not allowed" };
+    if (op === "step" && !/^https?:/.test(w.webContents.getURL())) return { state: "waiting" }; // just opening
+    if (!/^https:\/\/(chatgpt\.com|gemini\.google\.com|((www\.)?copilot|copilot\.microsoft)\.com)\//.test(w.webContents.getURL())) return { state: "check" };
+    const code = fs.readFileSync(path.join(site, "extension", "ai-site.js"), "utf8") + `\n;globalThis.unitexAiSite[${JSON.stringify(op)}](${JSON.stringify(String(q || ""))}, ${Number(turn) || 0})`;
+    return Promise.race([w.webContents.executeJavaScriptInIsolatedWorld(987, [{ code }]).catch(() => null), new Promise(r => setTimeout(r, 8000))]).then(r => r || { state: "waiting" });
+  }
+
   const optFile = () => path.join(app.getPath("userData"), "options.json");
   const opts = () => ({ keep: true, login: false, ...read(optFile()) });
   const setOpt = o => { fs.writeFileSync(optFile(), JSON.stringify({ ...opts(), ...o })); menus(); };
@@ -134,7 +156,7 @@ else {
   app.whenReady().then(async () => {
     try { site = newest(); } catch {}
     app.setAsDefaultProtocolClient("unitex"); // the "Open the app" link on Unitex's pages
-    try { server = await startServer({ root: () => site, open: openSite, info: () => ({ app: app.getVersion(), helper: helperV(), site: siteN(), platform: process.platform }) }); }
+    try { server = await startServer({ root: () => site, open: openSite, ai: askAiSite, info: () => ({ app: app.getVersion(), helper: helperV(), site: siteN(), platform: process.platform }) }); }
     catch { dialog.showErrorBox("Unitex", `Another program is using port ${PORT} (an older "Unitex offline" window?). Close it and open Unitex again.`); quitting = true; return app.quit(); }
     session.defaultSession.setPermissionRequestHandler((wc, p, cb, d) => cb(ours(d.requestingUrl || wc.getURL()) && ["fullscreen", "geolocation", "clipboard-sanitized-write", "clipboard-read", "notifications", "media", "pointerLock"].includes(p)));
     helperHeaders();

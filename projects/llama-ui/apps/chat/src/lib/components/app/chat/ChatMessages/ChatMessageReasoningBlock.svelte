@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CollapsibleContentBlock, MarkdownContent } from '#lib/components/app/index.ts';
-	import { REASONING_SCROLL_AT_BOTTOM_THRESHOLD_PX } from '#lib/constants/index.ts';
+	import { LLAMA_SERVER, REASONING_SCROLL_AT_BOTTOM_THRESHOLD_PX } from '#lib/constants/index.ts';
 	import { AgenticSectionType } from '#lib/enums/index.ts';
 	import type { AgenticSection, DatabaseMessageExtra } from '#lib/types/index.ts';
 
@@ -41,6 +41,8 @@
 		return isStreaming ? '' : undefined;
 	});
 	const shimmerTitle = $derived(isPending && isStreaming);
+	// Unitex: not thoughts but what the answer is waiting for (a download, ChatGPT's page): the latest, until the answer comes
+	const waitingFor = $derived(section.content.trim().split('\n').at(-1));
 
 	let scrollEl: HTMLDivElement | undefined = $state();
 
@@ -119,19 +121,23 @@
 	});
 </script>
 
-<CollapsibleContentBlock
-	class="my-2"
-	{onToggle}
-	{open}
-	pinnedChevron
-	{shimmerTitle}
-	{subtitle}
-	{title}
->
-	<div bind:this={scrollEl} class="reasoning-content" onscroll={handleScrollEvent}>
-		<MarkdownContent {attachments} class="text-muted-foreground" content={section.content} />
-	</div>
-</CollapsibleContentBlock>
+{#if LLAMA_SERVER}
+	<CollapsibleContentBlock
+		class="my-2"
+		{onToggle}
+		{open}
+		pinnedChevron
+		{shimmerTitle}
+		{subtitle}
+		{title}
+	>
+		<div bind:this={scrollEl} class="reasoning-content" onscroll={handleScrollEvent}>
+			<MarkdownContent {attachments} class="text-muted-foreground" content={section.content} />
+		</div>
+	</CollapsibleContentBlock>
+{:else if isPending && isStreaming}
+	<p class="my-2 text-muted-foreground" role="status">{waitingFor}…</p>
+{/if}
 
 <style>
 	.reasoning-content {
