@@ -49,7 +49,8 @@ const helperWhatsNew = () => Object.entries(HELPER_CHANGES).filter(([v]) => vers
 // ---------- the helper updating itself ----------
 // Chrome only updates extensions from its store by itself, but it lets a website save files into a folder you picked.
 // install.html saved the helper into one and remembers it, so Unitex writes the new version there and tells the helper
-// to start again from it. Chrome asks once ("Allow on every visit"). Firefox updates its signed helper itself.
+// to start again from it. Chrome drops the permission when Unitex is closed, until "Allow on every visit" is picked
+// once, which it only offers after a click (helperUpdateBanner). Firefox updates its signed helper itself.
 const HELPER_SELF_UPDATES = "1.25.0"; // the first helper that can start itself again
 const inApp = () => !!document.documentElement.dataset.unitexApp || location.origin === "http://localhost:8766";
 const isFirefox = /firefox/i.test(navigator.userAgent), isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -73,28 +74,52 @@ async function saveHelper(dir, say = () => {}) {
   for (const p of todo) { say(`Saving ${++n} of ${todo.length}: ${p}`); await write(p, await grab(p)); }
   await write("files.json", new Blob([JSON.stringify(files)]));
 }
-// Updates the installed helper. ask: a click is behind it, so Chrome may ask for the folder. Returns true if it worked.
+// The folder the helper runs from, picked by you: the folder itself, or the one it's in.
+async function pickHelperFolder() {
+  const root = await showDirectoryPicker({ id: "unitex-helper", mode: "readwrite", startIn: "documents" });
+  let other = "";
+  for (const get of [() => root, () => root.getDirectoryHandle("unitex-helper")]) try {
+    const dir = await get(), m = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text());
+    if (!/Unitex Helper/.test(m.name)) continue;
+    if (m.version === helperInstalled() || m.version === HELPER_LATEST) { await helperFolder.set(dir); return dir; }
+    other = m.version;
+  } catch {}
+  throw new Error(other ? `That folder holds helper ${other}, but your browser runs ${helperInstalled()} from another folder.` : "That isn't the helper's folder.");
+}
+// Updates the installed helper. ask: a click is behind it, so Chrome may ask for the folder or the permission.
+// Returns "" when it worked (the page starts again), "folder" or "allow" for what it needs from you, "no" if it can't.
+const helperRestart = "unitex.helperRestart"; // {to, n}: the helper is starting again as version "to"; n page loads so far
+const restarting = () => { try { return JSON.parse(sessionStorage.getItem(helperRestart)); } catch { return null; } };
 async function updateHelper(ask, say) {
-  const dir = await helperFolder.get();
-  if (!dir || versionLess(helperInstalled(), HELPER_SELF_UPDATES)) return false;
+  if (versionLess(helperInstalled(), HELPER_SELF_UPDATES) || !window.showDirectoryPicker) return "no";
+  let dir = await helperFolder.get();
+  // It was updated and started again, and still runs the old one: the remembered folder isn't the one it runs from.
+  if (dir && restarting()?.to === HELPER_LATEST) { sessionStorage.removeItem(helperRestart); await helperFolder.set(null); dir = null; }
+  if (!dir) { if (!ask) return "folder"; dir = await pickHelperFolder(); }
   let ok = await dir.queryPermission({ mode: "readwrite" });
   if (ok === "prompt" && ask) ok = await dir.requestPermission({ mode: "readwrite" });
-  if (ok !== "granted") return false;
-  // The folder is the one that's loaded: it holds the version that's running.
-  const v = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text()).version;
+  if (ok !== "granted") return "allow";
+  let v; try { v = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text()).version; }
+  catch { await helperFolder.set(null); return "folder"; } // moved or deleted
   if (v !== HELPER_LATEST) await saveHelper(dir, say);
+  sessionStorage.setItem(helperRestart, JSON.stringify({ to: HELPER_LATEST, n: 0 }));
   window.postMessage({ type: "unitex-helper-fetch", id: "reload", reload: true }, location.origin);
   await new Promise(r => setTimeout(r, 1500));
   location.reload();
-  return true;
+  return "";
 }
-if (helperOutdated() && !inApp() && window.top === window) {
-  // Once per tab and version, so a folder that isn't the loaded one can't reload the page for ever.
-  const once = "unitex.helperUpdate." + HELPER_LATEST;
-  try { if (!sessionStorage.getItem(once)) { sessionStorage.setItem(once, "1"); updateHelper(false).catch(() => {}); } } catch {}
+// After that restart: the new helper can take a moment to be back, so the page looks again a few times.
+if (restarting()) {
+  const r = restarting();
+  if (helperInstalled() && !helperOutdated()) sessionStorage.removeItem(helperRestart);
+  else if (r.n < 4) { sessionStorage.setItem(helperRestart, JSON.stringify({ ...r, n: r.n + 1 })); setTimeout(() => location.reload(), 1200); }
+  else if (!helperInstalled()) sessionStorage.removeItem(helperRestart);
 }
+const helperComingBack = () => (restarting()?.n || 9) <= 4;
+// By itself, when Chrome lets it. What it needs from you otherwise ("folder", "allow", "no").
+const helperNeeds = helperOutdated() && !inApp() && window.top === window && !helperComingBack() ? updateHelper(false).catch(() => "no") : Promise.resolve(helperComingBack() ? "" : "no");
 
-// One small line, not a panel: "Unitex Helper 1.18.0 is ready · Update · ✕". Closing it hides it until the next helper version.
+// One small line, only when the update needs you. Closing it hides it until the next helper version.
 const helperUpdateKey = "unitex.helperUpdate.dismissed";
 const helperUpdateDismissed = () => { if (isFirefox && !inApp() && !versionLess(helperInstalled(), HELPER_SELF_UPDATES)) return true; try { return localStorage.getItem(helperUpdateKey) === HELPER_LATEST; } catch { return false; } };
 function helperUpdateBanner() {
@@ -102,12 +127,31 @@ function helperUpdateBanner() {
   box.className = "notice slim update";
   box.setAttribute("role", "status");
   const t = document.createElement("span");
-  t.textContent = `Unitex Helper ${HELPER_LATEST} is ready (you have ${helperInstalled()}).`;
   const a = document.createElement("a");
   a.href = inApp() ? "install.html#app" : "install.html#extension";
   a.textContent = "Update";
-  if (inApp()) t.textContent = "A new version of the Unitex app is ready.";
-  else a.onclick = e => { e.preventDefault(); a.textContent = "Updating…"; updateHelper(true, m => { t.textContent = m; }).then(ok => { if (!ok) location.href = a.href; }, () => { location.href = a.href; }); };
+  const show = need => {
+    a.textContent = need === "folder" ? "Choose the folder" : "Update";
+    t.textContent = inApp() ? "A new version of the Unitex app is ready."
+      : need === "allow" ? `Unitex Helper ${HELPER_LATEST}: press Update and pick "Allow on every visit". After that it updates by itself.`
+      : need === "folder" ? `Unitex Helper ${HELPER_LATEST}: show Unitex the helper's folder once, so it can update by itself (your extensions page › Unitex Helper › Details › "Loaded from" says where it is).`
+      : `Unitex Helper ${HELPER_LATEST} is ready (you have ${helperInstalled()}).`;
+  };
+  show("no");
+  if (!inApp()) {
+    box.hidden = true;
+    let need = "no";
+    helperNeeds.then(n => { need = n; if (n) { show(n); box.hidden = false; } });
+    a.onclick = e => {
+      if (need === "no") return; // the install page
+      e.preventDefault(); a.textContent = "Updating…";
+      updateHelper(true, m => { t.textContent = m; }).then(n => { if (n) { need = n; show(n); } }, err => {
+        if (err.name === "AbortError") return show(need); // the folder window was closed
+        if (/helper/.test(err.message)) { need = "folder"; show(need); t.textContent = `${err.message} ${t.textContent}`; } // the wrong folder
+        else { show(need); a.textContent = "Try again"; t.textContent = `Couldn't save Unitex Helper ${HELPER_LATEST} (${err.message || err}).`; }
+      });
+    };
+  }
   a.title = helperWhatsNew().join(" ");
   const x = document.createElement("button");
   x.type = "button";
@@ -155,7 +199,7 @@ if (document.documentElement.hasAttribute("data-setup") && window.top === window
   if (window.unitexApp?.running === false) setupScreen("app");
   let later = 0; try { later = +localStorage.getItem("unitex.setup.later") || 0; } catch {}
   const kind = !helperInstalled() ? "none" : versionLess(helperInstalled(), HELPER_SELF_UPDATES) && !inApp() ? "old" : "";
-  if (kind && Date.now() - later > 86400000) {
+  if (kind && !helperComingBack() && Date.now() - later > 86400000) {
     // Just sent here by the app: it's being looked for, so wait for the answer first.
     if (kind === "none" && window.unitexApp?.ready) window.unitexApp.ready.then(i => { if (!i) setupScreen("none"); });
     else setupScreen(kind);
