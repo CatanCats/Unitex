@@ -509,6 +509,9 @@ export async function continueVideoPlayerYTjs(
 	};
 	if (!video.basic_info.is_live && (!hasStreams(video) || playWithoutToken.has(videoId)))
 		manifestOnly = await tryOtherApps();
+	// Not the refused way once more: that only plays for another minute.
+	if (!manifestOnly && playWithoutToken.has(videoId))
+		throw new Error('YouTube stopped the stream and has no other one for this video');
 
 	assertPlayable(video);
 

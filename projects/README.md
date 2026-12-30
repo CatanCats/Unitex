@@ -27,6 +27,8 @@ Each is marked "Unitex" in the code.
   browser worker, used by `src/lib/web/youtube/minter.ts`; Materialious's website asks its server (`/api/poToken`).
   `src/lib/api/youtubejs/video.ts`, `model.ts`, `src/lib/player/manifestFetch.ts`, `sabr/index.ts`, `Player.svelte`: when
   there's no token, or YouTube has no streams or stops them, ask as its other apps (`manifestOnly`), then its own player.
+  The token is only good with the browser name it was made for (`USER_AGENT` in bgutils-js) on every request: rule 11 in
+  `extension/background.js` and `helperHeaders` in `app/electron/main.js`. Without it YouTube stops the video after a minute.
 - Downloads: `src/lib/web/youtube/download.ts` does in the browser what the server does (`shared/src/download/mux.ts` is
   the file-free part of `merge.ts`); `Download.svelte` is also in each video's menu (`VideoThumbnail.svelte`).
 - Ads: `stores/sponsorblock.ts` skips sponsor and self-promotion segments from the start; the setting says "Block ads".

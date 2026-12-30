@@ -40,7 +40,9 @@ export async function injectSabr(
 	video: VideoPlay,
 	player: shaka.Player,
 	signal: AbortSignal,
-	onSegmentActivity?: (active: boolean) => void
+	onSegmentActivity?: (active: boolean) => void,
+	/** Unitex: YouTube has rejected the playback token. */
+	onRejected?: () => void
 ): Promise<SabrSession | null> {
 	// Live and post-live DVR manifests go straight through Shaka. Do not
 	// rewrite their media GETs into SABR/UMP POSTs or start SABR recovery.
@@ -96,12 +98,18 @@ export async function injectSabr(
 		}
 	});
 
-	shakaPlayerAdapter.setStreamProtectionHandler((status) =>
-		tokenSession.onStreamProtectionStatus(status).catch((error) => {
+	let rejected = false;
+	shakaPlayerAdapter.setStreamProtectionHandler((status) => {
+		// Unitex: a rejected token isn't accepted the next time either; play it another way right now.
+		if (status === 3 && onRejected && !rejected && tokenSession.isActive) {
+			rejected = true;
+			queueMicrotask(onRejected);
+		}
+		return tokenSession.onStreamProtectionStatus(status).catch((error) => {
 			if (tokenSession.isActive) console.warn('[SABR] Playback token refresh failed');
 			throw error;
-		})
-	);
+		});
+	});
 	shakaPlayerAdapter.setMediaDeliveredHandler((bytes) => tokenSession.onMediaDelivered(bytes));
 
 	// Every SABR request carries the session's current token. While a

@@ -995,11 +995,20 @@
 		}
 
 		try {
-			const adapter = await injectSabr(data.video, player, controller.signal, (active) => {
-				if (controller.signal.aborted) return;
-				sabrSegmentActive = active;
-				sabrSegmentActivityAt = Date.now();
-			});
+			const adapter = await injectSabr(
+				data.video,
+				player,
+				controller.signal,
+				(active) => {
+					if (controller.signal.aborted) return;
+					sabrSegmentActive = active;
+					sabrSegmentActivityAt = Date.now();
+				},
+				() => {
+					if (!controller.signal.aborted)
+						reportPlaybackError('sabr', new Error('YouTube rejected the playback token'));
+				}
+			);
 			if (controller.signal.aborted) {
 				adapter?.dispose();
 				return;

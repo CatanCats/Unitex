@@ -42,6 +42,8 @@ export async function webPoTokenMinter(
 	contentBinding: string,
 	forceRefresh = false
 ): Promise<string> {
+	if ((window as { unitexNoToken?: boolean }).unitexNoToken)
+		throw new Error('Unitex Helper needs its update');
 	worker ??= start();
 	const id = ++seq;
 	return new Promise((resolve, reject) => {
