@@ -9,12 +9,12 @@ const appUrl = f => `https://github.com/${REPO}/releases/latest/download/${f}`;
 // The files in a release, or null when GitHub didn't say.
 const releaseFiles = tag => fetch(`https://api.github.com/repos/${REPO}/releases/${tag}`).then(async r => r.status === 404 ? new Set() : r.ok ? new Set((await r.json()).assets.map(a => a.name)) : null).catch(() => null);
 // Saves the helper as a normal folder. A website can't choose where by itself: the browser always asks.
-// An empty folder (one just made in that window) or an older helper's is used itself; else a new folder in it.
+// It opens in Music because Chrome refuses Documents, Downloads and Desktop as a whole ("contains system files"): there
+// "Select Folder" is enough, and the helper gets a folder of its own in it. An older helper's own folder is used itself.
 async function downloadHelper(say) {
-  const root = await showDirectoryPicker({ id: "unitex-helper", mode: "readwrite", startIn: "documents" });
+  const root = await showDirectoryPicker(HELPER_PLACE);
   const own = await root.getFileHandle("manifest.json").then(async h => /Unitex Helper/.test(await (await h.getFile()).text()), () => false);
-  let empty = true; for await (const _ of root.keys()) { empty = false; break; }
-  const dir = own || empty ? root : await root.getDirectoryHandle("unitex-helper", { create: true });
+  const dir = own || root.name === "unitex-helper" ? root : await root.getDirectoryHandle("unitex-helper", { create: true });
   await saveHelper(dir, say); await helperFolder.set(dir);
   return { name: dir.name, inside: dir === root ? "" : root.name };
 }
@@ -91,16 +91,16 @@ async function downloadHelper(say) {
       if (!window.showDirectoryPicker) return [p("This browser doesn't let websites save a folder, so it comes as a .zip."), mk("a", { className: "intro-go", href: "unitex-helper.zip", download: "", textContent: "Download (.zip)", onclick: () => setTimeout(() => go("ext-load"), 1200) }), p("When it's downloaded, right-click it › <b>Extract all</b>.")];
       const b = btn("Download the folder", async () => {
         b.disabled = true;
-        try { const d = await downloadHelper(t => { m.textContent = t; }); put(sessionStorage, "unitex.intro.folder", d.name); go("ext-load"); }
+        try { const d = await downloadHelper(t => { m.textContent = t; }); put(sessionStorage, "unitex.intro.folder", (d.inside ? d.inside + " › " : "") + d.name); go("ext-load"); }
         catch (e) { m.textContent = e.name === "AbortError" ? "Nothing was saved. Press the button to choose a place again." : `Couldn't save it (${e.message || e}). You can use the .zip below instead.`; }
         b.disabled = false;
       });
-      return [p("It's saved as a normal folder, not a zip. Your browser asks where to put it:"), steps(["Press the button, and in the window make a <b>New folder</b> called <b>unitex-helper</b>.", "Open it, choose <b>Select Folder</b>, then <b>allow</b> Unitex to save there."]), b, m,
-        mk("details", { className: "intro-more" }, mk("summary", { textContent: "It doesn't work?" }), p("Browsers refuse whole system places like Documents or Downloads: pick a folder <i>inside</i> them. Or <a href=\"unitex-helper.zip\" download>download the .zip</a> and extract it."))];
+      return [p("It's saved as a normal folder, not a zip."), steps(["Press the button.", "A window opens in your Music folder. Just press <b>Select Folder</b>: Unitex makes its own folder there.", "Press <b>Allow</b>."]), b, m,
+        mk("details", { className: "intro-more" }, mk("summary", { textContent: "It doesn't work?" }), p("Want it somewhere else? Any folder works, except Documents, Downloads and Desktop themselves: your browser refuses those. Or <a href=\"unitex-helper.zip\" download>download the .zip</a> and extract it."))];
     } },
     "ext-load": { art: "ext", back: "ext-get", next: "ext-allow", h: "Add it to your browser", body: () => {
       const page = /Edg\//.test(navigator.userAgent) ? "edge://extensions" : "chrome://extensions", copy = btn("Copy", async () => { try { await navigator.clipboard.writeText(page); copy.textContent = "Copied"; } catch {} }, "intro-copy");
-      const list = steps([`Open this in a new tab: <code>${page}</code> `, "Turn on <b>Developer mode</b>.", "Choose <b>Load unpacked</b>.", `Select the <b class="f"></b> folder you just saved.`]);
+      const list = steps([`Open this in a new tab: <code>${page}</code> `, "Turn on <b>Developer mode</b>.", "Choose <b>Load unpacked</b>.", `Select the folder you just saved: <b class="f"></b>.`]);
       list.querySelector(".f").textContent = get(sessionStorage, "unitex.intro.folder") || "unitex-helper"; list.firstChild.append(copy);
       const m = msg(); if (get(sessionStorage, "unitex.intro.tried")) m.textContent = "Not found yet. Check that it's in the list and switched on."; put(sessionStorage, "unitex.intro.tried", null);
       return [list, p("Then come back here: Unitex notices it by itself."), m];

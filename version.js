@@ -72,14 +72,17 @@ async function saveHelper(dir, say = () => {}) {
   };
   const todo = Object.keys(files).filter(p => files[p] !== had[p]).sort((a, b) => (a === "manifest.json") - (b === "manifest.json"));
   let n = 0;
-  for (const p of todo) { say(`Saving ${++n} of ${todo.length}: ${p}`); await write(p, await grab(p)); }
+  const next = todo.filter(p => p !== "manifest.json"), one = async p => { await write(p, await grab(p)); say(`Saving… ${Math.round(++n / todo.length * 100)}%`); };
+  await Promise.all(Array.from({ length: 8 }, async () => { while (next.length) await one(next.shift()); }));
+  if (todo.includes("manifest.json")) await one("manifest.json");
   // Files a newer version no longer has.
   for (const p of Object.keys(had).filter(p => !files[p])) try { const parts = p.split("/"), name = parts.pop(); let d = dir; for (const x of parts) d = await d.getDirectoryHandle(x); await d.removeEntry(name); } catch {}
   await write("files.json", new Blob([JSON.stringify(files)]));
 }
+const HELPER_PLACE = { id: "unitex-helper-in", mode: "readwrite", startIn: "music" }; // why Music: downloadHelper in intro.js
 // The folder the helper runs from, picked by you: the folder itself, or the one it's in.
 async function pickHelperFolder() {
-  const root = await showDirectoryPicker({ id: "unitex-helper", mode: "readwrite", startIn: "documents" });
+  const root = await showDirectoryPicker(HELPER_PLACE);
   let other = "";
   for (const get of [() => root, () => root.getDirectoryHandle("unitex-helper")]) try {
     const dir = await get(), m = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text());
