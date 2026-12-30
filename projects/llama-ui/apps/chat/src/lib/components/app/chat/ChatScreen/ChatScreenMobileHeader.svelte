@@ -28,7 +28,7 @@
 <!-- a phone's chat header, between the menu key and the context gauge: the chat's title and,
      under it, its working directory, which opens the picker -->
 <div
-	class="sidebar-reveal-pin-top pointer-events-none fixed top-(--corner-control-top) right-16 left-16 z-20 flex h-10 flex-col items-center justify-center text-center"
+	class="sidebar-reveal-pin-top pointer-events-none fixed top-(--corner-control-top) right-36 left-16 z-20 flex h-10 flex-col items-center justify-center text-center"
 >
 	<p class="w-full truncate text-body leading-5 font-semibold">{title}</p>
 

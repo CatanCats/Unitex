@@ -2244,6 +2244,14 @@ body.start-hero-on .rtop .searchbar { visibility: hidden; }
 /* Apps is plain Flathub: no Unitex tabs or second search above Flathub's own. */
 body.plain-frontend #tabs, body.plain-frontend #subtabs { display: none !important; }
 
+/* AI is one page with one typing box: Unitex's logo is in its sidebar, and Saved, settings and theme float over it. */
+body.ai-full .rtop { position: fixed; inset: 0 0 auto auto; width: auto; z-index: 6; gap: 8px; padding: 12px 18px 0 0; background: none; backdrop-filter: none; border: 0; }
+body.ai-full .rtop .brand, body.ai-full .rtop .searchbar, body.ai-full .rnav { display: none !important; }
+body.ai-full .rtop .icon-btn, body.ai-full .rtop .saved-btn { background: var(--card); }
+body.ai-full .rtop #theme.icon-btn { display: grid !important; }
+body.ai-full #notice { max-width: min(690px, calc(100vw - 340px)); }
+@media (max-width: 760px) { body.ai-full #notice { max-width: none; margin-top: 60px; } body.ai-full .rtop { padding-right: 12px; } }
+
 /* An area's categories in a sidebar: the ☰ button at the top left (under the Unitex logo) slides it in over the page. */
 .start-card.no-modes { padding-top: 14px; }
 .start-banner:has(.burger-row) { position: relative; }

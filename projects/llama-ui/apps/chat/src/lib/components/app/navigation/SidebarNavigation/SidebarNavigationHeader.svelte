@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { PanelLeftClose, PanelLeftOpen, Search } from '@lucide/svelte';
-	import { ActionIcon, Logo } from '#lib/components/app/index.ts';
+	import UnitexLogo from './UnitexLogo.svelte';
+	import { ActionIcon } from '#lib/components/app/index.ts';
 	import {
 		KEY_GAP_REACH_CLASS,
 		KEY_HOVER_FILL_CLASS,
@@ -21,8 +22,8 @@
 
 	let { isLogoToggle, isOnMobile, onSearch, onToggle }: Props = $props();
 
-	// the logo mark is drawn a size down; the toggle's icon takes the size of the icons under it
-	const LOGO_SIZE_CLASS = 'size-4.5 md:size-3.5';
+	// the toggle's icon takes the size of the icons under it
+	const LOGO_SIZE_CLASS = 'size-7.5';
 	const TOGGLE_ICON_SIZE_CLASS = 'size-4.5 md:size-icon-md';
 
 	let logoHovered = $state(false);
@@ -49,7 +50,7 @@
 					? SIDEBAR_ROW_HOVER_FORCED_CLASS
 					: KEY_HOVER_FILL_CLASS}"
 			href={uiStore.isSidebarExpanded && !isLogoToggle ? resolve(ROUTES.START) : undefined}
-			icon={showsToggleIcon ? (uiStore.isSidebarExpanded ? PanelLeftClose : PanelLeftOpen) : Logo}
+			icon={showsToggleIcon ? (uiStore.isSidebarExpanded ? PanelLeftClose : PanelLeftOpen) : UnitexLogo}
 			iconSize={showsToggleIcon ? TOGGLE_ICON_SIZE_CLASS : LOGO_SIZE_CLASS}
 			onclick={!uiStore.isSidebarExpanded || isLogoToggle ? onToggle : undefined}
 			size="lg"
@@ -58,9 +59,18 @@
 				: isLogoToggle
 					? 'Close Sidebar'
 					: undefined}
-			tooltipSide={TooltipSide.RIGHT}
+			tooltipSide={uiStore.isSidebarExpanded ? TooltipSide.BOTTOM : TooltipSide.RIGHT}
 		/>
 	</div>
+
+	<!-- Unitex: its name leads to its home page (the closed sidebar has no room for it) -->
+	{#if uiStore.isSidebarExpanded}
+		<a
+			class="pointer-events-auto mr-auto ml-1.5 text-body font-bold tracking-tight"
+			href="/Unitex/"
+			target="_top">Unitex</a
+		>
+	{/if}
 
 	<!-- a phone reaches search from a round key across from the logo, in place of the
 	     Search row among the sidebar's actions -->

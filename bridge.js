@@ -73,7 +73,7 @@
       for (const sheet of up.document.styleSheets) { try { for (const r of sheet.cssRules) if (/\.(area-|quick\b|tiles-|view-all)/.test(r.cssText)) rules.push(r.cssText); } catch {} }
       document.head.appendChild(Object.assign(document.createElement("style"), { id: "unitex-tiles-css", textContent: rules.join("\n") + (app === "ai"
         ? "#unitex-tiles{--fg:var(--fg-default);--muted:var(--fg-muted);--accent:var(--action-primary);pointer-events:auto;margin-top:12px}:not([data-chat-form-lifted])>#unitex-tiles,.opacity-0~#unitex-tiles{display:none}" +
-          "#unitex-tiles.all{max-height:calc(50dvh - 130px);overflow-y:auto}@media (min-width:768px){#unitex-tiles{position:absolute;top:100%;left:0;right:0}#unitex-tiles.all{max-height:calc(50dvh - 74px)}}"
+          "#unitex-tiles.all{max-height:calc(68dvh - 170px);overflow-y:auto}@media (min-width:768px){#unitex-tiles{position:absolute;top:100%;left:0;right:0}#unitex-tiles.all{max-height:calc(66dvh - 74px)}}"
         : ".unitex-tiles-place{padding:0 1rem}#unitex-tiles{--fg:var(--on-surface);--muted:var(--on-surface-variant);--accent:var(--primary);margin-bottom:12px}#unitex-tiles :is(a,button,span){letter-spacing:normal}" +
         "#unitex-tiles .view-all{height:auto;min-width:0;margin:0;color:var(--primary);background:none;box-shadow:none}#unitex-tiles .view-all::after{content:none}") }));
     }
@@ -298,7 +298,7 @@
     const look = document.documentElement.appendChild(document.createElement("style"));
     const paint = () => {
       const cs = getComputedStyle(up.document.documentElement), v = n => cs.getPropertyValue(n).trim();
-      look.textContent = ":root,.dark{" + Object.entries({ "--surface-page": "--bg", "--surface-raised": "--card", "--fg-default": "--fg", "--fg-muted": "--muted", "--action-primary": "--accent", "--fg-on-action": "--accent-fg" })
+      look.textContent = ":root,.dark{" + Object.entries({ "--surface-page": "--bg", "--surface-raised": "--card", "--fg-default": "--fg", "--fg-muted": "--muted", "--action-primary": "--accent", "--fg-on-action": "--accent-fg", "--unitex-accent-2": "--accent-2" })
         .map(([k, u]) => v(u) && `${k}:${v(u)}!important`).filter(Boolean).join(";") + `;--font-sans:${getComputedStyle(up.document.body).fontFamily}!important}`;
     };
     try {
@@ -359,5 +359,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=168" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=169" }));
 })();

@@ -844,6 +844,7 @@ function renderTabs() {
   // Videos and AI have the area tiles inside their own page (bridge.js): under the big videos, and under the typing box.
   const videoStart = !query && cur().app === "youtube", aiStart = !query && cur().app === "ai";
   document.body.classList.toggle("video-start", videoStart);
+  document.body.classList.toggle("ai-full", cur().app === "ai");
   const start = !query && cur().view !== "maps" && cur().kind !== "translate" && !videoStart && !aiStart;
   const mapFull = !query && cur().view === "maps";
   document.body.classList.toggle("map-full", mapFull);
