@@ -59,25 +59,28 @@
     document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "#top-content,#left-nav>header{display:none!important}#left-nav{background:transparent!important}" }));
   // Videos before a search is Materialious's home page, with Unitex's own row of area tiles ("View all" included) under
   // its big videos (the place its +page.svelte leaves for them), so it's all one page that scrolls together.
-  if (app === "youtube" && window.top !== window) setInterval(() => {
+  // AI has them under its typing box, for as long as nothing has been asked in the chat.
+  if ((app === "youtube" || app === "ai") && window.top !== window) setInterval(() => {
     let row = document.getElementById("unitex-tiles"), up;
-    try { up = window.parent; if (!up.document.body.classList.contains("video-start")) up = null; } catch { up = null; }
-    const host = document.querySelector(".unitex-tiles-place");
-    if (!up) { row?.remove(); return; }
-    if (!host || row?.isConnected || !up.unitexAreaTiles) return;
+    try { up = window.parent; if (app === "youtube" ? !up.document.body.classList.contains("video-start") : /[?&]q=/.test(location.search)) up = null; } catch { up = null; }
+    const host = document.querySelector(app === "ai" ? "[data-chat-form-lifted]" : ".unitex-tiles-place");
+    if (!up || !host) { row?.remove(); return; }
+    if (row?.isConnected || !up.unitexAreaTiles) return;
     // Their look: the tiles' rules from Unitex's own style sheets, in the colours this page already has from Unitex.
     // (Each sheet is tried by itself: a font's sheet from another site can't be read.)
     if (!document.getElementById("unitex-tiles-css")) {
       const rules = [];
       for (const sheet of up.document.styleSheets) { try { for (const r of sheet.cssRules) if (/\.(area-|quick\b|tiles-|view-all)/.test(r.cssText)) rules.push(r.cssText); } catch {} }
-      document.head.appendChild(Object.assign(document.createElement("style"), { id: "unitex-tiles-css", textContent: rules.join("\n") +
-        ".unitex-tiles-place{padding:0 1rem}#unitex-tiles{--fg:var(--on-surface);--muted:var(--on-surface-variant);--accent:var(--primary);margin-bottom:12px}#unitex-tiles :is(a,button,span){letter-spacing:normal}" +
-        "#unitex-tiles .view-all{height:auto;min-width:0;margin:0;color:var(--primary);background:none;box-shadow:none}#unitex-tiles .view-all::after{content:none}" }));
+      document.head.appendChild(Object.assign(document.createElement("style"), { id: "unitex-tiles-css", textContent: rules.join("\n") + (app === "ai"
+        ? "#unitex-tiles{--fg:var(--fg-default);--muted:var(--fg-muted);--accent:var(--action-primary);pointer-events:auto;margin-top:12px}:not([data-chat-form-lifted])>#unitex-tiles,.opacity-0~#unitex-tiles{display:none}" +
+          "#unitex-tiles.all{max-height:calc(50dvh - 130px);overflow-y:auto}@media (min-width:768px){#unitex-tiles{position:absolute;top:100%;left:0;right:0}#unitex-tiles.all{max-height:calc(50dvh - 74px)}}"
+        : ".unitex-tiles-place{padding:0 1rem}#unitex-tiles{--fg:var(--on-surface);--muted:var(--on-surface-variant);--accent:var(--primary);margin-bottom:12px}#unitex-tiles :is(a,button,span){letter-spacing:normal}" +
+        "#unitex-tiles .view-all{height:auto;min-width:0;margin:0;color:var(--primary);background:none;box-shadow:none}#unitex-tiles .view-all::after{content:none}") }));
     }
     document.body.classList.toggle("tiles-small", up.document.body.classList.contains("tiles-small"));
     row = up.unitexAreaTiles(); // (the elements themselves, moved into this page with their clicks)
     row.id = "unitex-tiles";
-    host.prepend(row);
+    if (app === "ai") host.append(row); else host.prepend(row);
     // The area you're in, in the middle of the row (scrollIntoView would move the whole page too).
     const on = row.querySelector(".on"), strip = on?.parentElement;
     if (on) strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
@@ -356,5 +359,5 @@
   });
   // The admin editor's notes and changes on every page: a front end opened by itself has it too (inside Unitex,
   // Unitex's own page picks into it).
-  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=167" }));
+  if (window.top === window && localStorage.getItem("unitex.admin") === "1") document.documentElement.appendChild(Object.assign(document.createElement("script"), { src: "/Unitex/admin.js?v=168" }));
 })();

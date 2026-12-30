@@ -841,10 +841,10 @@ function renderTabs() {
   // Before a search an area's start page has the home page's area tiles instead of the tabs (tabs are for results).
   // Maps' start is the map, filling the window under the floating header; Apps has the tiles over Flathub; Translate has
   // a small "View more" link at its foot instead of the area tiles.
-  // Videos' start has the area tiles inside Materialious's page, above its videos (bridge.js), under this header.
-  const videoStart = !query && cur().app === "youtube";
+  // Videos and AI have the area tiles inside their own page (bridge.js): under the big videos, and under the typing box.
+  const videoStart = !query && cur().app === "youtube", aiStart = !query && cur().app === "ai";
   document.body.classList.toggle("video-start", videoStart);
-  const start = !query && cur().view !== "maps" && cur().kind !== "translate" && !videoStart;
+  const start = !query && cur().view !== "maps" && cur().kind !== "translate" && !videoStart && !aiStart;
   const mapFull = !query && cur().view === "maps";
   document.body.classList.toggle("map-full", mapFull);
   let tiles = $("area-tiles");
@@ -853,7 +853,7 @@ function renderTabs() {
   const plain = cur().app === "appstore";
   document.body.classList.toggle("plain-frontend", plain);
   if (!start && typeof dropSideMenu === "function") dropSideMenu();
-  $("tabs").hidden = start || plain || mapFull || videoStart || (!!query && shopCategory?.q === query) || (!query && cur().kind === "translate"); $("area-tiles-wrap").hidden = !start;
+  $("tabs").hidden = start || plain || mapFull || videoStart || aiStart || (!!query && shopCategory?.q === query) || (!query && cur().kind === "translate"); $("area-tiles-wrap").hidden = !start;
   if (start) tiles.replaceChildren(...areaTileEls());
   if (start) tiles.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   document.body.dataset.tab = tab;
@@ -872,7 +872,7 @@ function renderTabs() {
   box.className = "subtabs" + (t.shop ? " departments" : "");
   box.hidden = false;
 }
-// The row of them for Videos, which puts it in Materialious's own page (bridge.js), so their links are whole addresses.
+// The row of them for Videos and AI, which have it in their own page (bridge.js), so their links are whole addresses.
 window.unitexAreaTiles = () => viewAll(el("div", { className: "quick area-tiles", ariaLabel: "Areas" }, ...areaTileEls().map(a => { if (a.href) { a.href = a.href; a.target = "_top"; } return a; })));
 // The home page's area tiles (Shopping, Houses, Jobs…), each opening that area here.
 function areaTileEls() {
