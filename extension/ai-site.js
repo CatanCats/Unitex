@@ -4,19 +4,50 @@
 // step() is called again and again, does whatever is next, and says how far it is.
 globalThis.unitexAiSite ??= (() => {
   const host = location.hostname, KEY = "unitex.ask";
+  // The names each site gives its parts, newest first. They change: what isn't found by name is found by what it does (below).
   const SITES = {
-    "chatgpt.com": { box: "#prompt-textarea", send: "[data-testid=send-button], #composer-submit-button", stop: "[data-testid=stop-button]", answer: "[data-message-author-role=assistant]", text: ".markdown" },
-    "gemini.google.com": { box: "rich-textarea [contenteditable=true], .ql-editor[contenteditable=true]", send: "button.send-button, button[aria-label='Send message']", stop: "button.send-button.stop, button[aria-label='Stop response']", answer: "model-response", text: "message-content .markdown, message-content" },
-    "copilot": { box: "#userInput, textarea[data-testid=composer-input]", send: "[data-testid=submit-button]", stop: "[data-testid=stop-button]", answer: "[data-content=ai-message], [data-testid=ai-message]", text: null },
+    "chatgpt.com": { box: "form[data-chatgpt-composer] [contenteditable=true], .ProseMirror[role=textbox], #prompt-textarea", send: "button[data-composer-submit], [data-testid=send-button], #composer-submit-button, button[aria-label='Send prompt']", stop: "[data-testid=stop-button]", answer: ["[data-message-author-role=assistant]", "[data-turn=assistant]", "[class*='MarkdownRoot-']"], text: ".markdown, [class*='MarkdownRoot-']" },
+    "gemini.google.com": { box: "rich-textarea [contenteditable=true], .ql-editor[contenteditable=true]", send: "button.send-button, button[aria-label='Send message']", stop: "button.send-button.stop", answer: ["model-response"], text: "message-content .markdown, message-content" },
+    "copilot": { box: "#userInput, textarea[data-testid=composer-input]", send: "[data-testid=submit-button]", stop: "[data-testid=stop-button]", answer: ["[data-content=ai-message]", "[data-testid=ai-message]"], text: null },
   };
   const site = SITES[host] || (/(^|\.)copilot\.(microsoft\.)?com$/.test(host) ? SITES.copilot : null);
   const seen = e => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 8 && getComputedStyle(e).visibility !== "hidden"; };
   const all = q => [...document.querySelectorAll(q)];
-  // The site's own names first; if it changed them, the page's only text box and the button in its form.
-  const box = () => all(site.box).find(seen) || all("textarea, [contenteditable=true]").filter(e => seen(e) && !e.readOnly).at(-1);
-  const stopBtn = () => all(site.stop).find(seen);
-  const sendBtn = () => all(site.send).find(b => seen(b) && !b.matches(site.stop)) || box()?.closest("form")?.querySelector("button[type=submit]");
-  const answers = () => { const a = all(site.answer); return a.length ? a : all(".markdown, .prose"); };
+  const SIDE = "nav, aside, header, [role=navigation], [role=dialog]";
+  const label = b => `${b.getAttribute("aria-label") || b.title || b.innerText || ""}`.trim();
+  const box = () => all(site.box).find(seen) || all("textarea, [contenteditable=true], [role=textbox]").filter(e => seen(e) && !e.readOnly && !e.closest(SIDE)).at(-1);
+  const stopBtn = () => all(site.stop).find(seen) || all("button").find(b => /^stop\b/i.test(label(b)) && seen(b) && !b.closest(SIDE));
+  const sendBtn = () => {
+    const ok = b => seen(b) && !/^stop\b/i.test(label(b)) && !b.matches(site.stop), named = all(site.send).find(ok); if (named) return named;
+    for (let e = box()?.parentElement, i = 0; e && i < 8; e = e.parentElement, i++) { const b = [...e.querySelectorAll("button")].filter(ok), f = b.find(x => /^(send|submit)\b/i.test(label(x))) || b.find(x => x.getAttribute("type") === "submit"); if (f) return f; }
+  };
+  const bare = t => (t || "").replace(/\s+/g, "");
+  // Your question as the page shows it, in the conversation (not in the box or the list of chats).
+  const asked = q => { const want = bare(q), key = want.slice(0, 80), b = box(); return all("div, p, span, article, section, h1, h2, h3, h4, h5, h6, user-query").filter(e => { const t = bare(e.textContent); return t.length <= want.length + 60 && t.includes(key) && !b?.contains(e) && !e.contains(b) && !e.closest(SIDE) && seen(e); }); };
+  const counts = q => ({ names: site.answer.map(n => all(n).length), asked: asked(q).length });
+  const WAIT = /^\W*(thinking|thought|reasoning|searching|looking|analy[sz]ing|working|generating|just a (sec|moment)|one moment)\b.{0,60}$/i;
+  // What came since the question was sent: the answers by name, else whatever follows the question on the page.
+  function answer(q, before) {
+    const clean = t => WAIT.test(t) ? "" : t;
+    for (const [i, n] of site.answer.entries()) {
+      const now = all(n).slice(before.names[i] || 0).filter((e, _, l) => !l.some(o => o !== e && o.contains(e)));
+      const text = clean(now.map(e => { const t = site.text ? [...e.querySelectorAll(site.text)].filter((x, _, l) => !l.some(o => o !== x && o.contains(x))) : []; return t.map(md).join("\n\n") || md(e); }).filter(Boolean).join("\n\n"));
+      if (text) return { text, how: n };
+    }
+    const mine = asked(q), b = box(); if (mine.length <= before.asked) return { text: "", how: "question not shown" };
+    // The first new one: an answer often repeats the question.
+    let i = before.asked; while (mine[i + 1] && mine[i].contains(mine[i + 1])) i++;
+    for (let e = mine[i]; e && e !== document.body && !e.contains(b); e = e.parentElement) {
+      const parts = []; for (let n = e.nextElementSibling; n && !n.contains(b) && !n.matches("form, footer"); n = n.nextElementSibling) if (seen(n)) parts.push(md(n));
+      const text = clean(parts.filter(Boolean).join("\n\n")); if (text) return { text, how: "after the question", loose: true };
+    }
+    return { text: "", how: "nothing after the question" };
+  }
+  // Where it is, for a report when no answer comes: names of the page's parts, none of its text.
+  const look = (q, s, how) => {
+    const chain = []; for (let e = asked(q).at(-1); e && e !== document.body && chain.length < 7; e = e.parentElement) chain.push(e.tagName.toLowerCase() + [...e.attributes].filter(a => /^(data-|role$)/.test(a.name)).slice(0, 3).map(a => `[${a.name}]`).join(""));
+    return `${host}; ${s.phase}; box ${box() ? "yes" : "no"}; send ${sendBtn() ? "yes" : "no"}; stop ${stopBtn() ? "yes" : "no"}; ${how || "-"}; tab ${document.visibilityState}; ${chain.join(" < ")}`;
+  };
   const boxText = b => (b.value ?? b.innerText ?? "").trim();
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch { return {}; } };
   const save = s => { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
@@ -72,31 +103,29 @@ globalThis.unitexAiSite ??= (() => {
   let last = "", still = 0, sawStop = false, tries = 0;
   return {
     step(q, turn) {
-      if (!site) return { state: "check" }; // a sign-in page
-      const s = load();
-      if (s.turn !== turn) { Object.assign(s, { turn, phase: "fill", before: answers().length }); last = ""; still = 0; sawStop = false; tries = 0; }
+      if (!site) return { state: "check", info: host }; // a sign-in page
+      const s = load(), say = (state, how, more) => ({ state, info: look(q, s, how), ...more });
+      if (s.turn !== turn) { Object.assign(s, { turn, phase: "fill" }); last = ""; still = 0; sawStop = false; tries = 0; }
       if (s.phase === "fill") {
         const b = box();
-        if (!b) return { state: "waiting" };
-        s.before = answers().length; fill(b, q); s.phase = "send"; save(s);
-        return { state: "asking" };
+        if (!b) return say("waiting");
+        s.before = counts(q); fill(b, q); s.phase = "send"; save(s);
+        return say("asking");
       }
       if (s.phase === "send") {
         const b = box(), left = b ? boxText(b) : "";
-        if (stopBtn() || answers().length > s.before || (tries && b && !left)) { s.phase = "read"; save(s); return { state: "writing", text: "" }; }
-        if (b && !left) { s.phase = "fill"; save(s); return { state: "waiting" }; } // the page cleared it while it was starting
-        const btn = sendBtn(); tries++;
-        if (btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true") btn.click();
-        else if (tries > 4) b?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
-        return { state: tries > 12 ? "check" : "asking" };
+        if (stopBtn() || answer(q, s.before).text || (tries && b && !left)) { s.phase = "read"; save(s); return say("writing", "", { text: "" }); }
+        if (b && !left) { s.phase = "fill"; save(s); return say("waiting"); } // the page cleared it while it was starting
+        const btn = sendBtn(), ready = btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true"; tries++;
+        if (ready && tries < 5) btn.click();
+        else if (!btn || tries > 4) b?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+        return say(tries > 12 ? "check" : "asking");
       }
-      const list = answers(), a = list.length > s.before ? list.at(-1) : null;
-      if (!a) return { state: "writing", text: "" };
-      const text = md((site.text && a.querySelector(site.text)) || a), busy = !!stopBtn();
+      const { text, how, loose } = answer(q, s.before), busy = !!stopBtn();
       sawStop ||= busy;
       if (text !== last || busy || !text) { last = text; still = Date.now(); }
       // Finished: its Stop button is gone and nothing changed for a moment (longer if it never showed one).
-      return { state: text && Date.now() - still > (sawStop ? 1500 : 6000) ? "done" : "writing", text };
+      return say(text && Date.now() - still > (sawStop ? 1500 : loose ? 10000 : 6000) ? "done" : "writing", how, { text });
     },
     stop() { stopBtn()?.click(); return { state: "stopped" }; },
   };

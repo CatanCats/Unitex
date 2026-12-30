@@ -413,21 +413,22 @@ async function askSite(ai, messages, onText, onNote, signal) {
   } else { at.q = q; at.turn++; }
   clearTimeout(at.idle);
   at.asked = null;
-  let shown = false, since = Date.now(), sent = "", text = "";
-  const show = async () => { shown = true; onNote(`${ai.name} needs you: answer what its page asks (a security check, cookies or a sign-in) and Unitex goes on by itself`); await siteAsk({ op: "show", tab: at.tab }); };
+  let shown = false, shows = 0, since = Date.now(), sent = "", text = "", info = "";
+  const show = async () => { shown = true; shows++; onNote(state === "writing" ? `${ai.name} only goes on writing while you can see its page, so it stays in front until it's done` : `${ai.name} needs you: answer what its page asks (a security check, cookies or a sign-in) and Unitex goes on by itself`); await siteAsk({ op: "show", tab: at.tab }); };
   for (;;) {
     if (signal?.aborted) { siteAsk({ op: "stop", tab: at.tab }).catch(() => {}); throw new Error("stopped"); }
     const r = await siteAsk({ op: "step", tab: at.tab, q: at.q, turn: at.turn });
     if (r.state === "closed") { delete siteTabs[ai.id]; throw new Error("its tab was closed"); }
+    info = r.info || info;
     if (r.state !== state || (r.text || "") !== text) { state = r.state; if (r.state !== "check" && r.state !== "waiting") since = Date.now(); }
     text = r.text || "";
-    if (shown && text) { shown = false; siteAsk({ op: "back", tab: at.tab }).catch(() => {}); }
-    if (state === "done") break;
+    if (shown && text && (shows < 2 || state === "done")) { shown = false; siteAsk({ op: "back", tab: at.tab }).catch(() => {}); }
+    if (state === "done") { if (shown) siteAsk({ op: "back", tab: at.tab }).catch(() => {}); break; }
     // Whole paragraphs only, since the last one is still being written.
     const whole = text.slice(0, Math.max(0, text.lastIndexOf("\n\n")));
     if (whole.length > sent.length && whole.startsWith(sent) && (whole.match(/^```/gm) || []).length % 2 === 0) { sent = whole; onText(whole, ai.name); }
-    if (!shown && !text && Date.now() - since > (state === "check" ? 4000 : 15000)) await show();
-    if (Date.now() - since > (shown ? 300000 : 180000)) throw new Error("no answer came");
+    if (!shown && state !== "done" && Date.now() - since > (state === "check" ? 4000 : 15000)) await show();
+    if (Date.now() - since > (shown ? 300000 : 180000)) throw new Error(`no answer came. Please send this line to get it fixed: ${info}`);
     await sleep(state === "waiting" ? 500 : 800);
   }
   at.asked = JSON.stringify(users);
@@ -469,7 +470,7 @@ window.unitexAi = {
     const site = SITE_AIS.find(s => s.id === chosen);
     if (site) {
       if (!helperVersion()) throw new Error(`${site.name} is asked on its own website, in a tab Unitex Helper opens. Install Unitex Helper, or pick an AI on this computer.`);
-      if (versionLess(helperVersion(), "1.26.0")) throw new Error(`${site.name} needs Unitex Helper 1.26.0 (you have ${helperVersion()}). Update it, or pick another AI.`);
+      if (versionLess(helperVersion(), "1.26.1")) throw new Error(`${site.name} needs Unitex Helper 1.26.1 (you have ${helperVersion()}). Update it, or pick another AI.`);
       try { return { text: await askSite(site, messages, onText, onNote, signal), model: site.name }; }
       catch (e) { throw new Error(`${site.name} couldn't answer: ${e.message}.`); }
     }
