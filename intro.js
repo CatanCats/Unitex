@@ -28,6 +28,7 @@ async function downloadHelper(say) {
   const SEEN = "unitex.intro.seen", LATER = "unitex.setup.later", AT = "unitex.intro.at";
   const tooOld = () => !!helperInstalled() && !inApp() && versionLess(helperInstalled(), HELPER_SELF_UPDATES);
   const ready = () => !!helperInstalled() && !tooOld();
+  const noExt = isFirefox || OS === "android"; // Firefox needs Mozilla's approval for extensions, which Unitex doesn't ask for; Android's other browsers have none
 
   // ---------- drawings ----------
   const ICONS = ["🛍️", "🏠", "💼", "🚗", "🎮", "📰", "🎵", "▶️", "🗺️", "📚", "✈️", "🍳"];
@@ -53,7 +54,7 @@ async function downloadHelper(say) {
   const steps = list => mk("ol", { className: "intro-steps" }, list.map(x => mk("li", { innerHTML: x })));
   const msg = () => mk("p", { className: "intro-msg", role: "status" });
   const btn = (text, onclick, cls = "intro-go") => mk("button", { type: "button", className: cls, textContent: text, onclick });
-  let box, at, signed = null;
+  let box, at;
 
   const SLIDES = {
     hello: { art: "hello", h: "Welcome to Unitex", body: () => [p("One place for searching, shopping, news, homes, jobs, videos, music, games and more. Free, and nothing to sign up for.")] },
@@ -64,7 +65,7 @@ async function downloadHelper(say) {
       p(tooOld() ? `You have ${helperInstalled()}, which can't update itself. Pick the extension to do this once more.` : "Browsers don't let a website read Google, shops or news by itself. Pick one of these and Unitex can."),
       mk("div", { className: "setup-row" },
         mk("button", { type: "button", className: "setup-big", onclick: () => go("app-get") }, mk("span", { className: "setup-icon", textContent: "⬇" }), mk("b", { textContent: "The app" }), mk("span", { textContent: "Windows, Mac, Linux and Android. Its own window, and it helps your browser too." })),
-        mk("button", { type: "button", className: "setup-big", disabled: OS === "android" && !isFirefox, onclick: () => go("ext-get") }, mk("span", { className: "setup-icon", textContent: "🧩" }), mk("b", { textContent: "The extension" }), mk("span", { textContent: OS === "android" && !isFirefox ? "Not possible in this browser on Android. Use the app, or Firefox." : "Chrome, Edge, Brave, Opera, Vivaldi and Firefox. Unitex stays a website." }))),
+        mk("button", { type: "button", className: "setup-big", disabled: noExt, onclick: () => go("ext-get") }, mk("span", { className: "setup-icon", textContent: "🧩" }), mk("b", { textContent: "The extension" }), mk("span", { textContent: isFirefox ? "Not for Firefox: it only keeps extensions Mozilla has approved. Use the app." : noExt ? "Not possible in this browser on Android. Use the app." : "Chrome, Edge, Brave, Opera and Vivaldi. Unitex stays a website." }))),
       btn("Continue without", close, "setup-skip")] },
 
     // the app
@@ -87,12 +88,6 @@ async function downloadHelper(say) {
     // the extension
     "ext-get": { art: "folder", back: "setup", next: "ext-load", h: "Download the extension", body: () => {
       const m = msg();
-      if (isFirefox) {
-        const a = mk("a", { className: "intro-go", href: `https://github.com/${REPO}/releases/download/firefox/unitex-helper.xpi`, textContent: "Add to Firefox", hidden: true, onclick: () => setTimeout(() => go("ext-load"), 1500) });
-        const no = p("Firefox only keeps extensions that Mozilla has signed, and this one is still waiting for that. For now, <a href=\"#\">use the app</a>, or <a href=\"install.html#extension\">load it until Firefox restarts</a>."); no.querySelector("a").onclick = e => { e.preventDefault(); go("app-get"); };
-        no.hidden = true; releaseFiles("tags/firefox").then(h => { signed = !!h?.has("unitex-helper.xpi"); a.hidden = !signed; no.hidden = signed; });
-        return [p("Firefox checks the extension and keeps it up to date by itself."), a, no];
-      }
       if (!window.showDirectoryPicker) return [p("This browser doesn't let websites save a folder, so it comes as a .zip."), mk("a", { className: "intro-go", href: "unitex-helper.zip", download: "", textContent: "Download (.zip)", onclick: () => setTimeout(() => go("ext-load"), 1200) }), p("When it's downloaded, right-click it › <b>Extract all</b>.")];
       const b = btn("Download the folder", async () => {
         b.disabled = true;
@@ -104,7 +99,6 @@ async function downloadHelper(say) {
         mk("details", { className: "intro-more" }, mk("summary", { textContent: "It doesn't work?" }), p("Browsers refuse whole system places like Documents or Downloads: pick a folder <i>inside</i> them. Or <a href=\"unitex-helper.zip\" download>download the .zip</a> and extract it."))];
     } },
     "ext-load": { art: "ext", back: "ext-get", next: "ext-allow", h: "Add it to your browser", body: () => {
-      if (isFirefox) return [p("Choose <b>Add</b> when Firefox asks, then press Next.")];
       const page = /Edg\//.test(navigator.userAgent) ? "edge://extensions" : "chrome://extensions", copy = btn("Copy", async () => { try { await navigator.clipboard.writeText(page); copy.textContent = "Copied"; } catch {} }, "intro-copy");
       const list = steps([`Open this in a new tab: <code>${page}</code> `, "Turn on <b>Developer mode</b>.", "Choose <b>Load unpacked</b>.", `Select the <b class="f"></b> folder you just saved.`]);
       list.querySelector(".f").textContent = get(sessionStorage, "unitex.intro.folder") || "unitex-helper"; list.firstChild.append(copy);
@@ -112,7 +106,6 @@ async function downloadHelper(say) {
       return [list, p("Then come back here: Unitex notices it by itself."), m];
     }, check: true },
     "ext-allow": { art: "allow", back: "ext-load", next: "done", h: "Let it update itself", body: () => {
-      if (isFirefox) return [p("Firefox does this for you. Nothing to do here.")];
       const m = msg(), b = btn("Allow updates", async () => {
         try {
           const dir = await helperFolder.get() || await pickHelperFolder(), had = await dir.queryPermission({ mode: "readwrite" });

@@ -1,10 +1,8 @@
 # Builds the Unitex app (app/) and what it updates itself from:
 #   release "site"     site.zip + site.json: every push. Installed apps fetch it, so they always have the newest Unitex.
 #   release "v1.0.N"   the apps themselves: only when app/ or extension/ changed.
-#   release "firefox"  the signed Firefox extension + updates.json, once Mozilla's keys are there.
 # Secrets (Settings > Secrets and variables > Actions); without them that part is skipped:
 #   UNITEX_KEYSTORE_BASE64, UNITEX_KEYSTORE_PASSWORD   the Android signing key
-#   AMO_KEY, AMO_SECRET                                https://addons.mozilla.org/developers/addon/api/key/
 name: App
 on:
   push: { branches: [main] }
@@ -137,22 +135,3 @@ jobs:
           [ -f labels ] && while read -r l; do set -- "$@" "$l"; done < labels
           if gh release view "v$V" >/dev/null 2>&1; then gh release upload "v$V" "$@" --clobber; exit; fi
           gh release create "v$V" --title "Unitex $V" --notes "The Unitex app. How to install it: https://catancats.github.io/Unitex/install.html#app" "$@"
-
-  firefox:
-    needs: site
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    env: { AMO_KEY: "${{ secrets.AMO_KEY }}", AMO_SECRET: "${{ secrets.AMO_SECRET }}" }
-    steps:
-      - if: env.AMO_KEY != ''
-        uses: actions/checkout@v4
-        with: { sparse-checkout: "extension" }
-      - if: env.AMO_KEY != ''
-        run: |
-          V=$(jq -r .version extension/manifest.json); URL=https://github.com/$GH_REPO/releases/download/firefox
-          curl -sfL $URL/updates.json | grep -q "\"$V\"" && exit 0
-          npx --yes web-ext@8 sign --source-dir extension --artifacts-dir out --channel unlisted --api-key "$AMO_KEY" --api-secret "$AMO_SECRET"
-          mv out/*.xpi unitex-helper.xpi; cp unitex-helper.xpi "unitex-helper-$V.xpi"
-          printf '{"addons":{"unitex-helper@catancats.github.io":{"updates":[{"version":"%s","update_link":"%s/unitex-helper-%s.xpi","update_hash":"sha256:%s"}]}}}' "$V" "$URL" "$V" "$(sha256sum unitex-helper.xpi | cut -d' ' -f1)" > updates.json
-          gh release view firefox >/dev/null 2>&1 || gh release create firefox --prerelease --title "Unitex Helper for Firefox" --notes "Signed by Mozilla. To install it, see https://catancats.github.io/Unitex/install.html#extension"
-          gh release upload firefox unitex-helper.xpi "unitex-helper-$V.xpi" --clobber && gh release upload firefox updates.json --clobber

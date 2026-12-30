@@ -51,7 +51,7 @@ const helperWhatsNew = () => Object.entries(HELPER_CHANGES).filter(([v]) => vers
 // Chrome only updates extensions from its store by itself, but it lets a website save files into a folder you picked.
 // install.html saved the helper into one and remembers it, so Unitex writes the new version there and tells the helper
 // to start again from it. Chrome drops the permission when Unitex is closed, until "Allow on every visit" is picked
-// once, which it only offers after a click (helperUpdateBanner). Firefox updates its signed helper itself.
+// once, which it only offers after a click (helperUpdateBanner).
 const HELPER_SELF_UPDATES = "1.25.0"; // the first helper that can start itself again
 const inApp = () => !!document.documentElement.dataset.unitexApp || location.origin === "http://localhost:8766";
 const isFirefox = /firefox/i.test(navigator.userAgent), isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -179,7 +179,7 @@ function setupScreen() {
       mk("span", { className: "logo", ariaHidden: "true", textContent: "U" }), mk("h1", { textContent: "Open the Unitex app" }), mk("p", { textContent: "Unitex uses the app on this device, and it isn't running right now." }),
       mk("div", { className: "setup-row" },
         big("▶", "Open the app", "This page carries on once it's running.", "unitex://open", wait),
-        big("🧩", "Use the extension instead", "Chrome, Edge, Brave, Opera, Vivaldi and Firefox.", "install.html#extension", () => window.unitexApp.forget())),
+        big("🧩", "Use the extension instead", "Chrome, Edge, Brave, Opera and Vivaldi.", "install.html#extension", () => window.unitexApp.forget())),
       mk("button", { type: "button", className: "setup-skip", textContent: "Continue anyway", onclick() { try { sessionStorage.setItem("unitex.app.skip", "1"); } catch {} location.reload(); } })));
   document.documentElement.classList.add("setup-on");
   document.body.append(box);

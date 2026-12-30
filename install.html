@@ -7,7 +7,7 @@
 <meta name="description" content="Unitex Helper lets Unitex show results from Google, Bing, Brave, Mojeek and Yandex, and products from Amazon and eBay, loaded in your own browser.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5bd6'/%3E%3Cpath d='M10 9v9a6 6 0 0 0 12 0V9' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=156">
+<link rel="stylesheet" href="style.css?v=157">
 <style>
   .install { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
   .install h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 8px; letter-spacing: -0.02em; }
@@ -38,7 +38,7 @@
 
   <nav class="pick" aria-label="Choose">
     <a href="#app"><b>⬇ The app</b><span>Windows, Mac, Linux, Android. All of Unitex in its own window, and it can be the helper for your browser too.</span></a>
-    <a href="#extension"><b>🧩 The extension</b><span>For Chrome, Edge, Brave, Opera, Vivaldi and Firefox. Unitex stays a website.</span></a>
+    <a href="#extension"><b>🧩 The extension</b><span>For Chrome, Edge, Brave, Opera and Vivaldi. Unitex stays a website.</span></a>
   </nav>
 
   <section id="app">
@@ -59,7 +59,7 @@
 
   <section id="extension">
     <h2>The extension</h2>
-    <p id="ext-phone" class="hint" hidden>Chrome on Android can't have extensions. Use the app, or Firefox for Android.</p>
+    <p id="ext-phone" class="hint" hidden>This browser can't have it: Firefox only keeps extensions that Mozilla has approved, and Android's other browsers have no extensions. Use the app.</p>
     <div data-b="chrome">
       <button type="button" id="get-folder" class="btn-primary" hidden>Save Unitex Helper</button>
       <p id="folder-msg" class="hint" role="status" hidden></p>
@@ -73,14 +73,6 @@
       </ol>
       <p class="hint"><strong>It updates itself after that.</strong> When a new version is out, Chrome may ask to let Unitex edit that folder: choose <strong>Allow on every visit</strong> and it won't ask again. With the zip you'd have to update by hand.</p></details>
     </div>
-    <div data-b="firefox">
-      <a id="get-xpi" class="btn-primary big-dl" href="https://github.com/CatanCats/Unitex/releases/download/firefox/unitex-helper.xpi" hidden>Add to Firefox</a>
-      <details open><summary>Firefox (computer and Android)</summary>
-      <div id="ff-signed" hidden><p>Click <strong>Add to Firefox</strong> and choose <strong>Add</strong>. Firefox updates it by itself.</p>
-        <p>On Android: download it, then in Firefox open <strong>Settings › About Firefox</strong>, tap the Firefox logo five times, go back, choose <strong>Install extension from file</strong> and pick it.</p></div>
-      <div id="ff-unsigned"><p>Firefox only keeps extensions that Mozilla has signed, and this one is waiting for that. Until then, use the app, or load it until Firefox restarts:</p>
-        <ol><li><a href="unitex-helper.zip" download>Download the zip</a> and extract it.</li><li>Open <code>about:debugging#/runtime/this-firefox</code> › <strong>Load Temporary Add-on…</strong></li><li>Choose <code>manifest.json</code> in that folder.</li></ol></div></details>
-    </div>
     <details><summary>"Manifest file is missing or unreadable"?</summary>
     <ul class="hint" style="line-height:1.8">
       <li>Pick the folder that has <code>manifest.json</code> directly in it, not the one around it, and not the <code>.zip</code>.</li>
@@ -93,9 +85,9 @@
   <p class="hint">When you search, Unitex asks the helper for each engine's or store's page. The helper loads it on your device, with your cookies, and Unitex picks out the results. Only Unitex's pages can use it, and only for a fixed list of sites. The app has the same helper inside, and answers only on this device. You can read all of it in <a href="https://github.com/CatanCats/Unitex/tree/main/extension">extension/</a> and <a href="https://github.com/CatanCats/Unitex/tree/main/app">app/</a>.</p>
   <p class="hint">Want to check what your browser blocks without it? <a href="test.html">Run the access test</a>.</p>
 </main>
-<script src="applink.js?v=156"></script>
-<script src="version.js?v=156"></script>
-<script src="intro.js?v=156"></script>
+<script src="applink.js?v=157"></script>
+<script src="version.js?v=157"></script>
+<script src="intro.js?v=157"></script>
 <script>
 const $ = id => document.getElementById(id), os = OS, at = appUrl, release = releaseFiles; // intro.js
 $("app-ios").hidden = os !== "ios"; $("app-main").hidden = os === "ios";
@@ -117,10 +109,8 @@ $("link-app").onclick = async () => {
 };
 
 // ---------- the extension ----------
-$("ext-phone").hidden = !(os === "android" && !isFirefox);
-{ const box = $("extension"), ff = box.querySelector('[data-b="firefox"]'), cr = box.querySelector('[data-b="chrome"]');
-  if (isFirefox) { cr.before(ff); cr.querySelector("details").removeAttribute("open"); } else ff.querySelector("details").removeAttribute("open"); }
-release("tags/firefox").then(have => { const s = !!have?.has("unitex-helper.xpi"); $("get-xpi").hidden = !s; $("ff-signed").hidden = !s; $("ff-unsigned").hidden = s; });
+$("ext-phone").hidden = !(os === "android" || isFirefox);
+document.querySelector('[data-b="chrome"]').hidden = os === "android" || isFirefox;
 if (!window.showDirectoryPicker) $("get-zip").className = "btn-primary";
 else {
   const btn = $("get-folder"), msg = $("folder-msg"), say = t => { msg.hidden = !t; msg.textContent = t; };
@@ -153,6 +143,6 @@ addEventListener("unitex-app-missing", () => { $("status").textContent = "This b
 const mark = () => { for (const a of document.querySelectorAll(".pick a")) a.classList.toggle("on", a.getAttribute("href") === location.hash); };
 addEventListener("hashchange", mark); mark();
 </script>
-<script src="admin.js?v=156"></script>
+<script src="admin.js?v=157"></script>
 </body>
 </html>
