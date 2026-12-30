@@ -45,10 +45,11 @@ public class App extends Application {
     if (gecko == null) gecko = GeckoRuntime.create(this, new GeckoRuntimeSettings.Builder().aboutConfigEnabled(false).consoleOutput(BuildConfig.DEBUG).build());
     new Thread(() -> {
       try {
-        if (server == null) { site = openSite(); server = new Server(site, new Server.Host() {
+        synchronized (this) { if (server == null) { // the window and KeepService both start it, at the same moment
+          site = openSite(); server = new Server(site, new Server.Host() {
           public JSONObject info() throws JSONException { return new JSONObject().put("app", BuildConfig.VERSION_NAME).put("helper", helper()).put("site", siteN(site)).put("platform", "android"); }
           public void open(String url) { ui.post(() -> { if (window != null) window.openSite(url); }); }
-        }); }
+        }); } }
         error = null;
       } catch (Exception e) { Log.e("unitex", "server", e); error = e instanceof java.net.BindException ? "Another app on this phone is using Unitex's port (8766)." : String.valueOf(e.getMessage()); }
       ui.post(() -> {
