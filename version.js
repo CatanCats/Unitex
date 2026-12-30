@@ -80,6 +80,20 @@ async function saveHelper(dir) {
   await write("files.json", new Blob([JSON.stringify(files)]));
 }
 const HELPER_PLACE = { id: "unitex-helper-in", mode: "readwrite", startIn: "music" }; // why Music: downloadHelper in intro.js
+// Whether the browser runs the helper from this folder, and not from another copy: a mark put in its index.html shows up
+// in the running helper's. null when that can't be told. (Works with every helper that can update itself.)
+async function helperRunsFrom(dir) {
+  const base = document.documentElement.dataset.unitexHelperBase;
+  if (!base) return null;
+  try {
+    const file = await dir.getFileHandle("index.html"), mark = `<!--unitex ${crypto.randomUUID()}-->`;
+    const clean = (await (await file.getFile()).text()).replace(/<!--unitex [\w-]+-->/g, "");
+    const write = async t => { const w = await file.createWritable(); await w.write(t); await w.close(); };
+    await write(clean + mark);
+    try { return (await (await fetch(base + "index.html", { cache: "no-store" })).text()).includes(mark); }
+    finally { await write(clean); }
+  } catch { return null; }
+}
 // The folder the helper runs from, picked by you: the folder itself, or the one it's in.
 async function pickHelperFolder() {
   const root = await showDirectoryPicker(HELPER_PLACE);
@@ -87,24 +101,30 @@ async function pickHelperFolder() {
   for (const get of [() => root, () => root.getDirectoryHandle("unitex-helper")]) try {
     const dir = await get(), m = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text());
     if (!/Unitex Helper/.test(m.name)) continue;
-    if (m.version === helperInstalled() || m.version === HELPER_LATEST) { await helperFolder.set(dir); return dir; }
+    const runs = await helperRunsFrom(dir);
+    if (runs === false) { other = m.version; continue; }
+    if (runs || m.version === helperInstalled() || m.version === HELPER_LATEST) { await helperFolder.set(dir); return dir; }
     other = m.version;
   } catch {}
   throw new Error(other ? `That folder holds helper ${other}, but your browser runs ${helperInstalled()} from another folder.` : "That isn't the helper's folder.");
 }
 // Updates the installed helper. ask: a click is behind it, so Chrome may ask for the folder or the permission.
-// Returns "" when it worked (the page starts again), "folder" or "allow" for what it needs from you, "no" if it can't.
+// Returns "" when it worked (the page starts again), "folder", "allow" or "restart" for what it needs from you, "no" if it can't.
 const helperRestart = "unitex.helperRestart"; // {to, n}: the helper is starting again as version "to"; n page loads so far
 const restarting = () => { try { return JSON.parse(sessionStorage.getItem(helperRestart)); } catch { return null; } };
 async function updateHelper(ask) {
   if (versionLess(helperInstalled(), HELPER_SELF_UPDATES) || !window.showDirectoryPicker) return "no";
   let dir = await helperFolder.get();
-  // It was updated and started again, and still runs the old one: the remembered folder isn't the one it runs from.
-  if (dir && restarting()?.to === HELPER_LATEST) { sessionStorage.removeItem(helperRestart); await helperFolder.set(null); dir = null; }
+  // It was updated and started again, and still runs the old one.
+  const again = restarting()?.to === HELPER_LATEST;
+  if (again) sessionStorage.removeItem(helperRestart);
   if (!dir) { if (!ask) return "folder"; dir = await pickHelperFolder(); }
   let ok = await dir.queryPermission({ mode: "readwrite" });
   if (ok === "prompt" && ask) ok = await dir.requestPermission({ mode: "readwrite" });
   if (ok !== "granted") return "allow";
+  const runs = await helperRunsFrom(dir);
+  if (runs === false || (again && !runs)) { await helperFolder.set(null); return "folder"; }
+  if (again && !ask) return "restart"; // the right folder, but the browser didn't start the new one
   let v; try { v = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text()).version; }
   catch { await helperFolder.set(null); return "folder"; } // moved or deleted
   if (v !== HELPER_LATEST) await saveHelper(dir);
@@ -114,6 +134,7 @@ async function updateHelper(ask) {
   location.reload();
   return "";
 }
+const helperComingBack = (restarting()?.n ?? 9) < 4;
 // After that restart: the new helper can take a moment to be back, so the page looks again a few times.
 if (restarting()) {
   const r = restarting();
@@ -121,9 +142,8 @@ if (restarting()) {
   else if (r.n < 4) { sessionStorage.setItem(helperRestart, JSON.stringify({ ...r, n: r.n + 1 })); setTimeout(() => location.reload(), 1200); }
   else if (!helperInstalled()) sessionStorage.removeItem(helperRestart);
 }
-const helperComingBack = () => (restarting()?.n || 9) <= 4;
 // By itself, when Chrome lets it. What it needs from you otherwise ("folder", "allow", "no").
-const helperNeeds = helperOutdated() && !inApp() && window.top === window && !helperComingBack() ? updateHelper(false).catch(() => "no") : Promise.resolve(helperComingBack() ? "" : "no");
+const helperNeeds = helperOutdated() && !inApp() && window.top === window && !helperComingBack ? updateHelper(false).catch(() => "no") : Promise.resolve(helperComingBack ? "" : "no");
 
 // One small line, only when the update needs you. Closing it hides it until the next helper version.
 const helperUpdateKey = "unitex.helperUpdate.dismissed";
@@ -140,6 +160,7 @@ function helperUpdateBanner() {
     a.textContent = need === "folder" ? "Choose the folder" : "Update";
     t.textContent = inApp() ? "A new version of the Unitex app is ready."
       : need === "allow" ? `Unitex Helper ${HELPER_LATEST}: press Update and pick "Allow on every visit". After that it updates by itself.`
+      : need === "restart" ? `Unitex Helper ${HELPER_LATEST} is saved, but your browser still runs ${helperInstalled()}: press ↻ on Unitex Helper on your extensions page, or restart your browser.`
       : need === "folder" ? `Unitex Helper ${HELPER_LATEST}: show Unitex the helper's folder once, so it can update by itself (your extensions page › Unitex Helper › Details › "Loaded from" says where it is).`
       : `Unitex Helper ${HELPER_LATEST} is ready (you have ${helperInstalled()}).`;
   };

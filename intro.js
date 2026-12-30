@@ -188,7 +188,7 @@ async function downloadHelper() {
     if (!get(localStorage, SEEN)) return open("hello");
     if (!ready() && !isIOS && Date.now() - (+get(localStorage, LATER) || 0) > 86400000) open("setup");
   }
-  if (helperComingBack()) return;                               // just updated: the page starts again in a moment
+  if (helperComingBack) return;                               // just updated: the page starts again in a moment
   addEventListener("unitex-app-missing", () => open("closed"));
   addEventListener("hashchange", () => { if (LINKS[location.hash]) fromLink(); });
   if (!helperInstalled() && window.unitexApp?.ready) window.unitexApp.ready.then(i => { if (!i) begin(); }); // sent here by the app: it's being looked for
