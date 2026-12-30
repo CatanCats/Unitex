@@ -1,0 +1,9 @@
+{
+	"name": "unitex-token",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"esbuild": "0.28.2",
+		"esbuild-plugins-node-modules-polyfill": "1.8.3"
+	}
+}

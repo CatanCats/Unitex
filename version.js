@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.25.6";
+const HELPER_LATEST = "1.25.7";
 const HELPER_CHANGES = {
+  "1.25.7": "Videos: YouTube should no longer stop them after about a minute.",
   "1.25.6": "Videos: talks to YouTube under your browser's own name again.",
   "1.25.4": "Leaves out a tiny Music file that Microsoft Defender mistook for malware.",
   "1.25.3": "Games: reads Poki, Y8, Kongregate, Playgama and more.",

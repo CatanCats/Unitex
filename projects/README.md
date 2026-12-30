@@ -23,9 +23,11 @@ Each is marked "Unitex" in the code.
   `homeSections.ts`: "Popular" also works with YouTube (more of the last video search in Unitex, else trending) and is on.
 - `src/routes/(app)/+layout.svelte`: inside Unitex, Up next and Settings are in the side bar (Unitex's search bar is the
   top bar), and there's no donation banner.
-- Playing: YouTube's puzzle for the playback token is solved in the page itself, with the server's code
-  (`src/lib/web/youtube/minter.ts`; Materialious's website asks its server, `/api/poToken`). The page, YouTube.js and the
-  helper's requests all go by the browser's own name: a token made under another name stops working after a minute.
+- Playing: `unitex/` (bundled into `static/unitex-token.js`) runs the server's own code for YouTube's playback token in a
+  browser worker, in a blank jsdom page, used by `src/lib/web/youtube/minter.ts`; Materialious's website asks its server
+  (`/api/poToken`). Don't make it in the page itself: YouTube rejects those after a minute (see `src/lib/android/youtube/minter.ts`).
+  The token is only good with the browser name it was made for (`USER_AGENT` in bgutils-js) on every request: rule 11 in
+  `extension/background.js` and `helperHeaders` in `app/electron/main.js`.
   `src/lib/api/youtubejs/video.ts`, `model.ts`, `src/lib/player/manifestFetch.ts`, `sabr/index.ts`, `Player.svelte`: when
   there's no token, or YouTube has no streams, stops them or sends nothing, ask as its other apps (`manifestOnly`), then
   its own player.
