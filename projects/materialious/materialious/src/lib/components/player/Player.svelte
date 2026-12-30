@@ -1091,10 +1091,14 @@
 				pendingStartTime = startTime;
 				streamingFailureExhausted = false;
 				// Unitex: YouTube can also just send nothing: then play it another way, too.
-				const slow = setTimeout(() => {
-					if (sabrAdapter && !controller.signal.aborted)
-						reportPlaybackError('sabr', new Error('YouTube sent no video'));
-				}, 15_000);
+				// (Sooner for the stream it switched to, since the screen is black meanwhile.)
+				const slow = setTimeout(
+					() => {
+						if (isYTBackend() && !controller.signal.aborted)
+							reportPlaybackError(currentPlaybackErrorSource(), new Error('YouTube sent no video'));
+					},
+					sabrAdapter ? 15_000 : 6_000
+				);
 				try {
 					await player.load(dashUrl, startTime);
 				} finally {
