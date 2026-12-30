@@ -49,7 +49,7 @@ const helperWhatsNew = () => Object.entries(HELPER_CHANGES).filter(([v]) => vers
 
 // ---------- the helper updating itself ----------
 // Chrome only updates extensions from its store by itself, but it lets a website save files into a folder you picked.
-// install.html saved the helper into one and remembers it, so Unitex writes the new version there and tells the helper
+// The welcome (intro.js) saved the helper into one and remembers it, so Unitex writes the new version there and tells the helper
 // to start again from it. Chrome drops the permission when Unitex is closed, until "Allow on every visit" is picked
 // once, which it only offers after a click (helperUpdateBanner).
 const HELPER_SELF_UPDATES = "1.25.0"; // the first helper that can start itself again
@@ -60,8 +60,8 @@ const helperFolder = {
   async get() { try { const db = await this.db(); return await new Promise(ok => { const r = db.transaction("folder").objectStore("folder").get("dir"); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch { return null; } },
   async set(dir) { const db = await this.db(); await new Promise((ok, no) => { const t = db.transaction("folder", "readwrite"); t.objectStore("folder").put(dir, "dir"); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
 };
-// Saves the newest helper into dir: only the files that changed, and manifest.json last. say(text) shows progress.
-async function saveHelper(dir, say = () => {}) {
+// Saves the newest helper into dir: only the files that changed, and manifest.json last.
+async function saveHelper(dir) {
   const grab = async p => { const r = await fetch("extension/" + p.split("/").map(encodeURIComponent).join("/"), { cache: "no-store" }); if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.blob(); };
   const files = JSON.parse(await (await grab("files.json")).text());
   let had = {}; try { had = JSON.parse(await (await (await dir.getFileHandle("files.json")).getFile()).text()); } catch {}
@@ -71,8 +71,7 @@ async function saveHelper(dir, say = () => {}) {
     const w = await (await d.getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close();
   };
   const todo = Object.keys(files).filter(p => files[p] !== had[p]).sort((a, b) => (a === "manifest.json") - (b === "manifest.json"));
-  let n = 0;
-  const next = todo.filter(p => p !== "manifest.json"), one = async p => { await write(p, await grab(p)); say(`Saving… ${Math.round(++n / todo.length * 100)}%`); };
+  const next = todo.filter(p => p !== "manifest.json"), one = async p => { await write(p, await grab(p)); };
   await Promise.all(Array.from({ length: 8 }, async () => { while (next.length) await one(next.shift()); }));
   if (todo.includes("manifest.json")) await one("manifest.json");
   // Files a newer version no longer has.
@@ -96,7 +95,7 @@ async function pickHelperFolder() {
 // Returns "" when it worked (the page starts again), "folder" or "allow" for what it needs from you, "no" if it can't.
 const helperRestart = "unitex.helperRestart"; // {to, n}: the helper is starting again as version "to"; n page loads so far
 const restarting = () => { try { return JSON.parse(sessionStorage.getItem(helperRestart)); } catch { return null; } };
-async function updateHelper(ask, say) {
+async function updateHelper(ask) {
   if (versionLess(helperInstalled(), HELPER_SELF_UPDATES) || !window.showDirectoryPicker) return "no";
   let dir = await helperFolder.get();
   // It was updated and started again, and still runs the old one: the remembered folder isn't the one it runs from.
@@ -107,7 +106,7 @@ async function updateHelper(ask, say) {
   if (ok !== "granted") return "allow";
   let v; try { v = JSON.parse(await (await (await dir.getFileHandle("manifest.json")).getFile()).text()).version; }
   catch { await helperFolder.set(null); return "folder"; } // moved or deleted
-  if (v !== HELPER_LATEST) await saveHelper(dir, say);
+  if (v !== HELPER_LATEST) await saveHelper(dir);
   sessionStorage.setItem(helperRestart, JSON.stringify({ to: HELPER_LATEST, n: 0 }));
   window.postMessage({ type: "unitex-helper-fetch", id: "reload", reload: true }, location.origin);
   await new Promise(r => setTimeout(r, 1500));
@@ -151,7 +150,7 @@ function helperUpdateBanner() {
     a.onclick = e => {
       if (need === "no") return; // the install page
       e.preventDefault(); a.textContent = "Updating…";
-      updateHelper(true, m => { t.textContent = m; }).then(n => { if (n) { need = n; show(n); } }, err => {
+      updateHelper(true).then(n => { if (n) { need = n; show(n); } }, err => {
         if (err.name === "AbortError") return show(need); // the folder window was closed
         if (/helper/.test(err.message)) { need = "folder"; show(need); t.textContent = `${err.message} ${t.textContent}`; } // the wrong folder
         else { show(need); a.textContent = "Try again"; t.textContent = `Couldn't save Unitex Helper ${HELPER_LATEST} (${err.message || err}).`; }
@@ -168,27 +167,4 @@ function helperUpdateBanner() {
   x.onclick = () => { try { localStorage.setItem(helperUpdateKey, HELPER_LATEST); } catch {} box.hidden = true; };
   box.append(t, a, x);
   return box;
-}
-
-// ---------- the app isn't running ----------
-// Shown instead of Unitex when this browser uses the app and it's closed. The welcome and the set-up are in intro.js.
-function setupScreen() {
-  if (document.getElementById("setup")) return;
-  const mk = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
-  const big = (icon, title, text, href, onclick) => mk("a", { className: "setup-big", href, ...(onclick ? { onclick } : {}) }, mk("span", { className: "setup-icon", ariaHidden: "true", textContent: icon }), mk("b", { textContent: title }), mk("span", { textContent: text }));
-  const wait = () => { const t = setInterval(async () => { if (await window.unitexApp.find()) { clearInterval(t); location.reload(); } }, 2500); };
-  const box = mk("section", { id: "setup", tabIndex: -1, role: "dialog", ariaModal: "true", ariaLabel: "Open the Unitex app" },
-    mk("div", { className: "setup-in" },
-      mk("span", { className: "logo", ariaHidden: "true", textContent: "U" }), mk("h1", { textContent: "Open the Unitex app" }), mk("p", { textContent: "Unitex uses the app on this device, and it isn't running right now." }),
-      mk("div", { className: "setup-row" },
-        big("▶", "Open the app", "This page carries on once it's running.", "unitex://open", wait),
-        big("🧩", "Use the extension instead", "Chrome, Edge, Brave, Opera and Vivaldi.", "install.html#extension", () => window.unitexApp.forget())),
-      mk("button", { type: "button", className: "setup-skip", textContent: "Continue anyway", onclick() { try { sessionStorage.setItem("unitex.app.skip", "1"); } catch {} location.reload(); } })));
-  document.documentElement.classList.add("setup-on");
-  document.body.append(box);
-  box.focus({ preventScroll: true });
-}
-if (document.documentElement.hasAttribute("data-setup") && window.top === window && !isIOS) {
-  addEventListener("unitex-app-missing", setupScreen);
-  if (window.unitexApp?.running === false) setupScreen();
 }
