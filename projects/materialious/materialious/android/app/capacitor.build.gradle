@@ -7,12 +7,23 @@ android {
   }
 }
 
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
 apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
+
 dependencies {
+    implementation project(':capacitor-cordova-android')
+    implementation project(':capacitor-cordova-android-plugins')
     implementation project(':aparajita-capacitor-secure-storage')
     implementation project(':capacitor-app')
     implementation project(':capacitor-browser')
+    implementation project(':capacitor-camera')
     implementation project(':capacitor-clipboard')
+    implementation project(':capacitor-filesystem')
     implementation project(':capacitor-haptics')
     implementation project(':capacitor-network')
     implementation project(':capacitor-screen-orientation')

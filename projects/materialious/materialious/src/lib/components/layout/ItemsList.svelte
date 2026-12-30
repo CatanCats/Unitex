@@ -1,19 +1,21 @@
 <script lang="ts">
+	import BulkToggle from '#lib/components/BulkToggle.svelte';
 	import {
 		feedLastItemId,
 		filterContentListStore,
 		filterContentUrlAutoUpdateStore
 	} from '#lib/store';
 	import ContentColumn from '#lib/components/layout/ContentColumn.svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Thumbnail from '#lib/components/thumbnail/VideoThumbnail.svelte';
+	import { cardOf, focusCard, moveBetweenCards, restoreLastItem } from '#lib/cardFocus';
+	import { _ } from '#lib/i18n/index';
 	import { extractUniqueId, type FeedItems } from '#lib/feed';
-	import { isAndroidTv, isMobile, keyCodeMap, timeout } from '#lib/utils';
+	import { isAndroidTv, isMobile } from '#lib/utils';
 	import ChannelThumbnail from '#lib/components/thumbnail/ChannelThumbnail.svelte';
 	import PlaylistThumbnail from '#lib/components/thumbnail/PlaylistThumbnail.svelte';
 	import HashtagThumbnail from '#lib/components/thumbnail/HashtagThumbnail.svelte';
 	import NoResults from '#lib/components/NoResults.svelte';
-	import { getNextFocus } from '@bbc/tv-lrud-spatial';
 	import { isItemFiltered } from '#lib/filtering/index';
 	import PlaylistManager from '#lib/components/PlaylistManager.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -24,6 +26,16 @@
 		classes?: string;
 		multipleActions?: boolean;
 		showActionButton?: boolean;
+		/** Off for lists inside the player, so they leave the feed's return position alone. */
+		rememberLastItem?: boolean;
+		/** Show the items as one row that scrolls sideways. */
+		row?: boolean;
+		/** Keeps element ids unique when a page has several lists. Must start with `row:`. */
+		idPrefix?: string;
+		/** Ends the list with a link to the rest, for remotes that cannot reach one above it. */
+		moreHref?: string;
+		/** The item that is playing, marked with `aria-current`. */
+		currentItemId?: string;
 	}
 
 	let {
@@ -31,12 +43,27 @@
 		playlistId = '',
 		classes = 'page right active',
 		multipleActions = $bindable(false),
-		showActionButton = true
+		showActionButton = true,
+		rememberLastItem = true,
+		row = false,
+		idPrefix = '',
+		moreHref,
+		currentItemId
 	}: Props = $props();
 
-	let gridElement: HTMLElement;
+	let gridElement: HTMLElement | undefined = $state();
 	let selectedIds = $state(new Set<string>());
 	let visibleItems = $derived(items.filter((item) => !isItemFiltered(item)));
+	let tvItemKeys = $derived.by(() => {
+		if (!isAndroidTv()) return;
+		const occurrences: Record<string, number | undefined> = Object.create(null);
+		return items.map((item) => {
+			const id = extractUniqueId(item);
+			const occurrence = occurrences[id] ?? 0;
+			occurrences[id] = occurrence + 1;
+			return `${id}:${occurrence}`;
+		});
+	});
 	let selectedItems = $derived(
 		visibleItems.filter((item) => selectedIds.has(extractUniqueId(item)))
 	);
@@ -92,39 +119,29 @@
 		finishSelection();
 	}
 
-	const cardOf = (el: Element | null) => el?.closest<HTMLElement>('article.item-select') ?? null;
+	$effect.pre(() => {
+		if (!tvItemKeys) return;
+		const card = cardOf(document.activeElement);
+		if (!card || !gridElement?.contains(card)) return;
+
+		// Moving a keyed card can blur it when the feed is reordered.
+		void tick().then(() => {
+			if (card.isConnected && document.activeElement === document.body) focusCard(card);
+		});
+	});
 
 	function handleKeyDown(event: KeyboardEvent) {
 		const card = cardOf(event.target as Element);
 
-		if (event.key === 'Enter' && card) {
+		// The link to the rest opens by itself.
+		if (event.key === 'Enter' && card && !card.matches('a')) {
 			event.preventDefault();
 			if (multipleActions) toggleSelection(card.id);
 			else handleItemSelect(event, card.id);
 			return;
 		}
 
-		const keyCode = keyCodeMap[event.key];
-		if (!keyCode) return;
-
-		// Move card to card: links/buttons inside a card are not separate stops.
-		const next = cardOf(getNextFocus(card ?? (event.target as Element), keyCode, gridElement));
-
-		if (next && next !== card) {
-			event.preventDefault();
-			next.focus({ preventScroll: true });
-			next.scrollIntoView({ block: 'center', inline: 'nearest' });
-			return;
-		}
-
-		// Left edge of the grid: go to the side menu (native spatial nav loses focus here).
-		const menuItem =
-			document.querySelector<HTMLElement>('#left-nav a.active') ??
-			document.querySelector<HTMLElement>('#left-nav a');
-		if (!next && keyCode === 37 && isAndroidTv() && menuItem) {
-			event.preventDefault();
-			menuItem.focus();
-		}
+		moveBetweenCards(event, gridElement);
 	}
 
 	// Focus arriving from outside (native spatial nav) can land on a link inside a card.
@@ -145,33 +162,13 @@
 	}
 
 	function handleItemSelect(event: Event, uniqueItemId: string) {
-		feedLastItemId.set(uniqueItemId);
+		if (rememberLastItem) feedLastItemId.set(uniqueItemId);
 
 		if (event instanceof KeyboardEvent && event.key === 'Enter') goToItem(uniqueItemId);
 	}
 
-	onMount(async () => {
-		if ($feedLastItemId) {
-			const element = document.getElementById($feedLastItemId);
-
-			if (element) {
-				await timeout(100);
-
-				element.scrollIntoView({
-					behavior: 'instant',
-					block: 'start',
-					inline: 'nearest'
-				});
-
-				await timeout(0);
-				const focusable = element.querySelector('a, button, [tabindex]');
-				if (focusable instanceof HTMLElement) {
-					focusable.focus();
-				}
-			}
-
-			feedLastItemId.set(undefined);
-		}
+	onMount(() => {
+		if (rememberLastItem) void restoreLastItem(gridElement, idPrefix);
 	});
 </script>
 
@@ -180,17 +177,11 @@
 	onfocusin={handleFocusIn}
 	class={classes}
 	class:item-container={!isMobile() || isAndroidTv()}
+	class:row-container={row}
 >
 	{#if showActionButton && visibleItems.length > 0 && !isAndroidTv()}
-		<div class="bulk-actions right-align">
-			<button
-				class="surface-container-highest"
-				aria-label="Bulk actions"
-				aria-pressed={multipleActions}
-				onclick={() => (multipleActions = !multipleActions)}
-			>
-				<i>checklist</i><span class="m l">Bulk actions</span>
-			</button>
+		<div class="bulk-actions right-align compact-actions">
+			<BulkToggle bind:active={multipleActions} />
 		</div>
 	{/if}
 	{#if multipleActions}
@@ -238,20 +229,28 @@
 	{#if items.length === 0}
 		<NoResults />
 	{/if}
-	<div class="grid" bind:this={gridElement} role="navigation" tabindex="-1">
+	<div
+		class:grid={!row}
+		class:item-row={row}
+		data-item-list
+		bind:this={gridElement}
+		role="navigation"
+		tabindex="-1"
+	>
 		{#key $filterContentListStore?.length}
-			{#each items as item, index (index)}
+			{#each items as item, index (tvItemKeys?.[index] ?? index)}
 				{#if !isItemFiltered(item)}
 					{@const uniqueItemId = extractUniqueId(item)}
-					<ContentColumn>
+					{#snippet card()}
 						<article
 							onclick={(event) => {
 								if (multipleActions) {
 									event.preventDefault();
 									toggleSelection(uniqueItemId);
-								} else handleItemSelect(event, uniqueItemId);
+								} else handleItemSelect(event, idPrefix + uniqueItemId);
 							}}
-							id={uniqueItemId}
+							id={idPrefix + uniqueItemId}
+							aria-current={uniqueItemId === currentItemId ? 'true' : undefined}
 							class="no-padding item-select border"
 							class:bulk-selection={multipleActions}
 							class:selected={multipleActions && selectedIds.has(uniqueItemId)}
@@ -260,7 +259,7 @@
 						>
 							{#if item.type === 'video' || item.type === 'shortVideo' || item.type === 'stream' || item.type === 'historyVideo'}
 								{#key item.videoId}
-									<Thumbnail video={item} {playlistId} />
+									<Thumbnail video={item} {playlistId} showAvatar={!row} />
 								{/key}
 							{:else if item.type === 'channel'}
 								<ChannelThumbnail channel={item} />
@@ -270,16 +269,38 @@
 								<HashtagThumbnail hashtag={item} />
 							{/if}
 						</article>
-					</ContentColumn>
+					{/snippet}
+					{#if row}
+						<div class="row-item" class:tv={isAndroidTv()}>{@render card()}</div>
+					{:else}
+						<ContentColumn>{@render card()}</ContentColumn>
+					{/if}
 				{/if}
 			{/each}
 		{/key}
+		{#if moreHref}
+			{#snippet more()}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a class="item-select more surface-container-highest" href={moreHref}>
+					<span>{$_('home.seeAll')}</span><i>chevron_right</i>
+				</a>
+			{/snippet}
+			{#if row}
+				<div class="row-item" class:tv={isAndroidTv()}>{@render more()}</div>
+			{:else}
+				<ContentColumn>{@render more()}</ContentColumn>
+			{/if}
+		{/if}
 	</div>
 </div>
 
 <style>
 	.item-container {
 		padding: 0 1em;
+	}
+
+	.item-container.row-container {
+		padding: 0;
 	}
 
 	.item-select {
@@ -345,6 +366,53 @@
 		outline: 1px solid var(--primary) !important;
 	}
 
+	/* The padding leaves room for the focused card, which grows. */
+	.item-row {
+		display: flex;
+		gap: 1rem;
+		overflow-x: auto;
+		padding: 0.75rem 1rem;
+		scroll-padding: 1rem;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+
+	.row-item {
+		flex: 0 0 clamp(15rem, 19%, 20rem);
+		min-width: 0;
+	}
+
+	.row-item.tv {
+		flex-basis: clamp(15rem, 24%, 22rem);
+	}
+
+	/* Keeps the menu button inside narrow cards when the details are long. */
+	.row-item :global(.author-details nav > div) {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.row-item :global(.video-title .bold) {
+		/* Rounded corners would cut into the first and last letters. */
+		border-radius: 0 !important;
+		display: -webkit-box;
+		overflow: hidden;
+		line-height: 1.3;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+
+	.more {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		min-height: 8rem;
+		border-radius: var(--border-radius);
+	}
+
+	.item-row:focus,
 	.grid:focus {
 		outline: none !important;
 		box-shadow: none !important;

@@ -4,7 +4,7 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 
 | Area | Project | License | Upstream | How it runs in Unitex |
 |---|---|---|---|---|
-| Videos | [Materialious](https://github.com/Materialious/Materialious) | AGPL-3.0 | `fc245b1` | Built as static files into `youtube/`. Unitex Helper is its "companion" (`window.materialiousCompanionFetch`, set by `bridge.js`), so it runs YouTube itself with its "YouTube" backend. |
+| Videos | [Materialious](https://github.com/Materialious/Materialious) | AGPL-3.0 | `ccfcce7` (1.19.21) | Built as static files into `youtube/`. Unitex Helper is its "companion" (`window.materialiousCompanionFetch`, set by `bridge.js`), so it runs YouTube itself with its "YouTube" backend. |
 | Music | [Beatbump](https://github.com/giwty/Beatbump) | AGPL-3.0 | `e0090ab` | Inside Unitex Helper: its published front end (copied from its official image `ghcr.io/giwty/beatbump`, `app/build`) at the extension's root, and its Go server compiled to WebAssembly by `beatbump-helper/`. `extension/unitex-music.js` sends its `/api/v1` calls to that server; its two inline scripts are moved word for word into `beatbump-theme.js` and `beatbump-start.js`. |
 | AI | [NextChat](https://github.com/ChatGPTNextWeb/NextChat) | MIT | `1d3dc33` | Its own static export (`yarn export`) in `ai/`; it calls AI providers straight from the browser with your own key. |
 | Shopping (Products, Houses, Cars, Second-hand), Books, Recipes, Events, Movies & TV | [Vendure Angular Storefront](https://github.com/vendurehq/storefront-angular-starter) | MIT | `45b2f4e` | Built with a `unitex` configuration into `shop/` (plain browser files). Vendure's Shop API (its own `schema.graphql`) is answered in the browser from Unitex's product finder: stores are its collections, Store/Condition are its filters, the cart is kept in the browser, and each product links to its store. Books use the same shop, filled from Unitex's book search. With no search, the shop's home shows recommended shelves (recent searches plus each area's shelves) as collections, and the area's categories sit under a Categories menu; picking one searches Unitex. Items without a picture get an emoji cover. The area's sections (Products, Houses…; Books, Free to read…) are the first links of the shop's menu and open that section in Unitex. The cart is Unitex's Saved list (Add to cart reads ♡ Save; the cart button opens Saved). Inside Unitex its Sign In bar and footer are hidden (bridge.js). |
@@ -15,10 +15,20 @@ These are the real projects, copied in as they are upstream. Unitex doesn't rewr
 
 ## Changes made to Materialious
 
-- `materialious/vite.config.ts`: `paths: { base: process.env.BASE_PATH ?? '' }`, so it can be served under `/Unitex/youtube`.
+Each is marked "Unitex" in the code.
 
-That's the only change. `scripts/build-projects.sh` builds it with Materialious's own settings
-(`PUBLIC_DEFAULT_SETTINGS={"backendInUse":"yt"}`) and adds `<script src="/Unitex/bridge.js">` to the built `index.html`.
+- `vite.config.ts`: `base` from `BASE_PATH`, so it can be served under `/Unitex/youtube`; no service worker then.
+- `src/routes/(app)/+page.svelte` (home): a place for Unitex's area tiles under the big videos (`bridge.js` fills it), and
+  with nothing half-watched the big videos are the first popular ones. `src/lib/api/index.ts`, `backend.ts` and
+  `homeSections.ts`: "Popular" also works with YouTube (more of the last video search in Unitex, else trending) and is on.
+- `src/routes/(app)/+layout.svelte`: inside Unitex, Up next and Settings are in the side bar (Unitex's search bar is the
+  top bar), and there's no donation banner.
+- `src/lib/api/youtubejs/video.ts`, `model.ts`, `src/lib/player/manifestFetch.ts`, `sabr/index.ts`, `Player.svelte`: when
+  YouTube's web answer has no streams, ask as its other apps (`manifestOnly`).
+
+`scripts/build-projects.sh` builds it with Materialious's own settings (`PUBLIC_DEFAULT_SETTINGS={"backendInUse":"yt"}`)
+and adds `<script src="/Unitex/bridge.js">` to the built `index.html`. To update it: replace the folder with the new version
+and put these changes back on top.
 
 ## Changes made to Beatbump (so its server builds for WebAssembly, inside Unitex Helper)
 

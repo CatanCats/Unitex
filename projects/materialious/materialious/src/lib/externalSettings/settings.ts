@@ -12,6 +12,7 @@ import {
 	interfaceAutoExpandDesc,
 	interfaceHideShorts,
 	interfaceDefaultPage,
+	homeSectionsStore,
 	interfaceDisplayThumbnailAvatars,
 	interfaceForceCase,
 	interfaceRegionStore,
@@ -19,7 +20,11 @@ import {
 	playerAlwaysLoopStore,
 	playerAutoPlayStore,
 	playerAutoplayNextByDefaultStore,
+	autoSleepEnabledStore,
+	autoSleepVideosStore,
+	autoSleepMinutesStore,
 	playerDefaultLanguage,
+	playerDefaultSubtitleLanguage,
 	playerDefaultQualityStore,
 	playerProxyVideosStore,
 	playerSavePlaybackPositionStore,
@@ -45,7 +50,6 @@ import {
 	engineMaxConcurrentChannelsStore,
 	engineCooldownYTStore,
 	engineCullYTStore,
-	interfaceAllowInsecureRequests,
 	interfaceCustomTitleBar,
 	interfaceAndroidUseNativeShare,
 	playerAndroidPauseOnNetworkChange,
@@ -59,6 +63,9 @@ import {
 	interfaceSearchHistoryEnabled,
 	playerPreferredVolumeStore,
 	watchHistoryEnabledStore,
+	invidiousHistoryEnabledStore,
+	subscriptionTargetStore,
+	localFeedSourceStore,
 	filterContentUrlStore,
 	filterContentUrlAutoUpdateStore,
 	interfaceAdvancedThemingStore,
@@ -67,6 +74,8 @@ import {
 	interfaceMobileBackButtonStore,
 	subtitleSettings
 } from '#lib/store';
+import { feedSources, subscriptionTargets } from '#lib/accountProviders';
+import { homeSectionLayouts, MAX_GRID_ROWS } from '#lib/homeSections';
 import { isOwnBackend } from '#lib/shared/index';
 import { SUPPORTED_THEME_KEYS } from '#lib/shared/theme';
 
@@ -97,6 +106,10 @@ export const zThemeColors = z.record(
 	}),
 	z.string().regex(/^#?([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/)
 );
+export const zThemeVariants = z
+	.strictObject({ light: zThemeColors.optional(), dark: zThemeColors.optional() })
+	.refine((variants) => variants.light || variants.dark);
+export const zDarkMode = z.union([z.enum(['auto']).transform(() => null), z.null(), zBoolean]);
 export const zSubtitles = z.object({
 	fontSize: z.number(),
 	color: z.string().regex(/^#?([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/),
@@ -110,6 +123,18 @@ export const zSubtitles = z.object({
 	backgroundOpacity: z.number().min(0).max(1).optional().default(0.8)
 });
 
+export const zHomeSections = z
+	.array(
+		z.object({
+			id: z.string().max(50),
+			enabled: z.boolean(),
+			layout: z.enum(homeSectionLayouts).optional(),
+			maxRows: z.number().int().min(1).max(MAX_GRID_ROWS).optional()
+		})
+	)
+	.max(50)
+	.nullable();
+
 export const persistedStores: PersistedStore<any>[] = [
 	{
 		name: 'returnYTDislikesInstance',
@@ -119,7 +144,8 @@ export const persistedStores: PersistedStore<any>[] = [
 	{
 		name: 'darkMode',
 		store: darkModeStore,
-		schema: zBoolean
+		schema: zDarkMode,
+		serialize: (isDark: boolean | null) => (isDark === null ? 'auto' : String(isDark))
 	},
 	{
 		name: 'themeColor',
@@ -160,6 +186,21 @@ export const persistedStores: PersistedStore<any>[] = [
 		name: 'autoplayNextByDefault',
 		store: playerAutoplayNextByDefaultStore,
 		schema: zBoolean
+	},
+	{
+		name: 'autoSleepEnabled',
+		store: autoSleepEnabledStore,
+		schema: zBoolean
+	},
+	{
+		name: 'autoSleepVideos',
+		store: autoSleepVideosStore,
+		schema: zNumber.int().min(0)
+	},
+	{
+		name: 'autoSleepMinutes',
+		store: autoSleepMinutesStore,
+		schema: zNumber.min(0)
 	},
 	{
 		name: 'returnYtDislikes',
@@ -257,9 +298,20 @@ export const persistedStores: PersistedStore<any>[] = [
 		schema: zString
 	},
 	{
+		name: 'defaultSubtitleLanguage',
+		store: playerDefaultSubtitleLanguage,
+		schema: zString
+	},
+	{
 		name: 'defaultPage',
 		store: interfaceDefaultPage,
 		schema: zString
+	},
+	{
+		name: 'homeSections',
+		store: homeSectionsStore,
+		schema: zHomeSections,
+		serialize: JSON.stringify
 	},
 	{
 		name: 'defaultQuality',
@@ -309,6 +361,21 @@ export const persistedStores: PersistedStore<any>[] = [
 		schema: zBoolean
 	},
 	{
+		name: 'invidiousHistoryEnabled',
+		store: invidiousHistoryEnabledStore,
+		schema: zBoolean
+	},
+	{
+		name: 'subscriptionTarget',
+		store: subscriptionTargetStore,
+		schema: z.enum(subscriptionTargets)
+	},
+	{
+		name: 'localFeedSource',
+		store: localFeedSourceStore,
+		schema: z.enum(feedSources)
+	},
+	{
 		name: 'filterContentUrl',
 		store: filterContentUrlStore,
 		schema: zString
@@ -321,7 +388,7 @@ export const persistedStores: PersistedStore<any>[] = [
 	{
 		name: 'advancedTheming',
 		store: interfaceAdvancedThemingStore,
-		schema: zThemeColors,
+		schema: z.union([zThemeVariants, zThemeColors]),
 		serialize: JSON.stringify
 	},
 	{
@@ -379,7 +446,8 @@ function registerBackendStores() {
 	persistedStores.push({
 		name: 'engineFallbacks',
 		store: engineFallbacksStore,
-		schema: zArray
+		schema: zArray,
+		serialize: JSON.stringify
 	});
 	persistedStores.push({
 		name: 'engineMaxConcurrentChannels',
@@ -397,15 +465,9 @@ function registerBackendStores() {
 		schema: zNumber
 	});
 	persistedStores.push({
-		name: 'allowInsecureRequests',
-		store: interfaceAllowInsecureRequests,
-		schema: zString,
-		excludeFromBookmarklet: true
-	});
-	persistedStores.push({
 		name: 'androidUseNativeShare',
 		store: interfaceAndroidUseNativeShare,
-		schema: zString,
+		schema: zBoolean,
 		excludeFromBookmarklet: true
 	});
 	persistedStores.push({

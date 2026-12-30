@@ -5,12 +5,14 @@ import {
 	getPlaylistBackend,
 	isMaterialiousPlaylist,
 	postPersonalPlaylistBackend,
+	renamePersonalPlaylistBackend,
 	removePlaylistVideoBackend
 } from './backend/playlist';
 import { getVideoYTjs, getVideoPageYTjs, continueVideoPlayerYTjs } from '#lib/api/youtubejs/video';
 import { get } from 'svelte/store';
 import {
 	invidiousAuthStore,
+	invidiousHistoryEnabledStore,
 	personalPlaylistsCacheStore,
 	playlistCacheStore,
 	playerYouTubeEmbedFallback,
@@ -22,6 +24,7 @@ import type {
 	Comments,
 	Feed,
 	PlaylistPage,
+	PlaylistPageVideo,
 	ResolvedUrl,
 	SearchSuggestion,
 	Subscription,
@@ -36,7 +39,15 @@ import type {
 } from './model';
 import { commentsSetDefaults, searchSetDefaults, useEngineFallback } from './misc';
 import { getSearchYTjs } from './youtubejs/search';
-import { isMaterialiousAccountActive, isUnrestrictedPlatform, isYTBackend } from '#lib/backend';
+import {
+	getSubscriptionAccounts,
+	getSubscriptionProvider,
+	isInvidiousAccountActive,
+	isMaterialiousAccountActive,
+	isUnrestrictedPlatform,
+	isYTBackend
+} from '#lib/backend';
+import type { SubscriptionProvider } from '#lib/accountProviders';
 import { getSearchSuggestionsYTjs } from './youtubejs/searchSuggestions';
 import { getResolveUrlYTjs } from './youtubejs/misc';
 import { getCommentsYTjs } from './youtubejs/comments';
@@ -44,9 +55,11 @@ import { getChannelContentYTjs, getChannelYTjs } from './youtubejs/channel';
 import {
 	amSubscribedYTjs,
 	deleteUnsubscribeYTjs,
+	fetchSubscribedChannel,
 	getFeedYTjs,
 	getSubscriptionsYTjs,
-	postSubscribeYTjs
+	postSubscribeYTjs,
+	removeChannelFromFeed
 } from './youtubejs/subscriptions';
 import { getPlaylistYTjs } from './youtubejs/playlist';
 import {
@@ -57,6 +70,8 @@ import {
 	startWebDownload
 } from './youtubejs/download';
 import type { AvailableFormats, DownloadResult, DownloadSelection } from './youtubejs/download';
+import { getDownloadFormatsAndroid, startAndroidDownload } from '#lib/android/download';
+import { Capacitor } from '@capacitor/core';
 import {
 	getCompanionFormats,
 	isCompanionAvailable,
@@ -91,9 +106,11 @@ import { postHistoryInvidious } from './invidious/history';
 import {
 	addPlaylistVideoInvidious,
 	deletePersonalPlaylistInvidious,
+	findPlaylistVideoEntriesInvidious,
 	getPersonalPlaylistsInvidious,
 	getPlaylistInvidious,
 	postPersonalPlaylistInvidious,
+	renamePersonalPlaylistInvidious,
 	removePlaylistVideoInvidious
 } from './invidious/playlist';
 import {
@@ -104,15 +121,36 @@ import {
 	saveWatchHistoryBackend,
 	updateWatchHistoryBackend
 } from './backend/history';
+import {
+	addPlaylistVideoLocal,
+	deletePersonalPlaylistLocal,
+	getPersonalPlaylistsLocal,
+	getPlaylistLocal,
+	isLocalPlaylist,
+	postPersonalPlaylistLocal,
+	renamePersonalPlaylistLocal,
+	removePlaylistVideoLocal
+} from './local/playlist';
 import { localDb } from '#lib/dexie';
 import { getBestThumbnail } from '#lib/images';
 import type { ThumbnailVideo } from '#lib/thumbnail';
 import { backendFetch } from './backend/request';
+import { historyOffset, isUnfinished } from '../watchProgress';
+
+/** Unitex: what was last searched for in its Videos area. */
+export function lastUnitexSearch(): string {
+	try {
+		return String(JSON.parse(localStorage.getItem('unitex.area.videos') ?? '[]')[0] ?? '');
+	} catch {
+		return '';
+	}
+}
 
 export async function getPopular(fetchOptions?: RequestInit): Promise<Video[]> {
-	// Doesn't exist in YTjs.
+	// Doesn't exist in YTjs. Unitex: more of the last video search made in Unitex, else trending videos.
 	if (isYTBackend()) {
-		return [];
+		const results = await getSearchYTjs(lastUnitexSearch() || 'trending', { type: 'video' });
+		return results.filter((item) => 'videoId' in item) as Video[];
 	}
 
 	return getPopularInvidious(fetchOptions);
@@ -260,7 +298,7 @@ export async function getFeed(
 	page: number,
 	fetchOptions: RequestInit = {}
 ): Promise<Feed> {
-	if (isYTBackend()) {
+	if (getSubscriptionProvider() !== 'invidious') {
 		return getFeedYTjs(maxResults, page);
 	}
 
@@ -275,69 +313,109 @@ export async function notificationsMarkAsRead(fetchOptions: RequestInit = {}) {
 }
 
 export async function getSubscriptions(fetchOptions: RequestInit = {}): Promise<Subscription[]> {
-	if (isYTBackend()) {
-		if (isMaterialiousAccountActive()) {
+	return getSubscriptionsFrom(getSubscriptionProvider(), fetchOptions);
+}
+
+export async function getSubscriptionsFrom(
+	provider: SubscriptionProvider,
+	fetchOptions: RequestInit = {}
+): Promise<Subscription[]> {
+	switch (provider) {
+		case 'invidious':
+			return getSubscriptionsInvidious(fetchOptions);
+		case 'materialious':
 			return (await getSubscriptionsBackend()).map((sub) => {
 				return {
 					author: sub.channelName,
 					authorId: sub.channelId
 				};
 			});
-		}
-
-		return getSubscriptionsYTjs();
+		case 'local':
+			return getSubscriptionsYTjs();
 	}
-
-	return getSubscriptionsInvidious(fetchOptions);
 }
 
 export async function amSubscribed(
 	authorId: string,
 	fetchOptions: RequestInit = {}
 ): Promise<boolean> {
-	if (isYTBackend()) {
-		if (isMaterialiousAccountActive()) {
+	switch (getSubscriptionProvider()) {
+		case 'invidious':
+			return amSubscribedInvidious(authorId, fetchOptions);
+		case 'materialious':
 			return amSubscribedBackend(authorId);
-		}
-
-		return amSubscribedYTjs(authorId);
+		case 'local':
+			return amSubscribedYTjs(authorId);
 	}
-
-	return amSubscribedInvidious(authorId, fetchOptions);
 }
 
+export async function subscribeOn(
+	provider: SubscriptionProvider,
+	authorId: string,
+	authorName: string | undefined = undefined,
+	fetchOptions: RequestInit = {}
+): Promise<void> {
+	if (provider === 'invidious') return postSubscribeInvidious(authorId, fetchOptions);
+
+	const name = authorName || (await getChannel(authorId, fetchOptions)).author;
+	if (provider === 'materialious') return postSubscribeBackend(authorId, name);
+	return postSubscribeYTjs(authorId, name);
+}
+
+/** Runs on every mirror and returns the ones that failed. */
+async function updateMirrors(
+	mirrors: SubscriptionProvider[],
+	update: (provider: SubscriptionProvider) => Promise<void>
+): Promise<SubscriptionProvider[]> {
+	const results = await Promise.allSettled(mirrors.map(update));
+	return mirrors.filter((provider, index) => {
+		const result = results[index];
+		if (result.status === 'fulfilled') return false;
+		console.error(`Failed to update subscriptions on ${provider}`, result.reason);
+		return true;
+	});
+}
+
+/** Throws if the main account fails. Returns any other accounts that couldn't be updated. */
 export async function postSubscribe(
 	authorId: string,
 	authorName: string | undefined = undefined,
 	fetchOptions: RequestInit = {}
-) {
-	if (isYTBackend()) {
-		if (isMaterialiousAccountActive()) {
-			return postSubscribeBackend(authorId, authorName);
-		}
+): Promise<SubscriptionProvider[]> {
+	const { main, mirrors } = getSubscriptionAccounts();
+	await subscribeOn(main, authorId, authorName, fetchOptions);
+	if (main === 'materialious') fetchSubscribedChannel(authorId);
 
-		return postSubscribeYTjs(authorId, authorName);
-	}
-
-	return postSubscribeInvidious(authorId, fetchOptions);
+	return updateMirrors(mirrors, (provider) =>
+		subscribeOn(provider, authorId, authorName, fetchOptions)
+	);
 }
 
-export async function deleteUnsubscribe(authorId: string, fetchOptions: RequestInit = {}) {
-	if (isYTBackend()) {
-		// deleteUnsubscribeYTjs still should run
-		// as cleans feeds of that channel.
-		if (isMaterialiousAccountActive()) {
-			deleteUnsubscribeBackend(authorId);
-		}
-
+/** Throws if the main account fails. Returns any other accounts that couldn't be updated. */
+export async function deleteUnsubscribe(
+	authorId: string,
+	fetchOptions: RequestInit = {}
+): Promise<SubscriptionProvider[]> {
+	const unsubscribeFrom = async (provider: SubscriptionProvider): Promise<void> => {
+		if (provider === 'invidious') return deleteUnsubscribeInvidious(authorId, fetchOptions);
+		if (provider === 'materialious') return deleteUnsubscribeBackend(authorId);
 		return deleteUnsubscribeYTjs(authorId);
-	}
+	};
 
-	return deleteUnsubscribeInvidious(authorId, fetchOptions);
+	const { main, mirrors } = getSubscriptionAccounts();
+	await unsubscribeFrom(main);
+	if (main === 'materialious') await removeChannelFromFeed(authorId);
+
+	return updateMirrors(mirrors, unsubscribeFrom);
 }
 
 export async function getWatchHistory(
-	options: { page?: number; videoIds?: string[]; fetchOptions?: RequestInit } = {
+	options: {
+		page?: number;
+		videoIds?: string[];
+		unfinished?: boolean;
+		fetchOptions?: RequestInit;
+	} = {
 		page: undefined,
 		videoIds: undefined,
 		fetchOptions: undefined
@@ -366,10 +444,11 @@ export async function getWatchHistory(
 		watchHistory = watchHistory.slice(0, cullAfter);
 	}
 
+	if (options.unfinished) watchHistory = watchHistory.filter(isUnfinished);
+
 	const maxResults = 100;
 
-	const page = options.page ?? 1; // default to page 1
-	const start = (page - 1) * maxResults;
+	const start = historyOffset(options.page, maxResults);
 	const end = start + maxResults;
 
 	watchHistory = watchHistory.slice(start, end);
@@ -412,11 +491,14 @@ export async function updateWatchHistory(
 ) {
 	if (!get(watchHistoryEnabledStore)) return;
 
+	if (get(invidiousHistoryEnabledStore) && isInvidiousAccountActive()) {
+		// Progress is saved repeatedly, and the main copy is kept below.
+		postHistoryInvidious(videoId, fetchOptions).catch(() => {});
+	}
+
 	if (isMaterialiousAccountActive()) {
 		return updateWatchHistoryBackend(videoId, progress);
 	}
-
-	if (get(invidiousAuthStore)) postHistoryInvidious(videoId, fetchOptions);
 
 	await localDb.watchHistory.update(videoId, { progress, watched: new Date() });
 }
@@ -451,6 +533,7 @@ export async function getPlaylist(
 	fetchOptions: RequestInit = {}
 ): Promise<PlaylistPage> {
 	if (isMaterialiousPlaylist(playlistId)) return getPlaylistBackend(playlistId, page, fetchOptions);
+	if (isLocalPlaylist(playlistId)) return getPlaylistLocal(playlistId, page);
 	if (isYTBackend() || useEngineFallback('Playlist')) {
 		return await getPlaylistYTjs(playlistId);
 	}
@@ -468,7 +551,6 @@ export function invalidatePersonalPlaylists() {
 
 export async function ensurePersonalPlaylists(): Promise<void> {
 	if (get(personalPlaylistsCacheStore)) return;
-	if (!isMaterialiousAccountActive() && (!get(invidiousAuthStore) || isYTBackend())) return;
 	try {
 		await getPersonalPlaylists({ priority: 'low' });
 	} catch {
@@ -484,7 +566,11 @@ export async function getPersonalPlaylists(
 
 	const version = personalPlaylistVersion;
 	const requests: Promise<PlaylistPage[]>[] = [];
-	if (isMaterialiousAccountActive()) requests.push(getPersonalPlaylistsBackend(fetchOptions));
+	requests.push(
+		isMaterialiousAccountActive()
+			? getPersonalPlaylistsBackend(fetchOptions)
+			: getPersonalPlaylistsLocal()
+	);
 	if (get(invidiousAuthStore) && !isYTBackend()) {
 		requests.push(getPersonalPlaylistsInvidious(fetchOptions));
 	}
@@ -502,20 +588,32 @@ export async function getPersonalPlaylists(
 
 export async function deletePersonalPlaylist(playlistId: string) {
 	if (isMaterialiousPlaylist(playlistId)) await deletePersonalPlaylistBackend(playlistId);
+	else if (isLocalPlaylist(playlistId)) await deletePersonalPlaylistLocal(playlistId);
 	else await deletePersonalPlaylistInvidious(playlistId);
 	invalidatePersonalPlaylists();
 }
+
+export async function renamePersonalPlaylist(playlistId: string, title: string) {
+	if (isMaterialiousPlaylist(playlistId)) await renamePersonalPlaylistBackend(playlistId, title);
+	else if (isLocalPlaylist(playlistId)) await renamePersonalPlaylistLocal(playlistId, title);
+	else await renamePersonalPlaylistInvidious(playlistId, title);
+	invalidatePersonalPlaylists();
+}
+
+export type PlaylistProvider = 'invidious' | 'materialious' | 'local';
 
 export async function postPersonalPlaylist(
 	title: string,
 	privacy: 'public' | 'private' | 'unlisted',
 	fetchOptions: RequestInit = {},
-	provider: 'invidious' | 'materialious' = 'invidious'
+	provider: PlaylistProvider = 'invidious'
 ) {
 	let playlistId: string;
 	if (provider === 'materialious') {
 		if (privacy !== 'private') throw new Error('Materialious playlists are private');
 		playlistId = await postPersonalPlaylistBackend(title, fetchOptions);
+	} else if (provider === 'local') {
+		playlistId = await postPersonalPlaylistLocal(title);
 	} else playlistId = await postPersonalPlaylistInvidious(title, privacy, fetchOptions);
 	invalidatePersonalPlaylists();
 	return playlistId;
@@ -526,24 +624,41 @@ export async function addPlaylistVideo(
 	videoId: string,
 	fetchOptions: RequestInit = {}
 ) {
-	if (isMaterialiousPlaylist(playlistId)) {
+	const local = isLocalPlaylist(playlistId);
+	if (local || isMaterialiousPlaylist(playlistId)) {
 		const video = await getVideo(videoId, false, fetchOptions);
-		await addPlaylistVideoBackend(
-			playlistId,
-			{
-				type: 'video',
-				videoId,
-				title: video.title,
-				author: video.author,
-				authorId: video.authorId,
-				lengthSeconds: video.lengthSeconds,
-				videoThumbnails: video.videoThumbnails,
-				viewCount: video.viewCount
-			},
-			fetchOptions
-		);
+		const entry = {
+			type: 'video' as const,
+			videoId,
+			title: video.title,
+			author: video.author,
+			authorId: video.authorId,
+			lengthSeconds: video.lengthSeconds,
+			videoThumbnails: video.videoThumbnails,
+			viewCount: video.viewCount
+		};
+		if (local) await addPlaylistVideoLocal(playlistId, entry);
+		else await addPlaylistVideoBackend(playlistId, entry, fetchOptions);
 	} else await addPlaylistVideoInvidious(playlistId, videoId, fetchOptions);
 	invalidatePersonalPlaylists();
+}
+
+// Personal playlists from Invidious only embed their first 100 videos, so a
+// video further in is looked up directly before deciding add vs remove.
+export async function findPersonalPlaylistVideoEntries(
+	playlist: PlaylistPage,
+	videoId: string,
+	fetchOptions: RequestInit = {}
+): Promise<PlaylistPageVideo[]> {
+	const entries = playlist.videos.filter((video) => video.videoId === videoId);
+	if (
+		entries.length > 0 ||
+		isMaterialiousPlaylist(playlist.playlistId) ||
+		isLocalPlaylist(playlist.playlistId) ||
+		playlist.videoCount <= playlist.videos.length
+	)
+		return entries;
+	return findPlaylistVideoEntriesInvidious(playlist.playlistId, videoId, fetchOptions);
 }
 
 export async function removePlaylistVideo(
@@ -553,11 +668,20 @@ export async function removePlaylistVideo(
 ) {
 	if (isMaterialiousPlaylist(playlistId))
 		await removePlaylistVideoBackend(playlistId, indexId, fetchOptions);
+	else if (isLocalPlaylist(playlistId)) await removePlaylistVideoLocal(playlistId, indexId);
 	else await removePlaylistVideoInvidious(playlistId, indexId, fetchOptions);
 	invalidatePersonalPlaylists();
 }
 
+function isAndroid(): boolean {
+	return Capacitor.getPlatform() === 'android';
+}
+
 export async function getDownloadFormats(video: VideoPlay): Promise<AvailableFormats> {
+	if (isAndroid()) {
+		return await getDownloadFormatsAndroid(video.videoId);
+	}
+
 	if (isElectron()) {
 		return await getDownloadFormatsElectron(video.videoId);
 	}
@@ -584,7 +708,12 @@ export async function getDownloadFormats(video: VideoPlay): Promise<AvailableFor
 }
 
 export function isDownloadSupported(): boolean {
-	return isElectron() || (isOwnBackend() !== null && !isYTBackend()) || isCompanionAvailable();
+	return (
+		isAndroid() ||
+		isElectron() ||
+		(isOwnBackend() !== null && !isYTBackend()) ||
+		isCompanionAvailable()
+	);
 }
 
 export async function startDownload(
@@ -592,6 +721,10 @@ export async function startDownload(
 	selection: DownloadSelection,
 	onProgress?: (progress: number) => void
 ): Promise<DownloadResult> {
+	if (isAndroid()) {
+		return await startAndroidDownload(video.videoId, selection, onProgress);
+	}
+
 	if (isElectron()) {
 		return await startElectronDownload(video.videoId, selection, onProgress);
 	}

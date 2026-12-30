@@ -1,0 +1,1 @@
+var e=`0123456789ABCDEFGHJKMNPQRSTVWXYZ`;function t(t){let n=crypto.getRandomValues(new Uint8Array(t));return Array.from(n,t=>e[t%32]).join(``)}function n(e){return e.toUpperCase().replace(/[^0-9A-Z]/g,``).replace(/[IL]/g,`1`).replace(/O/g,`0`)}function r(t,n){return t.length===n&&[...t].every(t=>e.includes(t))}export{r as n,n as r,t};

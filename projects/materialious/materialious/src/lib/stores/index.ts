@@ -13,6 +13,7 @@ export {
 	playerTheatreModeByDefaultStore,
 	playerFitScreenByDefaultStore,
 	playerDefaultQualityStore,
+	playerAndroidTvAllowOtherCodecs,
 	playerAutoplayNextByDefaultStore,
 	playerYouTubeJsFallback,
 	playerYouTubeEmbedFallback,
@@ -31,7 +32,11 @@ export {
 	playerPlaylistHistory,
 	playerState,
 	playerLoadingStore,
+	autoSleepEnabledStore,
+	autoSleepVideosStore,
+	autoSleepMinutesStore,
 	sleepTimerStore,
+	sleepTimerActiveStore,
 	playerTheatreModeIsActive,
 	playerIsInWindowFullscreen,
 	playlistSettingsStore,
@@ -55,6 +60,7 @@ export {
 	interfaceAmoledTheme,
 	interfaceDisplayThumbnailAvatars,
 	interfaceDefaultPage,
+	homeSectionsStore,
 	interfaceSearchHistoryEnabled,
 	interfaceAllowInsecureRequests,
 	interfaceCustomTitleBar,
@@ -64,7 +70,8 @@ export {
 	customThemesStore,
 	interfacePreserveTranslation,
 	interfaceMobileBackButtonStore,
-	hideSearchStore
+	hideSearchStore,
+	searchQueryStore
 } from './interface';
 export {
 	invidiousInstanceStore,
@@ -91,13 +98,21 @@ export {
 	disableSettingsSyncStore,
 	configBackendCache
 } from './backend';
-export { watchHistoryEnabledStore } from './misc';
+export {
+	watchHistoryEnabledStore,
+	invidiousHistoryEnabledStore,
+	subscriptionTargetStore,
+	localFeedSourceStore,
+	donateBannerDismissedYearStore
+} from './misc';
 export {
 	sponsorBlockStore,
 	sponsorBlockUrlStore,
 	sponsorBlockCategoriesStore,
 	sponsorBlockDisplayToastStore,
 	sponsorBlockTimelineStore,
+	sponsorBlockSegmentSubmissionsEnabledStore,
+	sponsorBlockUserIDStore,
 	deArrowInstanceStore,
 	deArrowEnabledStore,
 	deArrowTitlesOnly,
@@ -111,6 +126,8 @@ export {
 	feedCacheStore,
 	searchCacheStore,
 	feedLastItemId,
+	subscriptionFeedPagesStore,
+	selectedCategoryStore,
 	playlistCacheStore,
 	channelCacheStore,
 	personalPlaylistsCacheStore

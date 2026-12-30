@@ -5,9 +5,19 @@
 		engineCullYTStore,
 		engineFallbacksStore,
 		engineMaxConcurrentChannelsStore,
-		backendInUseStore
+		backendInUseStore,
+		invidiousAuthStore,
+		invidiousInstanceStore,
+		localFeedSourceStore,
+		rawMasterKeyStore,
+		subscriptionTargetStore
 	} from '#lib/store';
+	import type { FeedSource } from '#lib/accountProviders';
+	import { getSubscriptionProvider } from '#lib/backend';
+	import { refetchLocalFeed } from '#lib/subscriptionAccounts';
+	import Select from '../Select.svelte';
 	import { useEngineFallback, type EngineFallback } from '#lib/api/misc';
+	import { isAndroidTv } from '#lib/platform';
 	import { get } from 'svelte/store';
 
 	const engineFallbacks: EngineFallback[] = [
@@ -20,6 +30,26 @@
 		'Video',
 		'Playlist'
 	];
+	const availableFallbacks = engineFallbacks.filter(
+		(fallback) => fallback !== 'Comments' || !isAndroidTv()
+	);
+
+	// `getSubscriptionProvider` reads stores without tracking them, so name what it depends on.
+	const showFeed = $derived.by(() => {
+		void [
+			$backendInUseStore,
+			$rawMasterKeyStore,
+			$invidiousAuthStore,
+			$invidiousInstanceStore,
+			$subscriptionTargetStore
+		];
+		return getSubscriptionProvider() !== 'invidious';
+	});
+
+	async function changeFeedSource(source: string) {
+		localFeedSourceStore.set(source as FeedSource);
+		await refetchLocalFeed();
+	}
 
 	function enableFallback(event: Event) {
 		if (!event.target) return;
@@ -44,8 +74,20 @@
 	<p>{$_('layout.backendEngine.warning')}</p>
 </article>
 
-{#if $backendInUseStore === 'yt'}
-	<h3>Feed</h3>
+{#if showFeed}
+	<h3>{$_('subscriptionAccounts.feed')}</h3>
+	{#if $backendInUseStore !== 'yt'}
+		<Select
+			label={$_('subscriptionAccounts.feedSource')}
+			defaultValue={$localFeedSourceStore}
+			options={[
+				{ label: $_('subscriptionAccounts.feedInstance'), value: 'invidious' },
+				{ label: $_('subscriptionAccounts.feedYouTube'), value: 'youtube' }
+			]}
+			onChange={changeFeedSource}
+		/>
+		<p>{$_('subscriptionAccounts.feedInfo')}</p>
+	{/if}
 	<div class="field label prefix surface-container-highest">
 		<i>view_stream</i>
 		<input
@@ -84,9 +126,11 @@
 		/>
 		<label for="concurrent">{$_('layout.backendEngine.concurrent')}</label>
 	</div>
-{:else}
+{/if}
+
+{#if $backendInUseStore !== 'yt'}
 	<h3>{$_('layout.backendEngine.fallbacks')}</h3>
-	{#each engineFallbacks as fallback (fallback)}
+	{#each availableFallbacks as fallback (fallback)}
 		<nav class="no-padding">
 			<div class="max">
 				<p>{fallback}</p>

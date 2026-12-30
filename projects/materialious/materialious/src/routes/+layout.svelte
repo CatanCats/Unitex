@@ -1,6 +1,5 @@
 <script lang="ts">
 	import {
-		darkModeStore,
 		interfaceAdvancedThemingStore,
 		interfaceAmoledTheme,
 		interfaceBorderRadiusStore,
@@ -12,33 +11,30 @@
 	import { isAndroidTv } from '#lib/utils';
 	import ui from 'beercss';
 	import { App } from '@capacitor/app';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import '#lib/css/global.css';
 	import 'beercss';
 	import 'material-dynamic-colors';
 
-	import {
-		clearThemeColors,
-		setAmoledTheme,
-		setStatusBarColor,
-		setTheme,
-		setThemeColors
-	} from '#lib/theme/index';
+	import { amoledActiveStore, applyTheme, isDarkStore, setStatusBarColor } from '#lib/theme/index';
 
 	import { pwaInfo } from 'virtual:pwa-info';
 	import { onMount } from 'svelte';
+	import { derived } from 'svelte/store';
 	import { Capacitor } from '@capacitor/core';
 	import colorTheme, { convertToHexColorCode } from '#lib/android/plugins/colorTheme';
 	import { Browser } from '@capacitor/browser';
-	import {
-		bookmarkletLoadFromUrl,
-		loadSettingsFromEnv,
-		syncSettingsToBackend
-	} from '#lib/externalSettings/index';
-	import { configBackend } from '#lib/api/backend/index';
+	import { bookmarkletLoadFromUrl, syncSettingsToBackend } from '#lib/externalSettings/index';
+	import { configBackend, loadTvBackendConfig } from '#lib/api/backend/index';
 	import { configBackendCache } from '#lib/stores/backend';
+	import { isTransferLink, parseTransferInput, transferLinkHost } from '#lib/deviceTransfer/code';
+	import {
+		scannedTransferCode,
+		readTransferCodeFromAddress
+	} from '#lib/deviceTransfer/scannedCode';
 	import { isOwnBackend } from '#lib/shared/index';
+	import { appLaunch } from '#lib/defaultPage';
 	import Update from '#lib/components/settings/Update.svelte';
 	import { isDesktopUpdateBuild, isTvUpdateBuild } from '#lib/updater';
 	import BrowserCompanionRequired from '#lib/components/access/BrowserCompanionRequired.svelte';
@@ -46,6 +42,11 @@
 	let { children } = $props();
 
 	materialiousBackendStore.subscribe(async () => {
+		if (isAndroidTv()) {
+			await loadTvBackendConfig();
+			return;
+		}
+
 		let config;
 		try {
 			config = await configBackend();
@@ -58,37 +59,25 @@
 	});
 
 	themeColorStore.subscribe(async (hex) => {
-		if (!hex || Object.keys($interfaceAdvancedThemingStore).length > 0) return;
+		if (!hex) return;
 		await ui('theme', hex);
+		applyTheme();
 	});
 
-	interfaceAdvancedThemingStore.subscribe(async (colors) => {
-		if (Object.keys(colors).length === 0) {
-			clearThemeColors();
-		} else {
-			setThemeColors(colors);
-		}
-		await setStatusBarColor();
+	derived(
+		[isDarkStore, interfaceAdvancedThemingStore, interfaceAmoledTheme],
+		(values) => values
+	).subscribe(() => {
+		applyTheme();
+		void setStatusBarColor();
 	});
 
 	interfaceBorderRadiusStore.subscribe((radius) => {
 		document.documentElement.style.setProperty('--border-radius', `${radius}rem`);
 	});
 
-	interfaceAmoledTheme.subscribe(async () => {
-		if (Object.keys($interfaceAdvancedThemingStore).length > 0) return;
-
-		setAmoledTheme();
-		await setStatusBarColor();
-	});
-
-	darkModeStore.subscribe(async () => {
-		if (Object.keys($interfaceAdvancedThemingStore).length > 0) return;
-
-		setTheme();
-		setAmoledTheme();
-
-		await setStatusBarColor();
+	amoledActiveStore.subscribe((active) => {
+		document.documentElement.classList.toggle('amoled', active);
 	});
 
 	App.addListener('backButton', async (data) => {
@@ -104,6 +93,13 @@
 
 	App.addListener('appUrlOpen', (data) => {
 		const url = new URL(data.url);
+
+		// Copy data from the device whose QR code was scanned
+		if (url.protocol === 'materialious-auth:' && url.host === transferLinkHost) {
+			scannedTransferCode.set(parseTransferInput(url.hash));
+			if (isAndroidTv()) goto(resolve('/(app)/settings'));
+			return;
+		}
 
 		// Handle youtube deeplinks
 		if (url.protocol !== 'materialious-auth:') {
@@ -146,7 +142,6 @@
 					const colorPalette = await colorTheme.getColorPalette();
 					const colorAsHex = convertToHexColorCode(colorPalette.primary);
 					themeColorStore.set(colorAsHex);
-					await ui('theme', colorAsHex);
 				} catch {
 					// Continue regardless of error
 				}
@@ -163,12 +158,11 @@
 			});
 		}
 
-		await loadSettingsFromEnv();
-		// Should always be loaded after env settings
-		// So user preferences overwrite instance preferences.
+		// The root load already applied the env settings, so user preferences
+		// overwrite instance preferences.
 		bookmarkletLoadFromUrl();
 
-		setThemeColors($interfaceAdvancedThemingStore);
+		applyTheme();
 	});
 
 	let syncToSettingsInitialized = false;
@@ -185,6 +179,27 @@
 			typeof window !== 'undefined' &&
 			!window.materialiousCompanionFetch
 	);
+
+	// A reload or later navigation must not use the code again.
+	function removeTransferCodeFromAddress() {
+		if (isTransferLink(window.location.hash))
+			replaceState(window.location.pathname + window.location.search, {});
+	}
+	afterNavigate(removeTransferCodeFromAddress);
+
+	afterNavigate(({ to }) => {
+		if (to) appLaunch.pageShown(to.url.pathname);
+	});
+
+	// Opening a transfer link in a tab that already shows Materialious only changes the hash.
+	onMount(() => {
+		const onHashChange = () => {
+			readTransferCodeFromAddress();
+			removeTransferCodeFromAddress();
+		};
+		window.addEventListener('hashchange', onHashChange);
+		return () => window.removeEventListener('hashchange', onHashChange);
+	});
 </script>
 
 <svelte:head>

@@ -4,7 +4,6 @@
 	import type { Comments, PlaylistPage } from '#lib/api/model';
 	import Thumbnail from '#lib/components/thumbnail/VideoThumbnail.svelte';
 	import Transcript from '#lib/components/watch/Transcript.svelte';
-	import { getBestThumbnail } from '#lib/images';
 	import { letterCase } from '#lib/letterCasing';
 	import { numberWithCommas } from '#lib/numbers';
 	import {
@@ -23,29 +22,37 @@
 		playlistCacheStore,
 		type PlayerState,
 		filterContentListStore,
+		sleepTimerActiveStore,
 		sleepTimerStore
 	} from '#lib/store';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { Capacitor } from '@capacitor/core';
 	import { Haptics } from '@capacitor/haptics';
 	import { Motion } from '@capacitor/motion';
-	import { _ } from '#lib/i18n/index';
+	import { _, locale } from '#lib/i18n/index';
 	import { get } from 'svelte/store';
 	import Author from '#lib/components/Author.svelte';
 	import Description from '#lib/components/watch/Description.svelte';
 	import LikesDislikes from '#lib/components/watch/LikesDislikes.svelte';
+	import Chapters from '#lib/components/watch/Chapters.svelte';
 	import Comment from '#lib/components/watch/Comment.svelte';
 	import { expandSummery } from '#lib/utils';
 	import { humanizeSeconds, relativeTimestamp } from '#lib/time';
 	import { addToast } from '#lib/components/Toast.svelte';
-	import { getWatchPage } from '#lib/watch';
+	import { getWatchPage, playbackFailureReason } from '#lib/watch';
 	import { page } from '$app/state';
 	import Share from '#lib/components/Share.svelte';
 	import Playlist from '#lib/components/watch/Playlist.svelte';
+	import RecommendedUnavailable from '#lib/components/watch/RecommendedUnavailable.svelte';
 	import PlaylistManager from '#lib/components/PlaylistManager.svelte';
 	import { isItemFiltered } from '#lib/filtering/index';
-	import PageLoading from '#lib/components/PageLoading.svelte';
+	import RecommendedSkeleton from '#lib/components/skeleton/RecommendedSkeleton.svelte';
+	import Skeleton from '#lib/components/skeleton/Skeleton.svelte';
+	import WatchSkeleton from '#lib/components/skeleton/WatchSkeleton.svelte';
+	import ErrorMsg from '#lib/components/ErrorMsg.svelte';
 	import Download from '#lib/components/watch/Download.svelte';
+	import Popup from '#lib/components/popup/Popup.svelte';
+	import PopupItem from '#lib/components/popup/PopupItem.svelte';
 	import SleepTimer from '#lib/components/watch/SleepTimer.svelte';
 	import { sleepTimerShakeToReset, sleepTimerVibrateBeforeEnd } from '#lib/stores/player';
 	import { getPlatform } from '#lib/platform.ts';
@@ -54,8 +61,19 @@
 
 	let playerElement: HTMLMediaElement | undefined = $state();
 	let loaded = $state(false);
+	let loadError = $state<string>();
 
 	let comments: Comments | null = $state(null);
+	let commentsLoading = $state(false);
+	// Late recommendations still replace the unavailable message after this.
+	const recommendedTimeoutMs = 60_000;
+	let recommendedLoading = $state(false);
+	let recommendedTimeout: ReturnType<typeof setTimeout> | undefined;
+
+	function stopRecommendedLoading() {
+		clearTimeout(recommendedTimeout);
+		recommendedLoading = false;
+	}
 	let commentSort: 'top' | 'new' = $state('top');
 	let returnYTDislikes: Promise<any> | null = $state(null);
 
@@ -89,7 +107,8 @@
 	let pauseTimerWarningVibrated = false;
 	let pauseTimerInterval: ReturnType<typeof setInterval> | undefined;
 	let pauseTimeout: ReturnType<typeof setTimeout> | undefined;
-	let pauseTimerDialog: HTMLDialogElement | undefined = $state();
+	let sleepTimer: SleepTimer | undefined = $state();
+	let commentSortPopup: Popup | undefined = $state();
 
 	const pauseTimerActive = $derived(pauseTimerEndsAt > 0);
 	const canSetPauseTimer = $derived(
@@ -207,33 +226,65 @@
 	const playerStream = data.streamed.player;
 	const pageStream = data.streamed.page;
 
-	pageStream?.then((pageResult: any) => {
-		data = pageResult;
-		loaded = true;
-		playerLoadingStore.set(true);
+	// Reserve the player's space straight away so the page doesn't shift once details load.
+	playerLoadingStore.set(true);
 
-		data.streamed.comments?.then((streamedComments: Comments) => {
-			comments = streamedComments;
-		});
+	pageStream
+		?.then((pageResult: any) => {
+			data = pageResult;
+			loaded = true;
 
-		if (hasPremiere()) {
-			premiereTime = relativeTimestamp(data.video.premiereTimestamp as number);
-			premiereUpdateInterval = setInterval(async () => {
-				const refreshed = await getWatchPage(data.video.videoId, page.url);
-				data.video = refreshed.video;
-				data.content = refreshed.content;
+			if (data.streamed.comments) {
+				commentsLoading = true;
+				data.streamed.comments
+					.then((streamedComments: Comments) => {
+						comments = streamedComments;
+					})
+					.catch((error: unknown) => console.warn('Unable to load comments:', error))
+					.finally(() => (commentsLoading = false));
+			}
 
-				if (hasPremiere()) {
-					premiereTime = relativeTimestamp(data.video.premiereTimestamp as number);
-				} else {
-					clearInterval(premiereUpdateInterval);
-					if (playerReady) {
-						playerState.set({ ...$playerState, data: { ...data } });
+			const pageVideoId = data.video?.videoId;
+			if (data.streamed.videoNext) {
+				recommendedLoading = true;
+				recommendedTimeout = setTimeout(stopRecommendedLoading, recommendedTimeoutMs);
+				data.streamed.videoNext
+					.then((videoNext: any) => {
+						// Late /next data from a background retry, merge it in if still on this video.
+						if (!videoNext || data.video?.videoId !== pageVideoId) return;
+						Object.assign(data.video, videoNext.fields);
+						data.content = videoNext.content;
+					})
+					.catch((error: unknown) => console.warn('Unable to load video details:', error))
+					.finally(stopRecommendedLoading);
+			}
+
+			if (hasPremiere()) {
+				premiereTime = relativeTimestamp(data.video.premiereTimestamp as number);
+				premiereUpdateInterval = setInterval(async () => {
+					const refreshed = await getWatchPage(data.video.videoId, page.url);
+					// Keep the countdown through a failed refresh; the next one may work.
+					if (refreshed.video.playbackUnavailable) return;
+					data.video = refreshed.video;
+					data.content = refreshed.content;
+
+					if (hasPremiere()) {
+						premiereTime = relativeTimestamp(data.video.premiereTimestamp as number);
+					} else {
+						clearInterval(premiereUpdateInterval);
+						if (playerReady) {
+							playerState.set({ ...$playerState, data: { ...data } });
+						}
 					}
-				}
-			}, 60000);
-		}
-	});
+				}, 60000);
+			}
+		})
+		.catch((error: any) => {
+			console.error('Failed to load watch page:', error);
+			playerLoadingStore.set(false);
+			// SvelteKit's HttpError keeps its message in the body.
+			if (!loaded) loadError = String(error?.body?.message ?? playbackFailureReason(error));
+		});
 
 	playerStream
 		?.then(async (playerResult: any) => {
@@ -309,6 +360,10 @@
 				}
 			}
 
+			if (data.video) {
+				data.video.playbackFailureReason = playbackFailureReason(error);
+			}
+
 			playerLoadingStore.set(false);
 			playerReady = true;
 
@@ -344,6 +399,7 @@
 		}
 
 		clearPauseTimer();
+		clearTimeout(recommendedTimeout);
 
 		if (premiereUpdateInterval) {
 			clearInterval(premiereUpdateInterval);
@@ -424,6 +480,7 @@
 		pauseTimerRemaining = Math.ceil(remaining);
 		pauseTimerWarningVibrated = warningVibrated;
 		pauseTimerEndsAt = Date.now() + remaining * 1000;
+		sleepTimerActiveStore.set(true);
 
 		pauseTimeout = setTimeout(() => {
 			playerElement?.pause();
@@ -450,6 +507,7 @@
 		clearTimeout(pauseTimeout);
 		clearInterval(pauseTimerInterval);
 		pauseTimerEndsAt = 0;
+		sleepTimerActiveStore.set(false);
 		pauseTimerDuration = 0;
 		pauseTimerRemaining = 0;
 	}
@@ -461,8 +519,10 @@
 	{/if}
 </svelte:head>
 
-{#if !loaded}
-	<PageLoading />
+{#if loadError}
+	<ErrorMsg message={loadError} />
+{:else if !loaded}
+	<WatchSkeleton />
 {:else if !data.video.playbackUnavailable}
 	<div class="grid no-padding">
 		<div
@@ -493,99 +553,88 @@
 				</div>
 				<div class="video-actions">
 					<div class="video-actions-row">
-						{#if $interfaceWatchOnYouTubeButton}
-							<button
-								class="surface-container-highest"
-								onclick={() =>
-									window.open(
-										`https://www.youtube.com/watch?v=${data.video.videoId}`,
-										'_blank',
-										'noopener,noreferrer'
-									)}
-							>
-								<i>open_in_new</i>
-								<div class="tooltip">{$_('player.watchOnYouTube')}</div>
-							</button>
-						{/if}
-						<LikesDislikes video={data.video} {returnYTDislikes} />
+						<div class="video-likes">
+							<LikesDislikes video={data.video} {returnYTDislikes} />
+						</div>
 
-						<button
-							onclick={toggleTheatreMode}
-							class="m l"
-							class:surface-container-highest={!$playerTheatreModeIsActive}
-						>
-							<i>width_wide</i>
-							<div class="tooltip">{$_('player.theatreMode')}</div>
-						</button>
-						{#if canSetPauseTimer || pauseTimerRemaining > 0}
+						<div class="video-buttons">
 							<button
-								onclick={() => pauseTimerDialog?.showModal()}
-								aria-label={$_('player.pauseTimer')}
-								aria-haspopup="dialog"
-								class:primary={pauseTimerRemaining > 0}
-								class:surface-container-highest={pauseTimerRemaining === 0}
+								onclick={toggleTheatreMode}
+								class="m l"
+								class:surface-container-highest={!$playerTheatreModeIsActive}
 							>
-								<i aria-hidden="true">snooze</i>
-								{#if pauseTimerRemaining > 0}
-									<span class="small-text">{humanizeSeconds(pauseTimerRemaining)}</span>
-								{/if}
-								<div class="tooltip">{$_('player.pauseTimer')}</div>
+								<i>width_wide</i>
+								<div class="tooltip">{$_('player.theatreMode')}</div>
 							</button>
-						{/if}
-						<button
-							onclick={() => (
-								(showTranscript = !showTranscript),
-								playerTheatreModeIsActive.set(false)
-							)}
-							class:surface-container-highest={!showTranscript}
-						>
-							<i>description</i>
-							<div class="tooltip">
-								{$_('transcript')}
-							</div>
-						</button>
-						<Share
-							includePromptText={$_('player.share.includeTimestamp')}
-							shares={[
-								{
-									type: 'materialious',
-									path: resolve('/(app)/watch/[slug]', { slug: data.video.videoId }),
-									param: {
-										key: 'time',
-										value: () => Math.round(playerCurrentTime)
+							{#if canSetPauseTimer || pauseTimerRemaining > 0}
+								<button
+									onclick={(event) => sleepTimer?.show(event.currentTarget)}
+									aria-label={$_('player.pauseTimer')}
+									aria-haspopup="dialog"
+									class:primary={pauseTimerRemaining > 0}
+									class:surface-container-highest={pauseTimerRemaining === 0}
+								>
+									<i aria-hidden="true">snooze</i>
+									{#if pauseTimerRemaining > 0}
+										<span class="small-text">{humanizeSeconds(pauseTimerRemaining, $locale)}</span>
+									{/if}
+									<div class="tooltip">{$_('player.pauseTimer')}</div>
+								</button>
+							{/if}
+							<button
+								onclick={() => (
+									(showTranscript = !showTranscript),
+									playerTheatreModeIsActive.set(false)
+								)}
+								class:surface-container-highest={!showTranscript}
+							>
+								<i>description</i>
+								<div class="tooltip">
+									{$_('transcript')}
+								</div>
+							</button>
+							<Share
+								getTimestamp={() => playerElement?.currentTime ?? 0}
+								shares={[
+									{
+										type: 'materialious',
+										path: resolve('/(app)/watch/[slug]', { slug: data.video.videoId })
+									},
+									{
+										type: 'invidious',
+										path: `/watch?v=${data.video.videoId}`
+									},
+									{
+										type: 'invidious redirect',
+										path: `/watch?v=${data.video.videoId}`
+									},
+									{
+										type: 'youtube',
+										path: `/watch?v=${data.video.videoId}`
 									}
-								},
-								{
-									type: 'invidious',
-									path: `/watch?v=${data.video.videoId}`,
-									param: {
-										key: 't',
-										value: () => Math.round(playerCurrentTime)
-									}
-								},
-								{
-									type: 'invidious redirect',
-									path: `/watch?v=${data.video.videoId}`,
-									param: {
-										key: 't',
-										value: () => Math.round(playerCurrentTime)
-									}
-								},
-								{
-									type: 'youtube',
-									path: `/watch?v=${data.video.videoId}`,
-									param: {
-										key: 't',
-										value: () => Math.round(playerCurrentTime)
-									}
-								}
-							]}
-							iconOnly={true}
-							style="margin: 0;"
-						/>
-						<Download video={data.video} />
+								]}
+								iconOnly={true}
+								style="margin: 0;"
+							/>
+							<Download video={data.video} />
 
-						<PlaylistManager mode="toggle" videoId={data.video.videoId} />
+							<PlaylistManager mode="toggle" videoId={data.video.videoId} />
+
+							{#if $interfaceWatchOnYouTubeButton}
+								<button
+									class="surface-container-highest"
+									onclick={() =>
+										window.open(
+											`https://www.youtube.com/watch?v=${data.video.videoId}`,
+											'_blank',
+											'noopener,noreferrer'
+										)}
+								>
+									<i>open_in_new</i>
+									<div class="tooltip">{$_('player.watchOnYouTube')}</div>
+								</button>
+							{/if}
+						</div>
 					</div>
 				</div>
 			</div>
@@ -595,72 +644,14 @@
 			</article>
 
 			{#if data.content.timestamps.length > 0}
-				<article class="border">
-					<details>
-						<summary id="chapter-section" class="bold none">
-							<nav>
-								<div class="max">
-									<p>{$_('player.chapters')}</p>
-								</div>
-							</nav>
-						</summary>
-						<div class="space"></div>
-						<div class="chapter-list" id="chapters">
-							<ul class="list">
-								{#each data.content.timestamps as timestamp (timestamp)}
-									<li>
-										<img
-											class="round large"
-											loading="lazy"
-											src={getBestThumbnail(data.video.videoThumbnails) as string}
-											alt="Thumbnail for current video"
-											role="presentation"
-											onclick={() => {
-												if (playerElement) playerElement.currentTime = timestamp.time;
-											}}
-										/>
-										<div
-											role="presentation"
-											onclick={() => {
-												if (playerElement) playerElement.currentTime = timestamp.time;
-											}}
-											class="max"
-											style="white-space: pre-line; overflow-wrap: break-word;"
-										>
-											<p style="margin: 0;">{timestamp.title}</p>
-											<span
-												class:primary={playerCurrentTime >= timestamp.time &&
-													(playerCurrentTime <= timestamp.endTime || timestamp.endTime === -1)}
-												class="chip no-margin">{timestamp.timePretty}</span
-											>
-										</div>
-										<Share
-											shares={[
-												{
-													type: 'materialious',
-													path: `${resolve('/(app)/watch/[slug]', { slug: data.video.videoId })}?time=${Math.round(timestamp.time)}`
-												},
-												{
-													type: 'invidious',
-													path: `/watch?v=${data.video.videoId}&t=${Math.round(timestamp.time)}`
-												},
-												{
-													type: 'invidious redirect',
-													path: `/watch?v=${data.video.videoId}&t=${Math.round(timestamp.time)}`
-												},
-												{
-													type: 'youtube',
-													path: `/watch?v=${data.video.videoId}&t=${Math.round(timestamp.time)}`
-												}
-											]}
-											iconOnly={true}
-										/>
-									</li>
-								{/each}
-							</ul>
-						</div>
-					</details>
-				</article>
+				<Chapters
+					video={data.video}
+					chapters={data.content.timestamps}
+					currentTime={playerCurrentTime}
+					onSeek={(time) => {
+						if (playerElement) playerElement.currentTime = time;
+					}}
+				/>
 			{/if}
 
 			{#if comments && comments.comments.length > 0}
@@ -674,30 +665,32 @@
 
 						<div class="space"></div>
 
-						<button class="surface-container-highest small" style="margin-bottom: 12px;">
+						<button
+							class="surface-container-highest small"
+							style="margin-bottom: 12px;"
+							aria-haspopup="dialog"
+							onclick={(event) => commentSortPopup?.show(event.currentTarget)}
+						>
 							<i>sort</i>
 							<span
 								>{$_('commentSortBy')}: {commentSort === 'top'
 									? $_('commentSortTop')
 									: $_('commentSortNewest')}</span
 							>
-							<menu class="no-wrap" id="comment-sort" data-ui="#comment-sort">
-								<li
-									role="presentation"
-									data-ui="#comment-sort"
-									onclick={() => reloadComments('top')}
-								>
-									{$_('commentSortTop')}
-								</li>
-								<li
-									role="presentation"
-									data-ui="#comment-sort"
-									onclick={() => reloadComments('new')}
-								>
-									{$_('commentSortNewest')}
-								</li>
-							</menu>
 						</button>
+						<Popup bind:this={commentSortPopup} title={$_('commentSortBy')} width="16rem">
+							{#each [{ sort: 'top', label: $_('commentSortTop') }, { sort: 'new', label: $_('commentSortNewest') }] as const as option (option.sort)}
+								<PopupItem
+									selected={commentSort === option.sort}
+									onclick={() => {
+										commentSortPopup?.close();
+										reloadComments(option.sort);
+									}}
+								>
+									{option.label}
+								</PopupItem>
+							{/each}
+						</Popup>
 
 						<div class="comment-list">
 							{#each comments.comments as comment (comment)}
@@ -719,6 +712,10 @@
 						</div>
 					</details>
 				</article>
+			{:else if commentsLoading}
+				<article class="border" aria-busy="true">
+					<Skeleton width="9rem" height="1.5rem" />
+				</article>
 			{/if}
 		</div>
 		{#if !$playerTheatreModeIsActive && !$playerIsInWindowFullscreen}
@@ -736,7 +733,13 @@
 				{/if}
 				{#if data.playlistId && data.playlistId in $playlistCacheStore}
 					<Playlist video={data.video} playlist={$playlistCacheStore[data.playlistId]} />
-				{:else if data.video.recommendedVideos}
+				{:else if !data.video.recommendedVideos?.length}
+					{#if recommendedLoading}
+						<RecommendedSkeleton />
+					{:else}
+						<RecommendedUnavailable />
+					{/if}
+				{:else}
 					{#key $filterContentListStore?.length}
 						{#each data.video.recommendedVideos as recommendedVideo (recommendedVideo.videoId)}
 							{#if !isItemFiltered(recommendedVideo)}
@@ -755,7 +758,7 @@
 
 	{#if canSetPauseTimer || pauseTimerRemaining > 0}
 		<SleepTimer
-			bind:dialog={pauseTimerDialog}
+			bind:this={sleepTimer}
 			showAndroidOptions={showAndroidSleepTimerOptions}
 			videoDuration={data.video.lengthSeconds}
 			{pauseTimerRemaining}
@@ -766,14 +769,9 @@
 {/if}
 
 <style>
-	.chapter-list,
 	.comment-list {
 		overflow-y: scroll;
 		overflow-x: hidden;
-	}
-
-	.chapter-list {
-		max-height: 300px;
 	}
 
 	.comment-list {
@@ -813,37 +811,44 @@
 		height: 50vh;
 	}
 
-	.video-actions-row {
+	.video-actions-row,
+	.video-buttons {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
-		padding-block: 0.3em;
 		max-width: 100%;
 		min-width: 0;
 	}
 
-	/* Spacing comes from `gap`; buttons from child components (Share, Download,
-	   PlaylistManager) carry their own margins, so reset them all here. */
-	.video-actions-row > :global(button) {
+	.video-actions-row {
+		padding-block: 0.3em;
+	}
+
+	/* Spacing comes from `gap`; buttons from child components (LikesDislikes,
+	   Share, Download, PlaylistManager) carry their own margins, so reset them all here. */
+	.video-likes > :global(button),
+	.video-buttons > :global(button) {
 		margin: 0;
 		flex-shrink: 0;
 	}
 
-	/* Small screens: fill the row and let buttons shrink (smaller padding,
-	   tighter gap) so every action stays visible on one line. */
+	/* Small screens: likes/dislikes get their own line, and the other actions
+	   fill the row below it, shrinking (smaller padding, tighter gap) so every
+	   action stays visible on one line. */
 	@media screen and (max-width: 600px) {
-		.video-actions {
+		.video-actions,
+		.video-actions-row,
+		.video-buttons {
 			width: 100%;
 		}
 
-		.video-actions-row {
+		.video-buttons {
 			flex-wrap: nowrap;
-			width: 100%;
 			gap: 0.25rem;
 		}
 
-		.video-actions-row > :global(button) {
+		.video-buttons > :global(button) {
 			flex: 1 1 auto;
 			min-inline-size: 0;
 			padding-inline: 0.5rem;
@@ -851,11 +856,11 @@
 	}
 
 	@media screen and (max-width: 400px) {
-		.video-actions-row {
+		.video-buttons {
 			gap: 0.125rem;
 		}
 
-		.video-actions-row > :global(button) {
+		.video-buttons > :global(button) {
 			padding-inline: 0.25rem;
 		}
 	}

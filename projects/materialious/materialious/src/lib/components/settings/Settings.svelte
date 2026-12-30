@@ -1,8 +1,13 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy } from 'svelte';
+	import ui from 'beercss';
 	import LogoutButton from './LogoutButton.svelte';
+	import { scannedTransferCode } from '#lib/deviceTransfer/scannedCode';
+	import { isMaterialiousAccountActive } from '#lib/backend';
+	import { isOwnBackend } from '#lib/shared/index';
+	import { addToast } from '#lib/components/Toast.svelte';
 	import { _ } from '#lib/i18n/index';
-	import { materialiousBackendStore, rawMasterKeyStore } from '#lib/store';
+	import { invidiousAuthStore, materialiousBackendStore, rawMasterKeyStore } from '#lib/store';
 	import { isMobile, keyCodeMap } from '#lib/utils';
 	import { getNextFocus } from '@bbc/tv-lrud-spatial';
 	import {
@@ -35,6 +40,32 @@
 		}
 	}
 
+	let dialog: HTMLDialogElement | undefined = $state();
+
+	let openForTransfer = $state(false);
+
+	// Subscribed before the transfer tab mounts and takes the code.
+	onDestroy(
+		scannedTransferCode.subscribe((code) => {
+			if (!code) return;
+			if (isMaterialiousAccountActive()) {
+				scannedTransferCode.set(null);
+				addToast({ data: { text: $_('deviceTransfer.accountActive') } });
+			} else if (isOwnBackend()?.requireAuth) {
+				scannedTransferCode.set(null);
+			} else {
+				activeTab = 'transfer';
+				openForTransfer = true;
+			}
+		})
+	);
+
+	$effect(() => {
+		if (!openForTransfer || !dialog) return;
+		openForTransfer = false;
+		if (!dialog.open) void ui('#dialog-settings');
+	});
+
 	const isActive = (id: string) => activeTab === id;
 
 	let mobileCategoriesButton: HTMLElement | undefined = $state();
@@ -49,25 +80,17 @@
 		tabs = updateAccountTabs(tabs);
 	});
 
-	let dialogType = $state('');
-	function checkWidth() {
-		if (innerWidth <= 1320) {
-			dialogType = 'right';
-		} else {
-			dialogType = '';
-		}
-	}
-
-	onMount(() => {
-		checkWidth();
-		addEventListener('resize', () => checkWidth());
+	invidiousAuthStore.subscribe(() => {
+		tabs = updateAccountTabs(tabs);
 	});
 </script>
 
-<dialog id="dialog-settings" class={dialogType + ' surface-container'}>
-	<nav class="s m" style="margin-bottom: 1em;">
+<dialog bind:this={dialog} id="dialog-settings" class="surface-container">
+	<nav class="settings-header">
 		<h4 class="max">{$_('layout.settings')}</h4>
-		<button class="circle transparent" data-ui="#dialog-settings"><i>close</i></button>
+		<button class="circle transparent" data-ui="#dialog-settings" aria-label={$_('cancel')}>
+			<i>close</i>
+		</button>
 	</nav>
 
 	<div class="settings-body">
@@ -171,6 +194,11 @@
 		flex-direction: column;
 	}
 
+	.settings-header {
+		margin-bottom: 1em;
+		padding: 1rem 1rem 0;
+	}
+
 	.settings-body {
 		display: flex;
 		flex: 1;
@@ -219,6 +247,7 @@
 
 	@media screen and (max-width: 800px) {
 		#dialog-settings {
+			top: 0;
 			box-sizing: border-box;
 			width: 100vw;
 			height: 100vh;
@@ -226,6 +255,11 @@
 			max-height: 100dvh;
 			min-height: 100dvh;
 			margin: 0;
+			border-radius: 0 !important;
+		}
+
+		.settings-header {
+			padding: 0;
 		}
 
 		.settings {

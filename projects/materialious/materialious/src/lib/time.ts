@@ -13,6 +13,10 @@ export function humanizeTimestamp(epochTime: number): string {
 	return dayjs.utc(epochTime).local().format('hh:mm A DD/MM/YYYY');
 }
 
+export function timeAgo(epochTime: number): string {
+	return dayjs(epochTime).fromNow();
+}
+
 export function relativeTimestamp(epochTime: number, includeTime: boolean = true): string {
 	const now = dayjs();
 	const timestamp = dayjs.utc(epochTime).local();
@@ -78,19 +82,26 @@ export function convertToSeconds(time: string): number {
 	return seconds;
 }
 
-export function humanizeSeconds(totalSeconds: number): string {
+export function humanizeSeconds(totalSeconds: number, locale?: string | null): string {
 	const totalMinutes = Math.ceil(totalSeconds / 60);
 	const hours = Math.floor(totalMinutes / 60);
 	const minutes = totalMinutes % 60;
 
+	const format = (value: number, unit: 'hour' | 'minute') =>
+		new Intl.NumberFormat(locale ?? undefined, {
+			style: 'unit',
+			unit,
+			unitDisplay: 'short'
+		}).format(value);
+
 	const parts: string[] = [];
 
 	if (hours > 0) {
-		parts.push(`${hours} hour${hours > 1 ? 's' : ''}`);
+		parts.push(format(hours, 'hour'));
 	}
 	if (minutes > 0) {
-		parts.push(`${minutes} minute${minutes > 1 ? 's' : ''}`);
+		parts.push(format(minutes, 'minute'));
 	}
 
-	return parts.join(', ');
+	return parts.join(' ');
 }

@@ -58,10 +58,11 @@ class Updates {
     final String u = url; if (a == null) return;
     a.runOnUiThread(() -> { if (!a.isFinishing() && visible) new AlertDialog.Builder(a).setTitle("Unitex " + v + " is ready").setMessage("Install the new version of the app?").setPositiveButton("Update", (d, w) -> install(a, u)).setNegativeButton("Later", null).show(); });
   }
-  // By itself: Android 12 or later, not on mobile data (it's a big download), and Android didn't want to ask for this version.
+  // By itself: Android 12 or later, once you've let Unitex install apps (Android asks the first time you press Update),
+  // not on mobile data (it's a big download), and Android didn't want to ask for this version.
   private static boolean silent(String v) {
     android.net.ConnectivityManager net = App.me.getSystemService(android.net.ConnectivityManager.class);
-    return Build.VERSION.SDK_INT >= 31 && !net.isActiveNetworkMetered() && !v.equals(App.me.getSharedPreferences("unitex", 0).getString("askFor", ""));
+    return Build.VERSION.SDK_INT >= 31 && App.me.getPackageManager().canRequestPackageInstalls() && !net.isActiveNetworkMetered() && !v.equals(App.me.getSharedPreferences("unitex", 0).getString("askFor", ""));
   }
   private static synchronized void download(String url, String v) throws Exception {
     if (ready >= 0 && v.equals(readyV)) return;

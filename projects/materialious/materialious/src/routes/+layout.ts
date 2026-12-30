@@ -6,11 +6,11 @@ import { getResolveUrl } from '#lib/api/index';
 import { resolvePlatform } from '#lib/platform';
 import '#lib/i18n/index.js';
 import { initI18n } from '#lib/i18n/index';
-import { getPages } from '#lib/navPages';
+import { getDefaultPage } from '#lib/navPages';
+import { appLaunch, isLoginPath, isSetupPath } from '#lib/defaultPage';
+import { loadSettingsFromEnv } from '#lib/externalSettings/index';
 import {
-	invidiousAuthStore,
 	invidiousInstanceStore,
-	interfaceDefaultPage,
 	materialiousBackendStore,
 	rawMasterKeyStore,
 	filterContentListStore,
@@ -20,17 +20,27 @@ import {
 } from '#lib/store';
 import { get } from 'svelte/store';
 import { isYTBackend } from '#lib/backend';
+import { readTransferCodeFromAddress } from '#lib/deviceTransfer/scannedCode';
 import { isOwnBackend } from '#lib/shared/index';
 import '#lib/fetchProxy.js';
 import { loadContentFilterFromURL } from '#lib/filtering/index';
-import { configBackend } from '#lib/api/backend/index';
+import { configBackend, loadTvBackendConfig } from '#lib/api/backend/index';
 import { configBackendCache } from '#lib/stores/backend';
 
 export const ssr = false;
 export const prerender = false;
 
+let envSettingsLoaded: Promise<void> | undefined;
+
+function getNavigationType(): string | undefined {
+	const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+	return entry?.type;
+}
+
 export async function load({ url }) {
 	if (browser) {
+		// Before any redirect below drops it.
+		readTransferCodeFromAddress();
 		await initI18n();
 	}
 
@@ -38,13 +48,21 @@ export async function load({ url }) {
 	// making routing decisions that depend on the saved settings.
 	await hydrateSettings();
 
-	await resolvePlatform();
+	// Instance defaults can set the backend and default page, so they also come before routing.
+	await (envSettingsLoaded ??= loadSettingsFromEnv());
+
+	const resolvedRoot = resolve('/(app)');
+	appLaunch.start(url.pathname === resolvedRoot, getNavigationType());
+
+	const platform = await resolvePlatform();
 
 	if (get(materialiousBackendStore)) {
-		const config = await configBackend();
+		const config = await (platform === 'androidTV'
+			? loadTvBackendConfig({ refresh: true })
+			: configBackend());
 		if (!config) return;
 
-		configBackendCache.set(config);
+		if (platform !== 'androidTV') configBackendCache.set(config);
 	}
 
 	if (get(filterContentUrlAutoUpdateStore)) {
@@ -59,8 +77,6 @@ export async function load({ url }) {
 			}
 		}
 	}
-
-	const resolvedRoot = resolve('/(app)');
 
 	if (url.pathname.startsWith(resolvedRoot + '@')) {
 		const username = url.pathname.substring(resolvedRoot.length).split('/')[0];
@@ -80,27 +96,8 @@ export async function load({ url }) {
 		}
 	}
 
-	const defaultPage = get(interfaceDefaultPage);
-
-	if (
-		defaultPage &&
-		defaultPage !== '/' &&
-		defaultPage.startsWith('/') &&
-		url.pathname === resolvedRoot &&
-		window.history.length < 3
-	) {
-		for (const page of getPages()) {
-			if (page.href === defaultPage && (!page.requiresAuth || get(invidiousAuthStore))) {
-				throw redirect(302, resolvePath(defaultPage));
-			}
-		}
-	}
-
-	const isLoginPage =
-		url.pathname.endsWith('/login/internal') ||
-		url.pathname.endsWith('/login/invidious') ||
-		url.pathname.endsWith('/login/invidious/callback');
-	const isSetupPage = url.pathname.endsWith('/setup');
+	const isLoginPage = isLoginPath(url.pathname);
+	const isSetupPage = isSetupPath(url.pathname);
 
 	if (!isLoginPage) {
 		if (isOwnBackend()?.requireAuth && !get(rawMasterKeyStore)) {
@@ -109,6 +106,15 @@ export async function load({ url }) {
 
 		if (!get(invidiousInstanceStore) && !isYTBackend() && !isSetupPage) {
 			throw redirect(302, resolve('/(app)/setup'));
+		}
+	}
+
+	// After the checks above, so setup and login come first and then lead here.
+	if (url.pathname === resolvedRoot && appLaunch.isPending()) {
+		const defaultPath = resolvePath(getDefaultPage());
+		if (defaultPath !== resolvedRoot) {
+			// Keep the query, it can hold bookmarklet settings or a watch party room.
+			throw redirect(302, defaultPath + url.search);
 		}
 	}
 

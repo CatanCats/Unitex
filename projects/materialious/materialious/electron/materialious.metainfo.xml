@@ -38,24 +38,24 @@
   </branding>
   <screenshots>
     <screenshot type="default">
-      <caption>Popular videos</caption>
-      <image>https://raw.githubusercontent.com/Materialious/Materialious/4baa7b897a46d4e71aaca7d322e4f7dafc870a33/previews/home-preview.png</image>
+      <caption>Home page</caption>
+      <image>https://raw.githubusercontent.com/Materialious/Materialious/924cbdc22988168c77b88cb0c0fe12b126abccce/previews/home-preview.png</image>
     </screenshot>
     <screenshot>
       <caption>Watching a video</caption>
-      <image>https://raw.githubusercontent.com/Materialious/Materialious/43e6eb78edae030ffd372af5b9a8dcf92564be46/previews/player-preview.png</image>
+      <image>https://raw.githubusercontent.com/Materialious/Materialious/924cbdc22988168c77b88cb0c0fe12b126abccce/previews/player-preview.png</image>
     </screenshot>
     <screenshot>
       <caption>Modifying settings</caption>
-      <image>https://raw.githubusercontent.com/Materialious/Materialious/43e6eb78edae030ffd372af5b9a8dcf92564be46/previews/setting-preview.png</image>
+      <image>https://raw.githubusercontent.com/Materialious/Materialious/924cbdc22988168c77b88cb0c0fe12b126abccce/previews/setting-preview.png</image>
     </screenshot>
     <screenshot>
       <caption>Browsing a channel</caption>
-      <image>https://raw.githubusercontent.com/Materialious/Materialious/4baa7b897a46d4e71aaca7d322e4f7dafc870a33/previews/channel-preview.png</image>
+      <image>https://raw.githubusercontent.com/Materialious/Materialious/924cbdc22988168c77b88cb0c0fe12b126abccce/previews/channel-preview.png</image>
     </screenshot>
     <screenshot>
       <caption>Browsing a playlist</caption>
-      <image>https://raw.githubusercontent.com/Materialious/Materialious/4baa7b897a46d4e71aaca7d322e4f7dafc870a33/previews/playlist-preview.png</image>
+      <image>https://raw.githubusercontent.com/Materialious/Materialious/924cbdc22988168c77b88cb0c0fe12b126abccce/previews/playlist-preview.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1">
@@ -64,7 +64,52 @@
     <content_attribute id="social-contacts">intense</content_attribute>
   </content_rating>
   <releases>
-    <release version="1.19.6" date="2026-12-05">
+    <release version="1.19.21" date="2026-12-27">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.21</url>
+    </release>
+<release version="1.19.20" date="2026-12-25">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.20</url>
+    </release>
+<release version="1.19.19" date="2026-12-24">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.19</url>
+    </release>
+<release version="1.19.18" date="2026-12-24">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.18</url>
+    </release>
+<release version="1.19.17" date="2026-12-23">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.17</url>
+    </release>
+<release version="1.19.16" date="2026-12-20">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.16</url>
+    </release>
+    <release version="1.19.15" date="2026-12-18">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.15</url>
+    </release>
+<release version="1.19.14" date="2026-12-16">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.14</url>
+    </release>
+<release version="1.19.13" date="2026-12-15">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.13</url>
+    </release>
+<release version="1.19.12" date="2026-12-11">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.12</url>
+    </release>
+<release version="1.19.11" date="2026-12-10">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.11</url>
+    </release>
+<release version="1.19.10" date="2026-12-08">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.10</url>
+    </release>
+<release version="1.19.9" date="2026-12-07">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.9</url>
+    </release>
+<release version="1.19.8" date="2026-12-06">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.8</url>
+    </release>
+<release version="1.19.7" date="2026-12-05">
+      <url>https://github.com/Materialious/Materialious/releases/tag/1.19.7</url>
+    </release>
+<release version="1.19.6" date="2026-12-05">
       <url>https://github.com/Materialious/Materialious/releases/tag/1.19.6</url>
     </release>
 <release version="1.19.5" date="2026-12-02">

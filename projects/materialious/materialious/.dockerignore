@@ -12,6 +12,8 @@ README.md
 .svelte-kit
 .vscode
 node_modules
+nodejsAndroid/node_modules
+static/nodejsAndroid
 build
 package
 **/.env

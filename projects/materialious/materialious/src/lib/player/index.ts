@@ -8,12 +8,14 @@ import {
 	playerPlaylistHistory,
 	playerState,
 	takeNextQueuedVideo,
+	videoQueueStore,
 	playlistSettingsStore
 } from '#lib/store';
 import { goto } from '$app/navigation';
 import { resolveWatchPath } from '#lib/paths';
 import { loadEntirePlaylist } from '#lib/playlist';
 import { isAndroidTv, unsafeRandomItem } from '#lib/utils';
+import { findPreferredAudioTrack } from '#lib/player/originalLanguage';
 import { isItemFiltered } from '#lib/filtering/index';
 import type shaka from 'shaka-player/dist/shaka-player.ui';
 import ISO6391 from 'iso-639-1';
@@ -35,6 +37,25 @@ export function goToPreviousVideo(playlistId: string | null) {
 		goto(resolveWatchPath(previousVideos[1], playlistId ?? undefined));
 		delete previousVideos[1];
 	}
+}
+
+/** Whether goToNextVideo() would find something to play. */
+export async function hasNextVideo(video: VideoPlay, playlistId: string | null): Promise<boolean> {
+	if (get(videoQueueStore).length > 0) return true;
+
+	if (!playlistId) {
+		return (
+			get(playerAutoplayNextByDefaultStore) &&
+			video.recommendedVideos.some((recommended) => !isItemFiltered(recommended))
+		);
+	}
+
+	const { videos } = await loadEntirePlaylist(playlistId);
+	const settings = get(playlistSettingsStore)[playlistId];
+	if (settings?.shuffle || settings?.loop) return videos.length > 0;
+
+	const currentIndex = videos.findIndex((value) => value.videoId === video.videoId);
+	return currentIndex !== -1 && currentIndex + 1 < videos.length;
 }
 
 export async function goToNextVideo(video: VideoPlay, playlistId: string | null) {
@@ -127,22 +148,10 @@ export function restoreQualityPreference(player: shaka.Player) {
 }
 
 export function restoreDefaultLanguage(player: shaka.Player) {
-	if (!get(playerDefaultLanguage) || get(playerDefaultLanguage) === 'original') {
-		const audioTrack = player.getAudioTracks().find(({ roles }) => roles.includes('main'));
-		if (audioTrack !== undefined) {
-			player.selectAudioTrack(audioTrack);
-			return;
-		}
-	} else if (get(playerDefaultLanguage)) {
-		const audioTracks = player.getAudioTracks();
-		const langCode = ISO6391.getCode(get(playerDefaultLanguage));
-
-		const audioTrack = audioTracks.find((audioTrack) => audioTrack.language.startsWith(langCode));
-
-		if (audioTrack) {
-			player.selectAudioTrack(audioTrack);
-		}
-	}
+	// "original" isn't a language name, so it has no code.
+	const language = ISO6391.getCode(get(playerDefaultLanguage) ?? '');
+	const audioTrack = findPreferredAudioTrack(player.getAudioTracks(), language);
+	if (audioTrack) player.selectAudioTrack(audioTrack);
 }
 
 export function toggleSubtitles() {

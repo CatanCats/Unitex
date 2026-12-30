@@ -3,9 +3,10 @@ import { persist } from '@macfja/svelte-persistent-store';
 import { createStorage } from './storage';
 import { normalizeContentRegion } from '../regions';
 import type { TitleCase } from '../letterCasing';
-import type { CustomPreset } from '../theme/presets';
-import type { ThemeColors } from '../theme/index';
+import type { SavedHomeSections } from '../homeSections';
+import type { CustomTheme, LegacyCustomTheme, SavedColors } from '../theme/variants';
 
+/** `null` follows the device's color scheme. */
 export const darkModeStore: Writable<null | boolean> = persist(
 	writable(null),
 	createStorage(),
@@ -74,13 +75,26 @@ export const interfaceDisplayThumbnailAvatars = persist(
 	'disableThumbnailAvatars'
 );
 export const interfaceDefaultPage = persist(writable('/'), createStorage(), 'defaultPage');
+/** `null` until home is customized. */
+export const homeSectionsStore: Writable<SavedHomeSections> = persist(
+	writable(null),
+	createStorage(),
+	'homeSections'
+);
 export const interfaceSearchHistoryEnabled = persist(
 	writable(false),
 	createStorage(),
 	'searchHistoryEnabled'
 );
-export const interfaceAllowInsecureRequests = persist(
-	writable(false),
+// This device preference controls TLS verification. Older account syncs could save strings here.
+const allowInsecureRequests = writable(false);
+export const interfaceAllowInsecureRequests = persist<boolean>(
+	{
+		...allowInsecureRequests,
+		set(value) {
+			allowInsecureRequests.set(value === true);
+		}
+	},
 	createStorage(),
 	'allowInsecureRequests'
 );
@@ -92,7 +106,7 @@ export const interfaceAndroidUseNativeShare = persist(
 	createStorage(),
 	'androidUseNativeShare'
 );
-export const interfaceAdvancedThemingStore: Writable<ThemeColors> = persist(
+export const interfaceAdvancedThemingStore: Writable<SavedColors> = persist(
 	writable({}),
 	createStorage(),
 	'advancedTheming'
@@ -102,7 +116,7 @@ export const interfaceBorderRadiusStore: Writable<number> = persist(
 	createStorage(),
 	'borderRadius'
 );
-export const customThemesStore: Writable<CustomPreset[]> = persist(
+export const customThemesStore: Writable<(CustomTheme | LegacyCustomTheme)[]> = persist(
 	writable([]),
 	createStorage(),
 	'customThemes'
@@ -120,3 +134,5 @@ export const interfaceMobileBackButtonStore: Writable<boolean> = persist(
 );
 
 export const hideSearchStore: Writable<boolean> = writable(false);
+/** Text in the search bar, shared so it survives navigation. */
+export const searchQueryStore: Writable<string> = writable('');

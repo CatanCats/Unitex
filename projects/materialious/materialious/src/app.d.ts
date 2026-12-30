@@ -8,7 +8,7 @@ declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			userId: string;
+			userId?: string;
 			sessionId?: string;
 			captchaKey: string;
 			captchaSignature: string;
@@ -18,16 +18,13 @@ declare global {
 		// interface Platform {}
 	}
 	interface Window {
-		yt?: {
-			config_: { [key: string]: unknown };
-		};
 		electronAPI: {
 			platform: string;
 			customTitleBarSupported: boolean;
 			loginInvidious: (credentials: InvidiousCredentials) => Promise<InvidiousLoginResult>;
 			generatePoToken: (
 				requestKey: string,
-				visitorData: string,
+				contentBinding: string,
 				forceRefresh?: boolean
 			) => Promise<string>;
 			setAllowInsecureSSL: (allowInsecureSSL: boolean) => Promise<boolean>;

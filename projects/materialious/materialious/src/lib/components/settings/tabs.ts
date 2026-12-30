@@ -1,6 +1,10 @@
 import { type Component } from 'svelte';
 import { Capacitor } from '@capacitor/core';
-import { isMaterialiousAccountActive, isUnrestrictedPlatform } from '#lib/backend';
+import {
+	isInvidiousAccountActive,
+	isMaterialiousAccountActive,
+	isUnrestrictedPlatform
+} from '#lib/backend';
 import { isAndroidTv } from '#lib/utils';
 import { isAdminUsername, isOwnBackend } from '#lib/shared/index';
 import { backendFetch } from '#lib/api/backend/request';
@@ -15,9 +19,11 @@ import About from './About.svelte';
 import Engine from './Engine.svelte';
 import Binds from './Binds.svelte';
 import ExportImport from './ExportImport.svelte';
-import InternalAccount from './InternalAccount.svelte';
+import Account from './Account.svelte';
+import Sync from './Sync.svelte';
 import Admin from './Admin.svelte';
 import Update from './Update.svelte';
+import DeviceTransfer from './DeviceTransfer.svelte';
 import { isSelfUpdateAvailable } from '#lib/updater';
 
 export type SettingsTabCategories =
@@ -30,9 +36,11 @@ export type SettingsTabCategories =
 	| 'about'
 	| 'engine'
 	| 'account'
+	| 'sync'
 	| 'admin'
 	| 'filters'
 	| 'export'
+	| 'transfer'
 	| 'theme'
 	| 'binds';
 
@@ -133,16 +141,41 @@ export function getSettingsTabs(): SettingsTab[] {
 }
 
 export function updateAccountTabs(tabs: SettingsTab[]): SettingsTab[] {
-	if (isMaterialiousAccountActive() && isOwnBackend()) {
-		if (!tabs.find((tab) => tab.id === 'account')) {
-			tabs.splice(tabs.length - 1, 0, {
-				id: 'account',
-				label: translated('layout.materialiousAccount'),
-				icon: 'person',
-				component: InternalAccount
-			});
-		}
+	if (isMaterialiousAccountActive()) {
+		// Quick Connect already covers signed-in devices.
+		removeTab(tabs, 'transfer');
+	} else if (!tabs.find((tab) => tab.id === 'transfer')) {
+		tabs.splice(tabs.length - 1, 0, {
+			id: 'transfer',
+			label: translated('deviceTransfer.title'),
+			icon: 'devices',
+			component: DeviceTransfer
+		});
+	}
 
+	if (!isMaterialiousAccountActive()) {
+		removeTab(tabs, 'account');
+	} else if (!tabs.find((tab) => tab.id === 'account')) {
+		tabs.splice(tabs.length - 1, 0, {
+			id: 'account',
+			label: translated('layout.materialiousAccount'),
+			icon: 'person',
+			component: Account
+		});
+	}
+
+	if (!isMaterialiousAccountActive() && !isInvidiousAccountActive()) {
+		removeTab(tabs, 'sync');
+	} else if (!tabs.find((tab) => tab.id === 'sync')) {
+		tabs.splice(tabs.length - 1, 0, {
+			id: 'sync',
+			label: translated('layout.sync'),
+			icon: 'sync',
+			component: Sync
+		});
+	}
+
+	if (isMaterialiousAccountActive() && isOwnBackend()) {
 		void backendFetch('/api/user/me')
 			.then(async (resp) => {
 				if (!resp.ok) return;
@@ -164,7 +197,6 @@ export function updateAccountTabs(tabs: SettingsTab[]): SettingsTab[] {
 				// Remote instance unreachable.
 			});
 	} else {
-		removeTab(tabs, 'account');
 		removeTab(tabs, 'admin');
 	}
 

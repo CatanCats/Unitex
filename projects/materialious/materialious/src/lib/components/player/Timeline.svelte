@@ -1,22 +1,21 @@
 <script lang="ts">
 	import type { ParsedDescription, Timestamp } from '#lib/description';
-	import { invidiousInstanceStore, sponsorBlockTimelineStore, keybindStore } from '#lib/store';
+	import { sponsorBlockTimelineStore } from '#lib/store';
 	import type { Segment } from 'sponsorblock-api';
 	import { Slider } from 'melt/builders';
 	import { _ } from '#lib/i18n/index';
 	import { ImageCache } from '#lib/images';
 	import type { VideoPlay } from '#lib/api/model';
 	import {
-		generateThumbnailWebVTT,
 		drawTimelineThumbnail,
-		storyboardThumbnails,
+		loadStoryboard,
 		type TimelineThumbnail
 	} from '#lib/player/thumbnails';
 	import { onDestroy, onMount } from 'svelte';
 	import { videoLength } from '#lib/numbers';
 	import { isAndroidTv, truncate } from '#lib/utils';
 	import { mergeAttrs } from 'melt';
-	import Mousetrap from 'mousetrap';
+	import { bindAction } from '#lib/keybinds';
 
 	let {
 		playerElement,
@@ -27,7 +26,10 @@
 		segments,
 		playerIsPip,
 		userManualSeeking = $bindable(false),
-		playerMaxKnownTime = $bindable()
+		playerMaxKnownTime = $bindable(),
+		draftSegments = [],
+		draftSegmentStartTime = undefined,
+		selectedDraftSegmentIndex = undefined
 	}: {
 		currentTime: number;
 		showPlayerUI: () => void;
@@ -37,6 +39,9 @@
 		content: ParsedDescription;
 		segments: Segment[];
 		playerMaxKnownTime: number;
+		draftSegments?: { startTime: number; endTime: number }[];
+		draftSegmentStartTime?: number;
+		selectedDraftSegmentIndex?: number;
 		playerIsPip: boolean;
 	} = $props();
 
@@ -122,61 +127,31 @@
 		max: () => playerMaxKnownTime
 	});
 
-	onMount(async () => {
-		const binds = $keybindStore;
+	onMount(() => {
+		const unbinds = [
+			bindAction('seekForward', () => playerScrubbingStart(1)),
+			bindAction('seekBack', () => playerScrubbingStart(-1)),
+			bindAction('seekForward', playerScrubbingStop, 'keyup'),
+			bindAction('seekBack', playerScrubbingStop, 'keyup')
+		];
 
-		Mousetrap.bind(binds.seekForward, () => playerScrubbingStart(1));
-		Mousetrap.bind(binds.seekBack, () => playerScrubbingStart(-1));
-		Mousetrap.bind(binds.seekForward, playerScrubbingStop, 'keyup');
-		Mousetrap.bind(binds.seekBack, playerScrubbingStop, 'keyup');
+		return () => unbinds.forEach((unbind) => unbind());
+	});
 
+	onMount(() => {
 		playerElement?.addEventListener('timeupdate', () => {
 			const buffered = playerElement.buffered;
 
 			playerBufferedTo = buffered.length > 0 ? buffered.end(0) : 0;
 		});
 
-		if (video.storyboards && video.storyboards.length > 2) {
-			let thumbnailVTT: string | undefined;
-
-			const selectedStoryboard = video.storyboards[2];
-
-			if (
-				video.fallbackPatch === 'youtubejs' &&
-				typeof selectedStoryboard.rows !== 'undefined' &&
-				typeof selectedStoryboard.columns !== 'undefined'
-			) {
-				thumbnailVTT = generateThumbnailWebVTT(
-					{
-						...selectedStoryboard,
-						rows: selectedStoryboard.rows,
-						columns: selectedStoryboard.columns
-					},
-					playerMaxKnownTime
-				);
-			} else if (!video.fallbackPatch) {
-				const thumbnailVTTResp = await fetch(`${$invidiousInstanceStore}${selectedStoryboard.url}`);
-				if (thumbnailVTTResp.ok) thumbnailVTT = await thumbnailVTTResp.text();
-			}
-
-			if (thumbnailVTT) {
-				try {
-					storyboardThumbnails(thumbnailVTT).then((thumbnails) => {
-						playerTimelineThumbnails = thumbnails;
-					});
-				} catch {
-					// Continue regardless of error.
-				}
-			}
-		}
+		loadStoryboard(video, playerMaxKnownTime)
+			.then((loaded) => (playerTimelineThumbnails = loaded))
+			.catch(() => {});
 	});
 
 	onDestroy(() => {
 		playerTimelineThumbnailsCache.clear();
-
-		const binds = $keybindStore;
-		Mousetrap.unbind([binds.seekBack, binds.seekForward]);
-		Mousetrap.unbind([binds.seekBack, binds.seekForward], 'keyup');
 	});
 
 	function getScrubbingSpeeds(duration: number) {
@@ -437,6 +412,23 @@
 			></div>
 		{/each}
 	{/if}
+
+	{#each draftSegments as segment, index (segment)}
+		<div
+			class="chapter-marker segment-marker draft-segment-marker"
+			class:selected-segment-marker={selectedDraftSegmentIndex === index}
+			style:left="{(segment.startTime / playerMaxKnownTime) * 100}%"
+			style:width={timelineMarkerWidth(segment.startTime, segment.endTime)}
+		></div>
+	{/each}
+
+	{#if draftSegmentStartTime !== undefined}
+		<div
+			class="chapter-marker draft-segment-start-marker"
+			style:left="{(draftSegmentStartTime / playerMaxKnownTime) * 100}%"
+			style:width="2px"
+		></div>
+	{/if}
 </div>
 
 <style>
@@ -485,7 +477,7 @@
 		border-bottom-left-radius: 0;
 		border-top-right-radius: var(--player-border-radius);
 		border-bottom-right-radius: var(--player-border-radius);
-		opacity: 0.5;
+		opacity: 0.15;
 	}
 
 	.chapter-marker {
@@ -498,7 +490,7 @@
 		border-radius: var(--player-border-radius);
 		z-index: 2;
 		pointer-events: none;
-		opacity: 0.5;
+		opacity: 0.2;
 	}
 
 	.segment-marker {
@@ -507,6 +499,27 @@
 			-45deg,
 			var(--sg-color) 0 10px,
 			var(--sg-color-alt) 10px 15px
+		);
+	}
+
+	.draft-segment-marker,
+	.draft-segment-start-marker {
+		background: repeating-linear-gradient(
+			-45deg,
+			var(--tertiary-container) 0 10px,
+			var(--tertiary) 10px 15px
+		);
+	}
+
+	.draft-segment-start-marker {
+		opacity: 0.5;
+	}
+
+	.selected-segment-marker {
+		background: repeating-linear-gradient(
+			-45deg,
+			var(--error-container) 0 10px,
+			var(--error) 10px 15px
 		);
 	}
 

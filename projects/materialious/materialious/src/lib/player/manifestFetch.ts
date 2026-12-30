@@ -34,7 +34,7 @@ function parse(
 				requestType
 			);
 		}
-		return { uri: response.url || uri, originalUri: uri, data, status: response.status, headers, fromCache: false };
+		return { uri: response.url || uri, originalUri: uri, data, status: response.status, headers, fromCache: false, originalRequest: request };
 	})();
 	return new shaka.util.AbortableOperation(pending, () => {
 		controller.abort();

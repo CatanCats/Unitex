@@ -2,19 +2,22 @@
 	import { invalidatePersonalPlaylists } from '#lib/api/index';
 	import { resolve } from '$app/paths';
 	import { resolvePath, resolveWatchPath } from '#lib/paths';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 
 	import { navigating, page } from '$app/state';
-	import { getFeed, notificationsMarkAsRead } from '#lib/api/index';
+	import { notificationsMarkAsRead } from '#lib/api/index';
+	import { startCategorySync } from '#lib/categorySync';
+	import { getFeedInvidious } from '#lib/api/invidious/feed';
 	import type { Notification } from '#lib/api/model';
 	import Logo from '#lib/components/Logo.svelte';
-	import PageLoading from '#lib/components/PageLoading.svelte';
+	import RouteSkeleton from '#lib/components/skeleton/RouteSkeleton.svelte';
 	import Search from '#lib/components/Search.svelte';
 	import Settings from '#lib/components/settings/Settings.svelte';
 	import Thumbnail from '#lib/components/thumbnail/VideoThumbnail.svelte';
 	import Player from '#lib/components/player/Player.svelte';
 	import { AndroidPictureInPicture } from '#lib/android/plugins/androidPictureInPicture';
 	import { getPages } from '#lib/navPages';
+	import { findDefaultPage } from '#lib/defaultPage';
 	import {
 		invidiousAuthStore,
 		invidiousInstanceStore,
@@ -27,17 +30,19 @@
 		materialiousBackendStore,
 		rawMasterKeyStore,
 		backendInUseStore,
+		feedLastItemId,
 		hideSearchStore,
-		keybindStore,
+		searchQueryStore,
 		interfaceMobileBackButtonStore,
 		videoQueueStore,
 		notificationsClearedAtStore
 	} from '#lib/store';
 	import { Capacitor } from '@capacitor/core';
 	import ui from 'beercss';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { derived } from 'svelte/store';
-	import Mousetrap from 'mousetrap';
+	import { bindAction } from '#lib/keybinds';
 	import { _ } from '#lib/i18n/index';
 	import { isMaterialiousAccountActive, isYTBackend } from '#lib/backend';
 	import { isAndroidTv, isMobile, keyCodeMap } from '#lib/utils';
@@ -52,8 +57,16 @@
 	import { configBackendCache } from '#lib/stores/backend';
 	import WatchParty from '#lib/components/WatchParty.svelte';
 	import VideoQueue from '#lib/components/VideoQueue.svelte';
+	import DonateBanner from '#lib/components/DonateBanner.svelte';
 
 	let { children } = $props();
+
+	// Unitex: inside Unitex its own search bar is the top bar, so what's in this one goes in the side bar.
+	const inUnitex = window.top !== window;
+	function openQueue() {
+		if (!showVideoQueue) showVideoQueue = true;
+		else ui('#dialog-video-queue');
+	}
 
 	const ownBackendStore = derived([materialiousBackendStore, configBackendCache], () =>
 		isOwnBackend()
@@ -97,6 +110,12 @@
 	let lastMainFocus: HTMLElement | undefined;
 
 	let pages = $state(getPages());
+	const defaultPage = $derived(
+		findDefaultPage(
+			$interfaceDefaultPage,
+			pages.map((navPage) => navPage.href)
+		)
+	);
 	let pictureInPictureListener: { remove: () => Promise<void> } | undefined;
 
 	// The desktop app draws its own top toolbar unless the user picks the native title bar.
@@ -120,6 +139,12 @@
 	function windowControl(action: 'minimize' | 'maximize' | 'close') {
 		window.electronAPI?.windowControl(action);
 	}
+
+	onMount(() =>
+		startCategorySync(() => {
+			addToast({ data: { text: $_('categories.syncTooLarge'), icon: 'error' } });
+		})
+	);
 
 	onMount(async () => {
 		if (Capacitor.getPlatform() === 'android') {
@@ -171,6 +196,12 @@
 		if (!isSmallScreen) mobileSearchShow = false;
 	});
 
+	// Other pages keep whatever was last typed.
+	afterNavigate(({ to }) => {
+		const query = to?.params?.searchQuery;
+		if (query) searchQueryStore.set(query);
+	});
+
 	async function login() {
 		if (isOwnBackend()?.internalAuth) {
 			goto(resolve('/(app)/login/internal'));
@@ -191,7 +222,8 @@
 			!isYTBackend();
 
 		try {
-			const feed = await getFeed(100, 1);
+			// Notifications belong to the Invidious account, wherever the feed comes from.
+			const feed = await getFeedInvidious(100, 1);
 			if (stillCurrent()) notifications = feed.notifications;
 		} catch (error) {
 			if (!stillCurrent()) return;
@@ -284,76 +316,50 @@
 		}
 	});
 
-	Mousetrap.bind($keybindStore.closePlayer, () => {
-		if (fullscreenExited) return false;
-
-		if ($playerIsInWindowFullscreen) {
-			playerIsInWindowFullscreen.set(false);
+	const unbindKeys = [
+		// Search bars take this over while mounted; small screens only show one on demand.
+		bindAction('search', () => {
+			if (isAndroidTv() || !isSmallScreen) return;
+			mobileSearchShow = true;
 			return false;
-		}
+		}),
+		bindAction('closePlayer', () => {
+			if (fullscreenExited) return false;
 
-		if (document.fullscreenElement) {
-			document.exitFullscreen();
-			return false;
-		}
+			if ($playerIsInWindowFullscreen) {
+				playerIsInWindowFullscreen.set(false);
+				return false;
+			}
 
-		if (page.url.pathname.includes('/watch')) {
+			if (document.fullscreenElement) {
+				document.exitFullscreen();
+				return false;
+			}
+
+			if (page.url.pathname.includes('/watch')) {
+				window.history.back();
+				return false;
+			}
+		}),
+		bindAction('pageBack', () => {
 			window.history.back();
 			return false;
-		}
-	});
-
-	Mousetrap.bind($keybindStore.pageBack, () => {
-		window.history.back();
-		return false;
-	});
-
-	Mousetrap.bind($keybindStore.pageForward, () => {
-		window.history.forward();
-		return false;
-	});
-
-	let tabBoundKeys: string[] = [];
-
-	$effect(() => {
-		const tabStoreKeys = [
-			$keybindStore.tab1,
-			$keybindStore.tab2,
-			$keybindStore.tab3,
-			$keybindStore.tab4
-		];
-
-		if (tabBoundKeys.length > 0) {
-			Mousetrap.unbind(tabBoundKeys);
-		}
-
-		tabBoundKeys = [];
-
-		tabStoreKeys.forEach((keyCombo, index) => {
-			if (!keyCombo) return;
-			if (index >= pages.length) return;
-
-			tabBoundKeys.push(keyCombo);
-			Mousetrap.bind(keyCombo, () => {
-				const p = getPages();
-				const tab = p[index];
-				if (tab) {
-					goto(resolvePath(tab.href));
-				}
+		}),
+		bindAction('pageForward', () => {
+			window.history.forward();
+			return false;
+		}),
+		...(['tab1', 'tab2', 'tab3', 'tab4'] as const).map((action, index) =>
+			bindAction(action, () => {
+				const tab = getPages()[index];
+				if (!tab) return;
+				goto(resolvePath(tab.href));
 				return false;
-			});
-		});
-	});
+			})
+		)
+	];
 
-	onDestroy(() => {
-		const unbindKeys = [
-			$keybindStore.closePlayer,
-			$keybindStore.pageBack,
-			$keybindStore.pageForward
-		];
-		if (tabBoundKeys.length > 0) unbindKeys.push(...tabBoundKeys);
-		Mousetrap.unbind(unbindKeys);
-	});
+	onDestroy(() => unbindKeys.forEach((unbind) => unbind()));
 
 	function handleLeftNavKeyDown(event: KeyboardEvent) {
 		if (!isAndroidTv()) return;
@@ -397,7 +403,7 @@
 		if (active && active !== document.body && active.id !== 'main-content') return;
 
 		const main = document.getElementById('main-content');
-		const cards = Array.from(main?.querySelectorAll<HTMLElement>('article.item-select') ?? []);
+		const cards = Array.from(main?.querySelectorAll<HTMLElement>('.item-select') ?? []);
 		const target =
 			cards.find((card) => card.getBoundingClientRect().bottom > 0) ??
 			main?.querySelector<HTMLElement>('a, button, input, [tabindex="0"]') ??
@@ -412,7 +418,7 @@
 
 <svelte:window onkeydown={recoverLostFocus} />
 
-<div class:custom-title-bar={customTitleBarVisible}>
+<div class="app-layout" class:custom-title-bar={customTitleBarVisible}>
 	<nav
 		id="left-nav"
 		class="left m l surface-container"
@@ -425,11 +431,7 @@
 	>
 		{#if !isAndroidTv()}
 			<header class="small-padding no-margin">
-				<a
-					href={resolvePath($interfaceDefaultPage)}
-					tabindex="-1"
-					data-sveltekit-preload-data="false"
-				>
+				<a href={resolvePath(defaultPage)} tabindex="-1" data-sveltekit-preload-data="false">
 					<Logo />
 				</a>
 			</header>
@@ -474,6 +476,16 @@
 				{/if}
 			{/if}
 		{/if}
+		{#if inUnitex}
+			<a href="#queue" onclick={(event) => (event.preventDefault(), openQueue())}>
+				<i>queue_music</i>
+				<div>{$_('queue.header')}</div>
+			</a>
+			<a href="#settings" onclick={(event) => (event.preventDefault(), ui('#dialog-settings'))}>
+				<i>settings</i>
+				<div>{$_('layout.settings')}</div>
+			</a>
+		{/if}
 		{#if Capacitor.getPlatform() === 'android' && !isAndroidTv() && showLogin && !accountLoggedIn}
 			<a
 				href={$ownBackendStore?.internalAuth ? resolve('/(app)/login/internal') : '#login'}
@@ -489,6 +501,11 @@
 			</a>
 		{/if}
 	</nav>
+	{#if !inUnitex && !isAndroidTv() && !$playerIsInWindowFullscreen && !isAndroidPictureInPicture && page.url.pathname !== resolve('/(app)/setup')}
+		<div class="donate-banner-area">
+			<DonateBanner />
+		</div>
+	{/if}
 	{#if !isAndroidTv()}
 		{#if customTitleBarVisible}
 			<div
@@ -537,7 +554,7 @@
 		>
 			{#if $playerTheatreModeIsActive}
 				<header role="presentation" style="cursor: pointer;" tabindex="-1" class="small-padding">
-					<a href={resolvePath($interfaceDefaultPage)}>
+					<a href={resolvePath(defaultPage)}>
 						<Logo />
 					</a>
 				</header>
@@ -571,7 +588,7 @@
 
 			<div class="max m l"></div>
 
-			{#if !$hideSearchStore}
+			{#if !$hideSearchStore && !isSmallScreen}
 				<div class="m l">
 					<Search />
 				</div>
@@ -583,7 +600,7 @@
 			{#if mobileSearchShow && isSmallScreen}
 				<div class="mobile-search-container s">
 					<div style="width: 100%;">
-						<Search autoFocus on:searchCancelled={() => (mobileSearchShow = false)} />
+						<Search autoFocus onCancel={() => (mobileSearchShow = false)} />
 					</div>
 				</div>
 			{:else}
@@ -663,6 +680,16 @@
 				<span style="font-size: .8em;">{navPage.name}</span>
 			</a>
 		{/each}
+		{#if inUnitex}
+			<a
+				class="round"
+				href="#settings"
+				onclick={(event) => (event.preventDefault(), ui('#dialog-settings'))}
+			>
+				<i>settings</i>
+				<span style="font-size: .8em;">{$_('layout.settings')}</span>
+			</a>
+		{/if}
 		{#if Capacitor.getPlatform() === 'android' && !isAndroidTv() && showLogin && !accountLoggedIn}
 			<a
 				class="round"
@@ -687,8 +714,8 @@
 		<header class="row">
 			<h4 class="max">{$_('layout.notifications')}</h4>
 			{#if newNotifications.length > 0}
-				<button class="transparent" onclick={clearNotifications}>
-					<i>clear_all</i>
+				<button class="surface-container-highest" onclick={clearNotifications}>
+					<i>done_all</i>
 					<span>{$_('layout.clearNotifications')}</span>
 				</button>
 			{/if}
@@ -697,7 +724,11 @@
 			>
 		</header>
 		{#if newNotifications.length === 0}
-			<p class="notifications-empty">{$_('layout.noNewNotifications')}</p>
+			<EmptyState
+				icon="notifications"
+				title={$_('layout.noNewNotifications')}
+				description={$_('layout.noNewNotificationsDescription')}
+			/>
 		{:else}
 			<div class="notifications-list">
 				{#each newNotifications as notification (notification)}
@@ -758,6 +789,7 @@
 										activePlayer.data.playlistId ?? undefined
 									)}
 									aria-label={activePlayer.data.video.title}
+									onclick={() => feedLastItemId.set(activePlayer.data.video.videoId)}
 								></a>
 							{/if}
 						</div>
@@ -772,7 +804,7 @@
 		{/if}
 
 		{#await navigating.complete}
-			<PageLoading />
+			<RouteSkeleton routeId={navigating.to?.route.id} showPlayer={!$playerState || playerIsPip} />
 			<!-- eslint-disable-next-line  @typescript-eslint/no-unused-vars -->
 		{:then _}
 			{@render children?.()}
@@ -812,16 +844,33 @@
 	 * clicks on overlays rendered above the nav. Disable dragging while a
 	 * dialog/overlay/menu is open so clicking the backdrop can close it.
 	 */
-	:global(body:has(dialog[open], .overlay.active, menu.active)) .electron-drag {
+	:global(body:has(dialog[open], .overlay.active, menu.active, .search-panel)) .electron-drag {
 		-webkit-app-region: no-drag;
+	}
+
+	/* Extra row below the top nav for the seasonal donate banner (empty rows collapse). */
+	.app-layout:has(> main) {
+		grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			'left top right'
+			'left banner right'
+			'left header right'
+			'left main right'
+			'left footer right'
+			'left bottom right';
+	}
+
+	.donate-banner-area {
+		grid-area: banner;
 	}
 
 	/* Slim window bar across the full width; the side nav starts below it. */
 	.custom-title-bar:has(> main) {
-		grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+		grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
 		grid-template-areas:
 			'titlebar titlebar titlebar'
 			'left top right'
+			'left banner right'
 			'left header right'
 			'left main right'
 			'left footer right'
@@ -918,10 +967,6 @@
 		min-width: 0;
 		margin: 0;
 		background: var(--surface-container-highest);
-	}
-
-	.notifications-empty {
-		opacity: 0.7;
 	}
 
 	@media only screen and (max-width: 993px) {
