@@ -233,10 +233,10 @@ for (const id of Object.keys(LISTING_SITES)) {
 // Image sources return [{ thumb, url, title, via }].
 const IMAGE_SOURCES = {
   commons: { paged: true, name: "Wikimedia Commons", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=16&gsroffset=${P * 16}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|timestamp&iiurlwidth=400&format=json&origin=*`);
+    const d = await getJson(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=16&gsroffset=${P * 16}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|timestamp|extmetadata&iiextmetadatafilter=LicenseShortName&iiurlwidth=400&format=json&origin=*`);
     return Object.values(d.query?.pages || {}).sort((a, b) => a.index - b.index)
       .filter(p => p.imageinfo?.[0]?.thumburl && !/\.(pdf|djvu|ogg|webm|tif)$/i.test(p.title))
-      .map(p => ({ thumb: p.imageinfo[0].thumburl, full: p.imageinfo[0].url, w: p.imageinfo[0].width, h: p.imageinfo[0].height, ts: Date.parse(p.imageinfo[0].timestamp) / 1000, url: p.imageinfo[0].descriptionurl, title: p.title.replace(/^File:/, "").replace(/\.\w+$/, ""), via: "Wikimedia Commons", license: "Free licence (see page)" }));
+      .map(p => ({ thumb: p.imageinfo[0].thumburl, full: p.imageinfo[0].url, w: p.imageinfo[0].width, h: p.imageinfo[0].height, ts: Date.parse(p.imageinfo[0].timestamp) / 1000, url: p.imageinfo[0].descriptionurl, title: p.title.replace(/^File:/, "").replace(/\.\w+$/, ""), via: "Wikimedia Commons", license: strip(p.imageinfo[0].extmetadata?.LicenseShortName?.value || "") || "Free licence (see page)" }));
   }},
 };
 
@@ -447,7 +447,7 @@ for (const src of Object.values(NEWS_SOURCES)) { const run = src.run; src.run = 
 for (const [tabId, sources] of Object.entries({ news: NEWS_SOURCES, images: IMAGE_SOURCES, videos: VIDEO_SOURCES, books: BOOK_SOURCES })) {
   for (const [id, src] of Object.entries(HELPER_VERTICALS[tabId])) sources["helper_" + id] = { ...src, enabled: () => !!helperVersion() };
 }
-// ---------- the Images tab's filters: size, colour, type, layout and date ----------
+// ---------- the Images tab's filters: size, colour, type, layout, date and licence ----------
 // An engine that has the filter is asked for it (imageParams); from the others only pictures known to fit are kept
 // (imageFits), and one that can't tell isn't asked at all.
 const IMAGE_FILTERS = {
@@ -455,6 +455,7 @@ const IMAGE_FILTERS = {
   color: ["Colour", [["color", "Full colour"], ["bw", "Black and white"], ["trans", "Transparent"], ...["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "White", "Gray", "Black", "Brown"].map(c => [c.toLowerCase(), c.replace("Gray", "Grey")])]],
   type: ["Type", [["photo", "Photo"], ["clipart", "Clip art"], ["line", "Line drawing"], ["gif", "Animated GIF"]]],
   layout: ["Layout", [["square", "Square"], ["wide", "Wide"], ["tall", "Tall"]]],
+  lic: ["Licence", [["cc", "All Creative Commons"], ["pd", "Public domain and CC0"], ["share", "Free to share and use"], ["commercial", "Free to share and use commercially"], ["modify", "Free to change, share and use"], ["modifyc", "Free to change, share and use commercially"], ["by", "CC BY: credit the maker"], ["bysa", "CC BY-SA: credit, share alike"], ["other", "Commercial and other licences"]]],
   time: ["Date", [["86400", "Past 24 hours"], ["604800", "Past week"], ["2592000", "Past month"], ["31536000", "Past year"]]],
 };
 const imageFilters = () => cur().view === "images" && tabFiltersFor.startsWith(tab + "/") ? Object.fromEntries(Object.keys(IMAGE_FILTERS).filter(k => tabFilters[k]).map(k => [k, tabFilters[k]])) : {};
@@ -462,10 +463,11 @@ const imageFilters = () => cur().view === "images" && tabFiltersFor.startsWith(t
 const plain = (...names) => Object.fromEntries(names.map(n => [n, n])), COLOURS = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "white", "gray", "black", "brown"];
 const IMAGE_WORDS = {
   google: { size: { small: "isz:i", medium: "isz:m", large: "isz:l", xl: "isz:lt,islt:4mp" }, color: { color: "ic:color", bw: "ic:gray", trans: "ic:trans", ...Object.fromEntries(COLOURS.map(c => [c, "ic:specific,isc:" + c])) },
-    type: { photo: "itp:photo", clipart: "itp:clipart", line: "itp:lineart", gif: "itp:animated" }, layout: { square: "iar:s", wide: "iar:w", tall: "iar:t" }, time: { 86400: "qdr:d", 604800: "qdr:w", 2592000: "qdr:m", 31536000: "qdr:y" } },
+    type: { photo: "itp:photo", clipart: "itp:clipart", line: "itp:lineart", gif: "itp:animated" }, layout: { square: "iar:s", wide: "iar:w", tall: "iar:t" }, time: { 86400: "qdr:d", 604800: "qdr:w", 2592000: "qdr:m", 31536000: "qdr:y" }, lic: { cc: "il:cl", share: "il:cl", other: "il:ol" } },
   bing: { size: { small: "imagesize-small", medium: "imagesize-medium", large: "imagesize-large", xl: "imagesize-wallpaper" }, color: { color: "color2-color", bw: "color2-bw", trans: "photo-transparent", ...Object.fromEntries(COLOURS.map(c => [c, "color2-FGcls_" + c.toUpperCase()])) },
-    type: { photo: "photo-photo", clipart: "photo-clipart", line: "photo-linedrawing", gif: "photo-animatedgif" }, layout: { square: "aspect-square", wide: "aspect-wide", tall: "aspect-tall" }, time: { 86400: "age-lt1440", 604800: "age-lt10080", 2592000: "age-lt43200", 31536000: "age-lt525600" } },
-  qwant: { size: plain("small", "medium", "large"), color: { color: "coloronly", bw: "monochrome", ...plain(...COLOURS) }, type: { photo: "photo", clipart: "clipart", gif: "animatedgif" }, time: { 86400: "day", 604800: "week", 2592000: "month" } },
+    type: { photo: "photo-photo", clipart: "photo-clipart", line: "photo-linedrawing", gif: "photo-animatedgif" }, layout: { square: "aspect-square", wide: "aspect-wide", tall: "aspect-tall" }, time: { 86400: "age-lt1440", 604800: "age-lt10080", 2592000: "age-lt43200", 31536000: "age-lt525600" },
+    lic: { cc: "licenseType-Any", pd: "license-L1", share: "license-L2_L3_L4_L5_L6_L7", commercial: "license-L2_L3_L4", modify: "license-L2_L3_L5_L6", modifyc: "license-L2_L3" } },
+  qwant: { size: plain("small", "medium", "large"), color: { color: "coloronly", bw: "monochrome", ...plain(...COLOURS) }, type: { photo: "photo", clipart: "clipart", gif: "animatedgif" }, time: { 86400: "day", 604800: "week", 2592000: "month" }, lic: { pd: "public", share: "share", commercial: "shareCommercially", modify: "modify", modifyc: "modifyCommercially" } },
   yandex: { size: plain("small", "medium", "large"), color: { color: "color", bw: "gray", teal: "cyan", purple: "violet", ...plain("red", "orange", "yellow", "green", "blue", "white", "black") }, type: { photo: "photo", clipart: "clipart", line: "lineart" }, layout: { square: "square", wide: "horizontal", tall: "vertical" } },
 };
 function imageParams(engine) {
@@ -473,7 +475,7 @@ function imageParams(engine) {
   if (!on.length) return "";
   if (engine === "google") return "&tbs=" + encodeURIComponent(on.map(([, w]) => w).join(","));
   if (engine === "bing") return "&qft=" + encodeURIComponent(on.map(([, w]) => "+filterui:" + w).join(""));
-  const names = engine === "qwant" ? { size: "size", color: "color", type: "imagetype", time: "freshness" } : { size: "isize", color: "icolor", type: "type", layout: "iorient" };
+  const names = engine === "qwant" ? { size: "size", color: "color", type: "imagetype", time: "freshness", lic: "license" } : { size: "isize", color: "icolor", type: "type", layout: "iorient" };
   return on.map(([k, w]) => `&${names[k]}=${w}`).join("");
 }
 function imageFits(i, k, v) {
@@ -481,10 +483,15 @@ function imageFits(i, k, v) {
   if (k === "size") return v === "small" ? long < 400 : v === "medium" ? long >= 400 && long <= 1024 : v === "large" ? long > 1024 : i.w * i.h >= 4e6;
   if (k === "layout") return v === "square" ? r > 0.9 && r < 1.1 : v === "wide" ? r >= 1.1 : r <= 0.9;
   if (k === "time") return i.ts >= Date.now() / 1000 - v;
+  if (k === "lic") {
+    // Everything on Wikimedia Commons may be shared, changed and sold, under the licence it shows.
+    const l = licenceKind(i), free = i.via === "Wikimedia Commons";
+    return v === "cc" ? !["unknown", "pd"].includes(l) : v === "pd" ? ["pd", "cc0"].includes(l) : v === "by" || v === "bysa" ? l === v : v === "other" ? false : free;
+  }
   if (k === "type") return ({ photo: /\.jpe?g$/i, clipart: /\.svg$/i, line: /\.svg$/i, gif: /\.gif$/i })[v].test(String(i.full || "").split("?")[0]);
   return false;
 }
-const IMAGE_KNOWS = { commons: ["size", "layout", "type", "time"], wikipedia: ["size", "layout", "type"], qwant: ["size", "layout"], helper_brave: ["size", "layout"] };
+const IMAGE_KNOWS = { commons: ["size", "layout", "type", "time", "lic"], wikipedia: ["size", "layout", "type"], qwant: ["size", "layout"], helper_brave: ["size", "layout"] };
 for (const [n, src] of Object.entries(IMAGE_SOURCES)) {
   const run = src.run, words = IMAGE_WORDS[n.replace("helper_", "")];
   src.run = async (q, o) => {
@@ -1130,6 +1137,20 @@ function prefetchMore() {
     m.aheadEmpty = n ? 0 : (m.aheadEmpty || 0) + 1;
   })().finally(() => { m.pf = null; });
 }
+// Draws again without moving what you're looking at (Show more, or an answer or picture that came later).
+function keepPlace(draw) {
+  const y = scrollY, onMore = document.activeElement?.classList.contains("show-more");
+  const all = () => [...document.querySelectorAll("#results a[href], #cards a[href], #media-grid a[href], #image-grid a[href]")];
+  const seen = y ? all().find(a => { const r = a.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < innerHeight; }) : null, top = seen?.getBoundingClientRect().top;
+  const out = draw();
+  if (y) {
+    const now = seen && (seen.isConnected ? seen : all().find(a => a.href === seen.href && a.className === seen.className));
+    const by = now ? now.getBoundingClientRect().top - top : y - scrollY;
+    if (Math.abs(by) >= 1) window.scrollBy({ top: by, behavior: "instant" });
+  }
+  if (onMore && !document.activeElement?.classList.contains("show-more")) document.querySelector(".show-more")?.focus({ preventScroll: true });
+  return out;
+}
 function moreButton(kind, label) {
   if (!more) return null;
   const b = el("button", { type: "button", className: "show-more", textContent: more.done ? "That's everything the sources returned" : more.busy ? "Loading more…" : label, disabled: more.done || more.busy });
@@ -1142,16 +1163,16 @@ async function showMore(kind) {
   if (!m || m.busy || m.done) return;
   // A page being fetched ahead: show its first answers as soon as there are any.
   if (m.pf) {
-    if (m.reveal(kind)) { return; }
-    m.busy = true; m.redraw();
-    while (m.pf && m === more && !m.reveal(kind)) await new Promise(r => setTimeout(r, 150));
+    if (keepPlace(() => m.reveal(kind))) { return; }
+    m.busy = true; keepPlace(m.redraw);
+    while (m.pf && m === more && !keepPlace(() => m.reveal(kind))) await new Promise(r => setTimeout(r, 150));
     m.busy = false;
     if (m !== more) return;
-    if (!m.pf) { if (m.reveal(kind)) return; }
-    else { m.redraw(); return; }
+    if (!m.pf) { if (keepPlace(() => m.reveal(kind))) return; }
+    else { keepPlace(m.redraw); return; }
   }
-  if (m.reveal(kind)) { setTimeout(prefetchMore, 300); return; }
-  m.busy = true; m.redraw();
+  if (keepPlace(() => m.reveal(kind))) { setTimeout(prefetchMore, 300); return; }
+  m.busy = true; keepPlace(m.redraw);
   let added = 0;
   for (let tries = 0; tries < 3 && !added; tries++) {
     m.page++;
@@ -1160,8 +1181,8 @@ async function showMore(kind) {
   }
   m.busy = false;
   if (!added) m.done = true;
-  m.reveal(kind, true);
-  m.redraw();
+  keepPlace(() => m.reveal(kind, true));
+  keepPlace(m.redraw);
 }
 
 let shown = 10;
@@ -1788,7 +1809,7 @@ async function go() {
       await Promise.all([settle(MAIN_SOURCES, query, page, d => { take(d.slice(n1), false); n1 = d.length; }), settle(cardSrc, query, page, d => { take(d.slice(n2), true); n2 = d.length; })]);
       return id === runId ? added : 0;
     },
-    redraw() { drawResults(rest, c); drawCards(); },
+    redraw: () => { drawResults(rest, c); drawCards(); },
   };
   drawResults(rest, c);
   drawCards();

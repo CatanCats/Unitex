@@ -85,8 +85,8 @@ function licenceKind(i) {
   const l = String(i.license || "").toLowerCase();
   if (/cc0|zero/.test(l)) return "cc0";
   if (/public domain|pdm|\bpd\b/.test(l)) return "pd";
-  if (/nc/.test(l)) return "nc";
-  if (/nd/.test(l)) return "nd";
+  if (/\bnc\b/.test(l)) return "nc";
+  if (/\bnd\b/.test(l)) return "nd";
   if (/by[- ]?sa/.test(l)) return "bysa";
   if (/\bby\b|cc by|cc-by/.test(l)) return "by";
   return "unknown";
@@ -289,6 +289,10 @@ function byNewest(list) {
 // ---------- draw the current tab ----------
 
 function drawTab() {
+  // The same search and filters: only more of it, so what you're looking at stays where it is.
+  if (tabFiltersFor + "\n" + JSON.stringify(tabFilters) === shownFor) keepPlace(paintTab); else paintTab();
+}
+function paintTab() {
   const t = cur(), v = t.view;
   let list = [...tabItems];
   if (t.free) list = list.filter(b => bookFree(b) || b.borrow);
@@ -316,16 +320,13 @@ function drawTab() {
       tabSelect("sort", "Sort: best match", [["new", "Newest first"], ["long", "Longest first"], ["short", "Shortest first"]]),
       tabCheck("playable", "Plays here"));
   } else if (v === "images") {
-    // Like the engines' image Tools. Size to date are asked of the engines themselves (IMAGE_FILTERS in search.js), so
-    // they search again; licence only leaves out what's here.
-    if (tabFilters.lic) list = list.filter(i => licenceOf(i) === tabFilters.lic || (tabFilters.lic === "commercial" && ["cc0", "pd", "by", "bysa"].includes(licenceKind(i))) || (tabFilters.lic === "cc" && licenceKind(i) !== "unknown"));
+    // Like the engines' image Tools, and asked of the engines themselves (IMAGE_FILTERS in search.js): each searches again.
     if (tabFilters.src) list = list.filter(v => v.via === tabFilters.src);
     for (const [k, [label, options]] of Object.entries(IMAGE_FILTERS)) {
       const s = tabSelect(k, label, options);
       s.onchange = () => { tabFilters[k] = s.value || undefined; go(); $("tab-bar").hidden = false; };
       bar.push(s);
     }
-    bar.push(tabSelect("lic", "Licence", [["cc", "Creative Commons licences"], ["commercial", "Commercial use allowed"], ["pd", "Public domain / CC0"]]));
     for (const s of bar) s.classList.add("fit");
   } else if (v === "books") {
     if (tabFilters.free) list = list.filter(b => bookFree(b) || b.borrow);
@@ -349,7 +350,8 @@ function drawTab() {
   // A new search, tab, filter or sort starts fresh.
   const ctx = tabFiltersFor + "\n" + JSON.stringify(tabFilters);
   const idOf = i => (t.view === "news" ? storyKey(i.title || "") : "") || i.url || i.thumb;
-  if (ctx === shownFor && shownIds.length) {
+  const same = ctx === shownFor;
+  if (same && shownIds.length) {
     const byId = new Map(list.map(i => [idOf(i), i]));
     const kept = shownIds.map(k => byId.get(k)).filter(Boolean), keptSet = new Set(kept);
     list = [...kept, ...list.filter(i => !keptSet.has(i))];
@@ -360,18 +362,27 @@ function drawTab() {
   const total = list.length;
   list = list.slice(0, tabLimit);
   const grid = $("media-grid"), results = $("results"), images = $("image-grid");
-  for (const x of [grid, results, images]) x.replaceChildren();
+  // What's already on the page stays as it is (a picture that couldn't load doesn't come back); only new items are added.
+  const into = !list.length || v === "maps" ? null : v === "videos" || v === "books" ? grid : v === "images" ? images : results;
+  for (const x of [grid, results, images]) if (x !== into) { x.replaceChildren(); x.shows = null; }
+  const put = make => {
+    const ids = list.map(idOf), had = same && into.shows?.length && into.childElementCount && into.shows.every((k, i) => k === ids[i]) ? into.shows.length : 0;
+    const add = list.slice(had).map((x, i) => make(x, had + i)).filter(Boolean);
+    had ? into.append(...add) : into.replaceChildren(...add);
+    into.shows = ids;
+  };
   grid.hidden = images.hidden = true;
   $("tab-bar").hidden = false;
   fill($("tab-bar"), sourcesPicker(), ...bar, total < tabItems.length && el("span", { className: "hint", textContent: `${tabItems.length - total} hidden by filters` }));
 
-  if (v === "videos") { fill(grid, ...list.map(videoCard)); grid.className = "media-grid videos"; grid.hidden = false; }
-  else if (v === "images") { fill(images, ...list.map((im, i) => { const a = imageTile(im); if (a) a.onclick = e => { e.preventDefault(); viewImage(list, i); }; return a; }).filter(Boolean)); images.hidden = false; }
-  else if (v === "books") { fill(grid, ...list.map(bookCard)); grid.className = "media-grid books"; grid.hidden = false; }
-  else if (v === "papers") results.replaceChildren(...list.map(paperItem));
+  if (v === "videos") { if (list.length) put(videoCard); grid.className = "media-grid videos"; grid.hidden = false; }
+  else if (v === "images") { if (list.length) put((im, i) => { const a = imageTile(im); if (a) a.onclick = e => { e.preventDefault(); viewImage(tabFiltered.slice(0, tabLimit), i); }; return a; }); images.hidden = false; }
+  else if (v === "books") { if (list.length) put(bookCard); grid.className = "media-grid books"; grid.hidden = false; }
+  else if (!list.length && v !== "maps") { /* said below */ }
+  else if (v === "papers") put(paperItem);
   else if (v === "maps") results.replaceChildren(el("li", { className: "places-li" }, list.length ? drawPlaces(list) : queryMap()));
-  else if (v === "news") { results.replaceChildren(...list.map(newsItem).filter(Boolean)); fixGoogleNewsLinks(results); }
-  else results.replaceChildren(...list.map(resultItem).filter(Boolean));
+  else if (v === "news") { put(newsItem); fixGoogleNewsLinks(results); }
+  else put(resultItem);
 
   $("status").textContent = list.length ? `Showing ${list.length} ${t.noun}` : "";
   if (!list.length && v !== "maps") results.replaceChildren(empty(tabItems.length || (v === "images" && Object.keys(imageFilters()).length) ? "Nothing matches these filters." : `No ${t.noun} found for this search.`));

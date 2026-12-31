@@ -43,7 +43,7 @@ async function enrichImages() {
     for (let c; (c = queue.shift());) {
       c.imageTried = true;
       const img = await pageImage(c.url);
-      if (img) { c.image = img; found++; clearTimeout(enrichTimer); enrichTimer = setTimeout(() => { if (typeof drawCards === "function" && MODES[topicId]) drawCards(); }, 400); }
+      if (img) { c.image = img; found++; clearTimeout(enrichTimer); enrichTimer = setTimeout(() => { if (typeof drawCards === "function" && MODES[topicId]) keepPlace(drawCards); }, 400); }
     }
   }));
   enriching = false;

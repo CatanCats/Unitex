@@ -694,6 +694,7 @@ button.src { cursor: pointer; font: inherit; font-size: 0.76rem; font-weight: 60
 .show-more:disabled { color: var(--muted); cursor: default; }
 .more-li { list-style: none; }
 .more-row:empty { display: none; }
+.more-row, .more-li, #related { overflow-anchor: none; } /* the browser holds on to the results above, not to what comes after them */
 
 /* ---------- Modes: full width, results stay below, Your list is a button ---------- */
 body.mode-on #results { display: block !important; }
