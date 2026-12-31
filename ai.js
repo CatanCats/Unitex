@@ -437,13 +437,16 @@ async function askSite(ai, messages, onText, onNote, signal) {
 }
 
 let nanoKept = null; // Gemini Nano, kept ready between questions
+// The online ones in the AI tab are the AIs' own websites, never what a search engine shows above its results: those
+// (ONLINE_AIS) are for the overview on the All tab. (The Android app can't open the websites yet, so it has only those.)
+const tabAis = () => androidApp() ? ONLINE_AIS.filter(e => e.id !== "bing") : SITE_AIS;
 window.unitexAi = {
   // `start` is the one a new chat begins with. An AI that can't run in this browser isn't listed.
   async models() {
     const { avail } = await pickModel(), first = chosenAi();
-    const all = [...(androidApp() ? [] : SITE_AIS), ...ONLINE_AIS.filter(e => e.id !== "bing"), ...AI_MODELS.filter(m => avail[m.id].state !== "no")];
-    // The last one asked in the AI tab, else the one in Settings.
-    const last = store.get("unitex.ai.tab", ""), start = all.find(m => m.id === last) || all.find(m => m.id === first) || all.find(m => m.id === "copilot") || all[0];
+    const all = [...tabAis(), ...AI_MODELS.filter(m => avail[m.id].state !== "no")];
+    // The last one asked in the AI tab, else the one in Settings if it's in this list, else ChatGPT.
+    const last = store.get("unitex.ai.tab", ""), start = all.find(m => m.id === last) || all.find(m => m.id === first) || all[0];
     const running = m => m.kind === "chrome" ? !!nanoKept : !!webEngineModel && webEngineModel.startsWith(m.base + "-");
     return all.map(m => ({ start: m === start, ...(!aiModel(m.id) ? { id: m.name, cloud: true, loaded: true }
       : { id: m.name, loaded: running(m), download: avail[m.id].state === "ready" ? "" : (m.note.match(/about [\d.]+ GB/) || ["once"])[0] }) }));
@@ -463,7 +466,7 @@ window.unitexAi = {
   },
   // onText gets the whole answer so far, onNote what it's waiting for (a download). Returns { text, model }.
   async answer({ model, messages, maxTokens, onText, onNote, signal }) {
-    const chosen = [...SITE_AIS, ...ONLINE_AIS, ...AI_MODELS].find(m => m.name === model)?.id || chosenAi();
+    const chosen = [...tabAis(), ...AI_MODELS].find(m => m.name === model)?.id || tabAis()[0].id; // (an older chat can name one that's gone)
     store.set("unitex.ai.tab", chosen);
     const asked = messages.filter(m => m.role === "user").map(lastText), q = (asked.at(-1) || "").trim();
     if (!q) throw new Error("There's no question to answer.");
