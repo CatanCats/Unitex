@@ -684,12 +684,12 @@ const newsShape = r => ({ ...r, thumb: r.image, outlet: r.domain, meta: r.ts ? a
 //   ["https://encrypted-tbn0.gstatic.com/images?q=tbn:…",183,275],["https://site/full.jpg",1067,1600], … "2003":[null,"…","https://the page","Title"
 function googleImages(html) {
   const text = html.replace(/\\x([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\\//g, "/");
-  const at = [...text.matchAll(/\["(https:\/\/encrypted-tbn\d\.gstatic\.com\/images\?[^"\s]+)",\s*\d+,\s*\d+\s*\],\s*\["(https?:\/\/[^"\s]+)",\s*\d+,\s*\d+/g)], seen = new Set(), out = [];
+  const at = [...text.matchAll(/\["(https:\/\/encrypted-tbn\d\.gstatic\.com\/images\?[^"\s]+)",\s*\d+,\s*\d+\s*\],\s*\["(https?:\/\/[^"\s]+)",\s*(\d+),\s*(\d+)/g)], seen = new Set(), out = [];
   at.forEach((m, n) => {
     const own = text.slice(m.index + m[0].length, Math.min(at[n + 1]?.index ?? Infinity, m.index + m[0].length + 6000));
     const [, url, title] = own.match(/"2003":\s*\[[^\[\]]*?"(https?:\/\/[^"\s]+)",\s*"((?:[^"\\]|\\.)*)"/) || [];
     if (seen.has(m[2]) || !url || isEnginePage(url)) return;
-    seen.add(m[2]); out.push({ thumb: m[1], full: m[2], url, title: (title || "").replace(/\\(.)/g, "$1") || new URL(url).hostname, via: "Google Images" });
+    seen.add(m[2]); out.push({ thumb: m[1], full: m[2], w: +m[4], h: +m[3], url, title: (title || "").replace(/\\(.)/g, "$1") || new URL(url).hostname, via: "Google Images" });
   });
   return out;
 }
@@ -766,14 +766,14 @@ const HELPER_VERTICALS = {
   images: {
     google: { paged: true, name: "Google Images", async run(q, { page: P = 0 } = {}) {
       // Google's own Images tab. (Its old page without JavaScript, gbv=1, only says "Update your browser" now.)
-      const url = `https://www.google.com/search?q=${encodeURIComponent(q)}&udm=2&hl=en`, { html, doc, base } = await helperDoc(url), found = googleImages(html), all = found.length ? found : googleTiles(html, doc, base);
+      const url = `https://www.google.com/search?q=${encodeURIComponent(q)}&udm=2&hl=en${imageParams("google")}`, { html, doc, base } = await helperDoc(url), found = googleImages(html), all = found.length ? found : googleTiles(html, doc, base);
       if (!all.length && /\/httpservice\/retry\/enablejs|If you're having trouble accessing Google/.test(html)) throw blocked("asked for a bot check (open Google Images once yourself to clear it)", url);
-      if (!all.length && !/did not match any/i.test(html)) throw new Error("Google's page has changed and couldn't be read");
+      if (!all.length && !imageParams("google") && !/did not match any/i.test(html)) throw new Error("Google's page has changed and couldn't be read");
       return all.slice(P * 30, P * 30 + 30); // one page has about 100
     }},
     brave: { paged: true, name: "Brave Images", async run(q, { page: P = 0 } = {}) {
       const url = `https://search.brave.com/images?q=${encodeURIComponent(q)}${P ? `&offset=${P}` : ""}`, { html } = await helperDoc(url), lists = dataResults(html);
-      const out = lists.flat().filter(r => r?.thumbnail?.src && /^https?:/.test(r.url || "")).map(r => ({ thumb: r.thumbnail.src, full: r.properties?.url || undefined, url: r.url, title: r.title || new URL(r.url).hostname, via: "Brave Images" }));
+      const out = lists.flat().filter(r => r?.thumbnail?.src && /^https?:/.test(r.url || "")).map(r => ({ thumb: r.thumbnail.src, full: r.properties?.url || undefined, w: +r.properties?.width || undefined, h: +r.properties?.height || undefined, url: r.url, title: r.title || new URL(r.url).hostname, via: "Brave Images" }));
       if (!out.length && !lists.length) throw /page:"\/captcha"/.test(html) ? blocked("asked for a CAPTCHA (open Brave Search once yourself to clear it)", url) : new Error("Brave's page has changed and couldn't be read");
       return out;
     }},
@@ -788,7 +788,7 @@ const HELPER_VERTICALS = {
       }).filter(Boolean).slice(0, 20);
     }},
     yandex: { paged: true, name: "Yandex Images", async run(q, { page: P = 0 } = {}) {
-      const { doc, base, html } = await helperDoc(`https://yandex.com/images/search?text=${encodeURIComponent(q)}&p=${P}`);
+      const { doc, base, html } = await helperDoc(`https://yandex.com/images/search?text=${encodeURIComponent(q)}&p=${P}${imageParams("yandex")}`);
       if (/showcaptcha|smartcaptcha/i.test(base) || doc.querySelector("form[action*='captcha' i], .CheckboxCaptcha, .AdvancedCaptcha, #checkbox-captcha-form")) throw blocked("asked for a CAPTCHA (open yandex.com/images once yourself to clear it)", base);
       // Only real image tiles: links carrying img_url (the picture); the page it is on comes from the tile's data.
       const out = [], seen = new Set();
@@ -816,7 +816,7 @@ const HELPER_VERTICALS = {
       return out.slice(0, 24);
     }},
     bing: { paged: true, name: "Bing Images", async run(q, { page: P = 0 } = {}) {
-      const { doc } = await helperDoc(`https://www.bing.com/images/search?q=${encodeURIComponent(q)}&form=HDRSC2&first=${P * 35 + 1}`);
+      const { doc } = await helperDoc(`https://www.bing.com/images/search?q=${encodeURIComponent(q)}&form=HDRSC2&first=${P * 35 + 1}${imageParams("bing")}`);
       return [...doc.querySelectorAll("a.iusc[m]")].map(a => attrJson(a, "m")).filter(m => m?.turl && m?.purl)
         .map(m => ({ thumb: m.turl, full: m.murl, url: m.purl, title: String(m.t || m.desc || "").replace(/[\uE000\uE001]/g, ""), via: "Bing Images", site: (() => { try { return new URL(m.purl).hostname; } catch { return ""; } })() }));
     }},

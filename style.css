@@ -867,6 +867,7 @@ body:not(.web-tab) .tools-row { max-width: none; }
 .tool-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-lg); }
 .tool-label { font-size: 0.8rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 .tools-row .f-input, .tool-select { padding: 7px 10px; border-radius: 999px; font-size: 0.82rem; }
+.tools-row .f-input.fit { field-sizing: content; } /* as wide as what is chosen, so all of them fit on one line */
 .sp-group { margin-bottom: 10px; }
 .sp-group h4 { margin: 0 0 4px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .sp-row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 8px; padding: 5px 4px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }

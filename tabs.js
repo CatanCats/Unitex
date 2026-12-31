@@ -316,12 +316,17 @@ function drawTab() {
       tabSelect("sort", "Sort: best match", [["new", "Newest first"], ["long", "Longest first"], ["short", "Shortest first"]]),
       tabCheck("playable", "Plays here"));
   } else if (v === "images") {
-    // Like the engines' image Tools: licence and website.
+    // Like the engines' image Tools. Size to date are asked of the engines themselves (IMAGE_FILTERS in search.js), so
+    // they search again; licence only leaves out what's here.
     if (tabFilters.lic) list = list.filter(i => licenceOf(i) === tabFilters.lic || (tabFilters.lic === "commercial" && ["cc0", "pd", "by", "bysa"].includes(licenceKind(i))) || (tabFilters.lic === "cc" && licenceKind(i) !== "unknown"));
-    if (tabFilters.site) list = list.filter(i => imgSite(i) === tabFilters.site);
     if (tabFilters.src) list = list.filter(v => v.via === tabFilters.src);
-    bar.push(tabSelect("lic", "Any licence", [["cc", "Creative Commons licences"], ["commercial", "Commercial use allowed"], ["pd", "Public domain / CC0"]]),
-      tabSelect("site", "All websites", opts(tabItems.map(imgSite)).slice(0, 60)));
+    for (const [k, [label, options]] of Object.entries(IMAGE_FILTERS)) {
+      const s = tabSelect(k, label, options);
+      s.onchange = () => { tabFilters[k] = s.value || undefined; go(); $("tab-bar").hidden = false; };
+      bar.push(s);
+    }
+    bar.push(tabSelect("lic", "Licence", [["cc", "Creative Commons licences"], ["commercial", "Commercial use allowed"], ["pd", "Public domain / CC0"]]));
+    for (const s of bar) s.classList.add("fit");
   } else if (v === "books") {
     if (tabFilters.free) list = list.filter(b => bookFree(b) || b.borrow);
     if (tabFilters.sort === "new") list.sort((a, b) => (b.year || 0) - (a.year || 0));
@@ -369,7 +374,7 @@ function drawTab() {
   else results.replaceChildren(...list.map(resultItem).filter(Boolean));
 
   $("status").textContent = list.length ? `Showing ${list.length} ${t.noun}` : "";
-  if (!list.length && v !== "maps") results.replaceChildren(empty(tabItems.length ? "Nothing matches these filters." : `No ${t.noun} found for this search.`));
+  if (!list.length && v !== "maps") results.replaceChildren(empty(tabItems.length || (v === "images" && Object.keys(imageFilters()).length) ? "Nothing matches these filters." : `No ${t.noun} found for this search.`));
   let row = $("tab-more");
   if (!row) { row = el("div", { id: "tab-more", className: "more-row" }); $("media-grid").after(row); }
   fill(row, list.length && v !== "maps" && moreButton(v, `Show more ${t.noun}`));
@@ -380,8 +385,8 @@ function showTab(items) {
   // A new tab starts with no filters; a new search keeps the general ones (length, sort…) but not
   // the ones that name something in the old results (an outlet, a website, a country).
   if (tabFiltersFor.split("\n")[0] !== tab + "/" + sub) tabFilters = {};
-  else if (tabFiltersFor !== tab + "/" + sub + "\n" + query) for (const k of ["outlet", "region", "site", "src"]) delete tabFilters[k];
+  else if (tabFiltersFor !== tab + "/" + sub + "\n" + query) for (const k of ["outlet", "region", "src"]) delete tabFilters[k];
   tabFiltersFor = tab + "/" + sub + "\n" + query;
-  tabItems = items;
+  tabItems = cur().view === "images" ? uniqueImages(items) : items;
   drawTab();
 }

@@ -233,10 +233,10 @@ for (const id of Object.keys(LISTING_SITES)) {
 // Image sources return [{ thumb, url, title, via }].
 const IMAGE_SOURCES = {
   commons: { paged: true, name: "Wikimedia Commons", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=16&gsroffset=${P * 16}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*`);
+    const d = await getJson(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=16&gsroffset=${P * 16}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|timestamp&iiurlwidth=400&format=json&origin=*`);
     return Object.values(d.query?.pages || {}).sort((a, b) => a.index - b.index)
       .filter(p => p.imageinfo?.[0]?.thumburl && !/\.(pdf|djvu|ogg|webm|tif)$/i.test(p.title))
-      .map(p => ({ thumb: p.imageinfo[0].thumburl, full: p.imageinfo[0].url, url: p.imageinfo[0].descriptionurl, title: p.title.replace(/^File:/, "").replace(/\.\w+$/, ""), via: "Wikimedia Commons", license: "Free licence (see page)" }));
+      .map(p => ({ thumb: p.imageinfo[0].thumburl, full: p.imageinfo[0].url, w: p.imageinfo[0].width, h: p.imageinfo[0].height, ts: Date.parse(p.imageinfo[0].timestamp) / 1000, url: p.imageinfo[0].descriptionurl, title: p.title.replace(/^File:/, "").replace(/\.\w+$/, ""), via: "Wikimedia Commons", license: "Free licence (see page)" }));
   }},
 };
 
@@ -359,7 +359,7 @@ Object.assign(IMAGE_SOURCES, {
   wikipedia: { paged: true, name: "Wikipedia", async run(q, { page: P = 0 } = {}) {
     const d = await getJson(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=12&gsroffset=${P * 12}&prop=pageimages&piprop=thumbnail|original&pithumbsize=400&format=json&origin=*`);
     return Object.values(d.query?.pages || {}).sort((a, b) => a.index - b.index).filter(p => p.thumbnail?.source)
-      .map(p => ({ thumb: p.thumbnail.source, full: p.original?.source, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`, title: p.title, via: "Wikipedia" }));
+      .map(p => ({ thumb: p.thumbnail.source, full: p.original?.source, w: p.original?.width, h: p.original?.height, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`, title: p.title, via: "Wikipedia" }));
   }},
 });
 
@@ -397,8 +397,8 @@ Object.assign(VIDEO_SOURCES, {
 const qwantSecs = d => d > 36000 ? Math.round(d / 1000) : d;
 Object.assign(IMAGE_SOURCES, {
   qwant: { paged: true, name: "Qwant Images", async run(q, { page: P = 0 } = {}) {
-    const d = await getJson(`https://api.qwant.com/v3/search/images?q=${encodeURIComponent(q)}&count=30&offset=${P * 30}&locale=en_GB&device=desktop&safesearch=1`);
-    return (d.data?.result?.items || []).map(i => ({ thumb: i.thumbnail, full: i.media, url: i.url, title: i.title, via: "Qwant Images", site: host(i.url) }));
+    const d = await getJson(`https://api.qwant.com/v3/search/images?q=${encodeURIComponent(q)}&count=30&offset=${P * 30}&locale=en_GB&device=desktop&safesearch=1${imageParams("qwant")}`);
+    return (d.data?.result?.items || []).map(i => ({ thumb: i.thumbnail, full: i.media, w: +i.width || undefined, h: +i.height || undefined, url: i.url, title: i.title, via: "Qwant Images", site: host(i.url) }));
   }},
 });
 Object.assign(VIDEO_SOURCES, {
@@ -446,6 +446,62 @@ Object.assign(PLACE_SOURCES, {
 for (const src of Object.values(NEWS_SOURCES)) { const run = src.run; src.run = async (...a) => (await run.apply(src, a)).filter(x => !newsBlocked(x)); }
 for (const [tabId, sources] of Object.entries({ news: NEWS_SOURCES, images: IMAGE_SOURCES, videos: VIDEO_SOURCES, books: BOOK_SOURCES })) {
   for (const [id, src] of Object.entries(HELPER_VERTICALS[tabId])) sources["helper_" + id] = { ...src, enabled: () => !!helperVersion() };
+}
+// ---------- the Images tab's filters: size, colour, type, layout and date ----------
+// An engine that has the filter is asked for it (imageParams); from the others only pictures known to fit are kept
+// (imageFits), and one that can't tell isn't asked at all.
+const IMAGE_FILTERS = {
+  size: ["Image size", [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["xl", "Extra large"]]],
+  color: ["Colour", [["color", "Full colour"], ["bw", "Black and white"], ["trans", "Transparent"], ...["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "White", "Gray", "Black", "Brown"].map(c => [c.toLowerCase(), c.replace("Gray", "Grey")])]],
+  type: ["Type", [["photo", "Photo"], ["clipart", "Clip art"], ["line", "Line drawing"], ["gif", "Animated GIF"]]],
+  layout: ["Layout", [["square", "Square"], ["wide", "Wide"], ["tall", "Tall"]]],
+  time: ["Date", [["86400", "Past 24 hours"], ["604800", "Past week"], ["2592000", "Past month"], ["31536000", "Past year"]]],
+};
+const imageFilters = () => cur().view === "images" && tabFiltersFor.startsWith(tab + "/") ? Object.fromEntries(Object.keys(IMAGE_FILTERS).filter(k => tabFilters[k]).map(k => [k, tabFilters[k]])) : {};
+// Each engine's own words for them. A choice it doesn't have isn't listed.
+const plain = (...names) => Object.fromEntries(names.map(n => [n, n])), COLOURS = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "white", "gray", "black", "brown"];
+const IMAGE_WORDS = {
+  google: { size: { small: "isz:i", medium: "isz:m", large: "isz:l", xl: "isz:lt,islt:4mp" }, color: { color: "ic:color", bw: "ic:gray", trans: "ic:trans", ...Object.fromEntries(COLOURS.map(c => [c, "ic:specific,isc:" + c])) },
+    type: { photo: "itp:photo", clipart: "itp:clipart", line: "itp:lineart", gif: "itp:animated" }, layout: { square: "iar:s", wide: "iar:w", tall: "iar:t" }, time: { 86400: "qdr:d", 604800: "qdr:w", 2592000: "qdr:m", 31536000: "qdr:y" } },
+  bing: { size: { small: "imagesize-small", medium: "imagesize-medium", large: "imagesize-large", xl: "imagesize-wallpaper" }, color: { color: "color2-color", bw: "color2-bw", trans: "photo-transparent", ...Object.fromEntries(COLOURS.map(c => [c, "color2-FGcls_" + c.toUpperCase()])) },
+    type: { photo: "photo-photo", clipart: "photo-clipart", line: "photo-linedrawing", gif: "photo-animatedgif" }, layout: { square: "aspect-square", wide: "aspect-wide", tall: "aspect-tall" }, time: { 86400: "age-lt1440", 604800: "age-lt10080", 2592000: "age-lt43200", 31536000: "age-lt525600" } },
+  qwant: { size: plain("small", "medium", "large"), color: { color: "coloronly", bw: "monochrome", ...plain(...COLOURS) }, type: { photo: "photo", clipart: "clipart", gif: "animatedgif" }, time: { 86400: "day", 604800: "week", 2592000: "month" } },
+  yandex: { size: plain("small", "medium", "large"), color: { color: "color", bw: "gray", teal: "cyan", purple: "violet", ...plain("red", "orange", "yellow", "green", "blue", "white", "black") }, type: { photo: "photo", clipart: "clipart", line: "lineart" }, layout: { square: "square", wide: "horizontal", tall: "vertical" } },
+};
+function imageParams(engine) {
+  const on = Object.entries(imageFilters()).map(([k, v]) => [k, IMAGE_WORDS[engine][k]?.[v]]).filter(([, w]) => w);
+  if (!on.length) return "";
+  if (engine === "google") return "&tbs=" + encodeURIComponent(on.map(([, w]) => w).join(","));
+  if (engine === "bing") return "&qft=" + encodeURIComponent(on.map(([, w]) => "+filterui:" + w).join(""));
+  const names = engine === "qwant" ? { size: "size", color: "color", type: "imagetype", time: "freshness" } : { size: "isize", color: "icolor", type: "type", layout: "iorient" };
+  return on.map(([k, w]) => `&${names[k]}=${w}`).join("");
+}
+function imageFits(i, k, v) {
+  const long = Math.max(i.w, i.h), r = i.w / i.h;
+  if (k === "size") return v === "small" ? long < 400 : v === "medium" ? long >= 400 && long <= 1024 : v === "large" ? long > 1024 : i.w * i.h >= 4e6;
+  if (k === "layout") return v === "square" ? r > 0.9 && r < 1.1 : v === "wide" ? r >= 1.1 : r <= 0.9;
+  if (k === "time") return i.ts >= Date.now() / 1000 - v;
+  if (k === "type") return ({ photo: /\.jpe?g$/i, clipart: /\.svg$/i, line: /\.svg$/i, gif: /\.gif$/i })[v].test(String(i.full || "").split("?")[0]);
+  return false;
+}
+const IMAGE_KNOWS = { commons: ["size", "layout", "type", "time"], wikipedia: ["size", "layout", "type"], qwant: ["size", "layout"], helper_brave: ["size", "layout"] };
+for (const [n, src] of Object.entries(IMAGE_SOURCES)) {
+  const run = src.run, words = IMAGE_WORDS[n.replace("helper_", "")];
+  src.run = async (q, o) => {
+    const rest = Object.entries(imageFilters()).filter(([k, v]) => !words?.[k]?.[v]);
+    if (rest.some(([k]) => !IMAGE_KNOWS[n]?.includes(k))) return [];
+    return (await run.call(src, q, o)).filter(i => rest.every(([k, v]) => imageFits(i, k, v)));
+  };
+}
+// One of each picture: the same picture address (whatever size it's asked for), small picture or page address is shown once.
+const pictureKey = u => /^data:/.test(u) ? u : urlKey(u.replace(/\/thumb(\/.+\.\w+)\/[^/]*$/, "$1").replace(/-\d+x\d+(?=\.\w+($|\?))/, "").replace(/([?&])(w|h|width|height|resize|fit|quality|q|auto|format|fm|crop|dpr|strip|ssl)=[^&]*/g, (m, a) => a === "?" ? "?" : ""));
+function uniqueImages(list) {
+  const seen = new Set();
+  return list.filter(i => {
+    const keys = [i.full && pictureKey(i.full), i.thumb && (/encrypted-tbn|bing\.(com|net)\/th/.test(i.thumb) ? i.thumb : pictureKey(i.thumb)), i.url && "page " + urlKey(i.url)].filter(Boolean), had = keys.some(k => seen.has(k));
+    for (const k of keys) seen.add(k);
+    return !had;
+  });
 }
 // Shopping: with the helper, stores' and engines' shopping pages are read and become product cards:
 // Amazon, eBay, Google Shopping, Bing Shopping and the big stores in your country (STORES in helper.js).
@@ -976,7 +1032,7 @@ document.addEventListener("unitex-saved-changed", () => { if (MODES[topicId] && 
 const settleCache = new Map();
 function runCached(n, s, q, page) {
   // (A category page reads the stores' own category, not a search: kept apart from the same words searched.)
-  const key = [n, q, page, topicId, regionId, [...offSites].join(","), shopCategory?.q === q ? "cat:" + shopCategory.name : ""].join("|");
+  const key = [n, q, page, topicId, regionId, [...offSites].join(","), shopCategory?.q === q ? "cat:" + shopCategory.name : "", ...Object.entries(imageFilters()).flat()].join("|");
   const hit = settleCache.get(key);
   if (hit && Date.now() - hit.t < 120000) return hit.p;
   // No ads, whatever the source: anything an ad server links to or that's marked sponsored is dropped.
@@ -1657,7 +1713,8 @@ async function go() {
         await settle(c.sources, q, page, d => {
           if (id !== runId) return;
           const seen = new Set(tabItems.map(keyOf));
-          const fresh = roundRobin(order(d.slice(n)), keyOf).filter(i => !seen.has(keyOf(i)));
+          let fresh = roundRobin(order(d.slice(n)), keyOf).filter(i => !seen.has(keyOf(i)));
+          if (c.view === "images") fresh = uniqueImages([...tabItems, ...fresh]).slice(tabItems.length);
           n = d.length;
           tabItems.push(...fresh);
           added += fresh.length;
@@ -1737,7 +1794,7 @@ async function go() {
   drawCards();
 
   if (!c.shop && !MODES[topicId] && !aiStarted) renderAiOverview(query, main);
-  const tiles = roundRobin(images.map(s => s.r || []).map(l => l.filter(i => aboutSearch(i.title, query, 0.01))), i => i.thumb).slice(0, 6).map(imageTile).filter(Boolean);
+  const tiles = uniqueImages(roundRobin(images.map(s => s.r || []).map(l => l.filter(i => aboutSearch(i.title, query, 0.01))), i => i.thumb)).slice(0, 6).map(imageTile).filter(Boolean);
   if (tiles.length && tab === "all" && topicId === "all") {
     imagePack = el("li", { className: "image-pack" },
       el("div", { className: "pack-head" }, el("h2", { textContent: "Images" }), el("button", { type: "button", className: "pack-more", textContent: "More images →", onclick: () => { tab = "images"; sub = ""; go(); } })),
