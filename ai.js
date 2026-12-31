@@ -1,7 +1,7 @@
 // Unitex AI: the overview on the All tab, and the AIs behind the AI tab's page.
 //  - You pick the AI in the overview or in Settings. By default it is Google's own AI answer (the AI Overview, or Google's AI Mode when there is no overview),
 //    read from Google's results page: no account, no sign-in, nothing to pick.
-//  - In the AI tab also ChatGPT, Gemini and Copilot, asked on their own websites in a tab the helper opens (extension/ai-site.js).
+//  - In the AI tab also ChatGPT, Gemini and Copilot, asked on their own websites, which the helper opens out of sight (extension/ai-site.js).
 //  - Without the helper, an AI that already runs on this computer (Gemini Nano in Chrome, or a model downloaded before)
 //    writes the answer from Unitex's own search results and cites them as [1], [2]…
 
@@ -408,26 +408,27 @@ async function askSite(ai, messages, onText, onNote, signal) {
     if (at) siteAsk({ op: "close", tab: at.tab }).catch(() => {});
     onNote(`Opening ${ai.name}`);
     at = siteTabs[ai.id] = { ...(await siteAsk({ op: "open", site: ai.id })), turn: Date.now() };
-    // A chat that went on with another AI, or before its tab was closed: what was said so far goes along.
+    // A chat that went on with another AI, or before its window was closed: what was said so far goes along.
     at.q = talk.length > 1 ? `Our conversation so far:\n\n${talk.slice(0, -1).map(m => `${m.role === "user" ? "Me" : "You"}: ${lastText(m)}`).join("\n\n")}\n\nMy next message: ${q}` : q;
   } else { at.q = q; at.turn++; }
   clearTimeout(at.idle);
   at.asked = null;
-  let shown = false, shows = 0, since = Date.now(), sent = "", text = "", info = "";
+  let shown = false, told = false, shows = 0, since = Date.now(), sent = "", text = "", info = "";
   const show = async () => { shown = true; shows++; onNote(state === "writing" ? `${ai.name} only goes on writing while you can see its page, so it stays in front until it's done` : `${ai.name} needs you: answer what its page asks (a security check, cookies or a sign-in) and Unitex goes on by itself`); await siteAsk({ op: "show", tab: at.tab }); };
   for (;;) {
     if (signal?.aborted) { siteAsk({ op: "stop", tab: at.tab }).catch(() => {}); throw new Error("stopped"); }
     const r = await siteAsk({ op: "step", tab: at.tab, q: at.q, turn: at.turn });
-    if (r.state === "closed") { delete siteTabs[ai.id]; throw new Error("its tab was closed"); }
+    if (r.state === "closed") { delete siteTabs[ai.id]; throw new Error("its window was closed"); }
     info = r.info || info;
     if (r.state !== state || (r.text || "") !== text) { state = r.state; if (r.state !== "check" && r.state !== "waiting") since = Date.now(); }
+    if (state === "writing" && !told) { told = true; onNote(`${ai.name} is writing`); }
     text = r.text || "";
     if (shown && text && (shows < 2 || state === "done")) { shown = false; siteAsk({ op: "back", tab: at.tab }).catch(() => {}); }
     if (state === "done") { if (shown) siteAsk({ op: "back", tab: at.tab }).catch(() => {}); break; }
     // Whole paragraphs only, since the last one is still being written.
     const whole = text.slice(0, Math.max(0, text.lastIndexOf("\n\n")));
     if (whole.length > sent.length && whole.startsWith(sent) && (whole.match(/^```/gm) || []).length % 2 === 0) { sent = whole; onText(whole, ai.name); }
-    if (!shown && state !== "done" && Date.now() - since > (state === "check" ? 4000 : 15000)) await show();
+    if (!shown && state !== "done" && Date.now() - since > (state === "check" ? 4000 : 30000)) await show();
     if (Date.now() - since > (shown ? 300000 : 180000)) throw new Error(`no answer came. Please send this line to get it fixed: ${info}`);
     await sleep(state === "waiting" ? 500 : 800);
   }
@@ -472,8 +473,8 @@ window.unitexAi = {
     if (!q) throw new Error("There's no question to answer.");
     const site = SITE_AIS.find(s => s.id === chosen);
     if (site) {
-      if (!helperVersion()) throw new Error(`${site.name} is asked on its own website, in a tab Unitex Helper opens. Install Unitex Helper, or pick an AI on this computer.`);
-      if (versionLess(helperVersion(), "1.26.1")) throw new Error(`${site.name} needs Unitex Helper 1.26.1 (you have ${helperVersion()}). Update it, or pick another AI.`);
+      if (!helperVersion()) throw new Error(`${site.name} is asked on its own website, which Unitex Helper opens out of sight. Install Unitex Helper, or pick an AI on this computer.`);
+      if (versionLess(helperVersion(), "1.26.2")) throw new Error(`${site.name} needs Unitex Helper 1.26.2 (you have ${helperVersion()}). Update it, or pick another AI.`);
       try { return { text: await askSite(site, messages, onText, onNote, signal), model: site.name }; }
       catch (e) { throw new Error(`${site.name} couldn't answer: ${e.message}.`); }
     }

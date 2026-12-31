@@ -147,23 +147,45 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
 });
 
 // ---------- ChatGPT, Gemini and Copilot, on their own websites ----------
-// Opens the site in a tab behind Unitex, with your own sign-in if you have one, and has ai-site.js ask the question there.
-// Only the tab opened for it is touched. When the site wants something from you, Unitex asks to show you the tab.
+// Opens the site in a small window kept minimised (a tab behind Unitex where that can't be), with your own sign-in if you have one, and has ai-site.js ask the question there.
+// Only the page opened for it is touched. When the site wants something from you, Unitex asks to show it to you.
 const AI_SITES = { chatgpt: "https://chatgpt.com/", gemini: "https://gemini.google.com/app", copilot: "https://copilot.microsoft.com/" };
 const aiSiteUrl = u => { try { return /^(chatgpt\.com|gemini\.google\.com|((www\.)?copilot|copilot\.microsoft)\.com)$/.test(new URL(u).hostname); } catch { return false; } };
 const call = (f, ...args) => new Promise((ok, no) => f(...args, r => { const e = api.runtime.lastError; e ? no(new Error(e.message)) : ok(r); }));
+const aiOpened = new Set();
+// A page nobody sees is hardly ever drawn, and these sites write their answer as they draw: this has them go on meanwhile.
+// (Once the chat itself is there, not on a check or sign-in page.)
+function drawUnseen() {
+  if (!window.unitexDraw) {
+    const later = new Map(), real = window.requestAnimationFrame.bind(window), stop = window.cancelAnimationFrame.bind(window); let n = 1e9;
+    window.requestAnimationFrame = f => { const id = ++n; later.set(id, f); real(t => { if (later.delete(id)) f(t); }); return id; }; // drawn, or done here: whichever is first
+    window.cancelAnimationFrame = id => { if (!later.delete(id)) stop(id); };
+    window.unitexDraw = () => { for (let i = 0, t = performance.now(); i < 40 && later.size; i++, t += 16) { const now = [...later.values()]; later.clear(); for (const f of now) try { f(t); } catch (e) { console.error(e); } } };
+  }
+  window.unitexDraw();
+}
 async function askAiSite({ op, site, tab, q, turn }, from) {
   if (!api.tabs?.create || !api.scripting) return { error: "this app can't open it yet" };
   if (op === "open") {
     if (!AI_SITES[site]) return { error: "not allowed" };
-    const t = await call(api.tabs.create.bind(api.tabs), { url: AI_SITES[site], active: false, ...(from?.id != null ? { openerTabId: from.id } : {}) });
+    const w = api.windows?.create && await call(api.windows.create.bind(api.windows), { url: AI_SITES[site], type: "popup", state: "minimized" }).catch(() => null);
+    // (Some browsers open it in full all the same: then it's put away at once, and Unitex stays in front.)
+    if (w && w.state !== "minimized") { await call(api.windows.update.bind(api.windows), w.id, { state: "minimized" }).catch(() => {}); if (from?.windowId != null) await call(api.windows.update.bind(api.windows), from.windowId, { focused: true }).catch(() => {}); }
+    const t = w?.tabs?.[0] || await call(api.tabs.create.bind(api.tabs), { url: AI_SITES[site], active: false, ...(from?.id != null ? { openerTabId: from.id } : {}) });
+    aiOpened.add(t.id);
     api.tabs.update(t.id, { autoDiscardable: false }, () => void api.runtime.lastError);
     return { tab: t.id };
   }
   const t = await call(api.tabs.get.bind(api.tabs), tab).catch(() => null);
   if (!t) return { state: "closed" };
-  if (op === "show") { await call(api.tabs.update.bind(api.tabs), tab, { active: true }); return {}; }
-  if (op === "back") { if (from?.id != null) await call(api.tabs.update.bind(api.tabs), from.id, { active: true }); return {}; }
+  const win = t.windowId !== from?.windowId ? t.windowId : null, toWin = (id, how) => call(api.windows.update.bind(api.windows), id, how).catch(() => {}); // its own window
+  if (op === "show") { await call(api.tabs.update.bind(api.tabs), tab, { active: true }); if (win) await toWin(win, { state: "normal", focused: true }); return {}; }
+  if (op === "back") {
+    if (win && (aiOpened.has(tab) || aiSiteUrl(t.url))) await toWin(win, { state: "minimized" });
+    if (from?.id != null) { await call(api.tabs.update.bind(api.tabs), from.id, { active: true }); if (win) await toWin(from.windowId, { focused: true }); }
+    return {};
+  }
+  if (op === "close" && aiOpened.delete(tab)) { await call(api.tabs.remove.bind(api.tabs), tab); return {}; }
   if (op === "step" && !/^https?:/.test(t.url || "")) return { state: "waiting" }; // just opening
   if (!aiSiteUrl(t.url)) return { state: op === "step" ? "check" : "closed" }; // a sign-in page: yours
   if (op === "close") { await call(api.tabs.remove.bind(api.tabs), tab); return {}; }
@@ -172,6 +194,7 @@ async function askAiSite({ op, site, tab, q, turn }, from) {
   try {
     await run({ files: ["ai-site.js"] });
     const [r] = await run({ func: (op, q, turn) => globalThis.unitexAiSite[op](q, turn), args: [op, String(q || ""), turn || 0] });
+    if (/^(asking|writing)$/.test(r?.result?.state)) await run({ world: "MAIN", func: drawUnseen }).catch(() => {});
     return r?.result || { state: "waiting" };
   } catch { return { state: "waiting" }; } // between two pages
 }

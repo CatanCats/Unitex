@@ -48,6 +48,8 @@ globalThis.unitexAiSite ??= (() => {
     const chain = []; for (let e = asked(q).at(-1); e && e !== document.body && chain.length < 7; e = e.parentElement) chain.push(e.tagName.toLowerCase() + [...e.attributes].filter(a => /^(data-|role$)/.test(a.name)).slice(0, 3).map(a => `[${a.name}]`).join(""));
     return `${host}; ${s.phase}; box ${box() ? "yes" : "no"}; send ${sendBtn() ? "yes" : "no"}; stop ${stopBtn() ? "yes" : "no"}; ${how || "-"}; tab ${document.visibilityState}; ${chain.join(" < ")}`;
   };
+  // The page is a security check, a sign-in or a cookie question instead of the chat.
+  const gate = () => /just a moment|attention required|verify you are/i.test(document.title) || /^\/(auth|login|signin|consent)\b/.test(location.pathname) || !!document.querySelector("iframe[src*='challenges.cloudflare.com'], #challenge-form, #challenge-running");
   const boxText = b => (b.value ?? b.innerText ?? "").trim();
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch { return {}; } };
   const save = s => { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
@@ -108,7 +110,7 @@ globalThis.unitexAiSite ??= (() => {
       if (s.turn !== turn) { Object.assign(s, { turn, phase: "fill" }); last = ""; still = 0; sawStop = false; tries = 0; }
       if (s.phase === "fill") {
         const b = box();
-        if (!b) return say("waiting");
+        if (!b) return say(gate() ? "check" : "waiting");
         s.before = counts(q); fill(b, q); s.phase = "send"; save(s);
         return say("asking");
       }

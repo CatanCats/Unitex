@@ -1625,6 +1625,7 @@ window.openYtWatch = id => openFrontend("videos", `watch/${encodeURIComponent(id
 window.openYtChannel = id => openFrontend("videos", `channel/${encodeURIComponent(id)}`);
 
 async function go() {
+  runId++; // whatever an earlier search or area is still finding doesn't come up over this one
   // A place in the search ("in Melbourne") picks the country for this search, without changing the setting.
   if (savedRegion === null) savedRegion = regionId;
   regionId = regionFromQuery(query) || store.get("unitex.region", savedRegion) || savedRegion;

@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.26.1";
+const HELPER_LATEST = "1.26.2";
 const HELPER_CHANGES = {
+  "1.26.2": "AI: ChatGPT, Gemini and Copilot are asked out of sight, not in a tab next to yours.",
   "1.26.1": "AI: reads ChatGPT's redesigned page, and answers on a page it doesn't know yet.",
   "1.26.0": "AI: asks ChatGPT, Gemini and Copilot on their own websites, in a tab behind Unitex.",
   "1.25.7": "Videos: YouTube should no longer stop them after about a minute.",
