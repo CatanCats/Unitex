@@ -75,14 +75,15 @@ let googleTurn = Promise.resolve();
 const finishGoogle = (url, again) => googleTurn = googleTurn.catch(() => {}).then(async () => {
   const r = await again(); if (!googleUnfinished(r)) return r; // it knows this browser by now
   const tab = await call(api.tabs.create.bind(api.tabs), { url, active: false });
+  let seen = "the hidden page never loaded"; // how far it got, if it doesn't get there
   try {
     for (const end = Date.now() + 12000; Date.now() < end;) {
       await new Promise(ok => setTimeout(ok, 500));
-      const [x] = await call(api.scripting.executeScript.bind(api.scripting), { target: { tabId: tab.id }, func: () => document.readyState === "complete" && { url: location.href, html: document.documentElement.outerHTML } }).catch(() => []);
-      const p = x?.result; if (!p || googleUnfinished(p)) continue;
+      const [x] = await call(api.scripting.executeScript.bind(api.scripting), { target: { tabId: tab.id }, func: () => document.readyState === "complete" && { url: location.href, html: document.documentElement.outerHTML } }).catch(e => { seen = String(e.message || e); return []; });
+      const p = x?.result; if (p) seen = `stayed at ${p.url.split("?")[0]}, ${p.html.length} characters`; if (!p || googleUnfinished(p)) continue;
       if (/^https:\/\/www\.google\.com\/(search|sorry)/.test(p.url)) return { status: 200, url: p.url, html: p.html.slice(0, 3_000_000) };
     }
-    return r;
+    return { ...r, seen };
   } finally { api.tabs.remove(tab.id, () => void api.runtime.lastError); }
 });
 function postHeaders(url, body) {
@@ -166,7 +167,7 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
     : { credentials: msg.anon ? "omit" : "include", signal: ctrl.signal, headers: { Accept: "text/html,application/xhtml+xml" } };
   const load = async i => { const r = await fetch(url, i); return { status: r.status, url: r.url, html: (await r.text()).slice(0, 3_000_000) }; };
   load(init)
-    .then(r => ON_PHONE && googleUnfinished(r) ? finishGoogle(url.href, () => load({ ...init, signal: AbortSignal.timeout(8000) })).catch(() => r) : r)
+    .then(r => ON_PHONE && googleUnfinished(r) ? finishGoogle(url.href, () => load({ ...init, signal: AbortSignal.timeout(8000) })).catch(e => ({ ...r, seen: String(e?.message || e) })) : r)
     .then(reply)
     .catch(err => reply({ error: String(err) }))
     .finally(() => clearTimeout(timer));

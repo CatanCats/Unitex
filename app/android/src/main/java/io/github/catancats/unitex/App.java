@@ -65,6 +65,8 @@ public class App extends Application {
       @Override public GeckoResult<GeckoSession> onNewTab(WebExtension x, WebExtension.CreateTabDetails d) {
         if (d.url == null || !d.url.startsWith("https://www.google.com/search?")) return null;
         GeckoSession s = new GeckoSession(new GeckoSessionSettings.Builder().userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP).build());
+        // Nobody sees it, but it has to run as if somebody did, or its script is held back.
+        s.setProgressDelegate(new GeckoSession.ProgressDelegate() { @Override public void onPageStart(GeckoSession p, String u) { p.setActive(true); } });
         Runnable close = () -> { if (s.isOpen()) s.close(); };
         s.getWebExtensionController().setTabDelegate(x, new WebExtension.SessionTabDelegate() {
           @Override public GeckoResult<AllowOrDeny> onCloseTab(WebExtension e, GeckoSession closing) { ui.post(close); return GeckoResult.allow(); }
