@@ -1,0 +1,34 @@
+# Tries the Android app on an emulated phone without releasing anything. Run by hand, with an optional change to try
+# (a git diff, base64) that isn't in the repository yet. scripts/test-app.mjs asks the real sites through it.
+name: Phone check
+on:
+  workflow_dispatch:
+    inputs: { patch: { description: "A change to try: git diff | gzip | base64", required: false, default: "" } }
+permissions: { contents: read }
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - env: { PATCH: "${{ inputs.patch }}" }
+        run: if [ -n "$PATCH" ]; then echo "$PATCH" | base64 -d | gunzip | git apply -v; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.9.4" }
+      - run: |
+          sh scripts/build-app.sh
+          A=app/android/src/main/assets; mkdir -p $A && cp -R extension $A/ && cp dist-app/site.zip $A/ && zip -qd $A/site.zip 'extension/*' || true
+          cd app/android && gradle -q assembleRelease -Pabi=x86_64 -PappVersion=1.0.0 -PupdatesFrom=http://localhost:9000 && ls -la build/outputs/apk/release
+      - run: |
+          sudo chmod 666 /dev/kvm; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > /dev/null
+          echo no | avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 > /dev/null
+          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &)
+          timeout 180 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb install -g app/android/build/outputs/apk/release/*.apk
+          adb shell am start -n io.github.catancats.unitex/.MainActivity
+          adb forward tcp:8766 tcp:8766
+          node scripts/test-app.mjs || R=1
+          echo "== log"; adb logcat -d | grep -E "GeckoConsole|AndroidRuntime| unitex " | grep -v "Referrer Policy" | tail -80; exit ${R:-0}
