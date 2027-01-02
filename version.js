@@ -1,6 +1,7 @@
 // The newest Unitex Helper version, and what changed. Bump this together with extension/manifest.json.
-const HELPER_LATEST = "1.26.4";
+const HELPER_LATEST = "1.26.5";
 const HELPER_CHANGES = {
+  "1.26.5": "Android: Google results load on slower phones too.",
   "1.26.4": "Android: Google's page gets to finish while it's out of sight.",
   "1.26.3": "Android: Google and Bing results and shop pictures load as they do on a computer.",
   "1.26.2": "AI: ChatGPT, Gemini and Copilot are asked out of sight, not in a tab next to yours.",

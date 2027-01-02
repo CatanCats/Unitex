@@ -77,9 +77,9 @@ const finishGoogle = (url, again) => googleTurn = googleTurn.catch(() => {}).the
   const tab = await call(api.tabs.create.bind(api.tabs), { url, active: false });
   let seen = "the hidden page never loaded"; // how far it got, if it doesn't get there
   try {
-    for (const end = Date.now() + 12000; Date.now() < end;) {
+    for (const end = Date.now() + 22000; Date.now() < end;) { // (a slow phone takes its time)
       await new Promise(ok => setTimeout(ok, 500));
-      const [x] = await call(api.scripting.executeScript.bind(api.scripting), { target: { tabId: tab.id }, func: () => document.readyState === "complete" && { url: location.href, html: document.documentElement.outerHTML } }).catch(e => { seen = String(e.message || e); return []; });
+      const [x] = await call(api.scripting.executeScript.bind(api.scripting), { target: { tabId: tab.id }, injectImmediately: true, func: () => document.readyState !== "loading" && { url: location.href, html: document.documentElement.outerHTML } }).catch(e => { seen = String(e.message || e); return []; });
       const p = x?.result; if (p) seen = `stayed at ${p.url.split("?")[0]}, ${p.html.length} characters`; if (!p || googleUnfinished(p)) continue;
       if (/^https:\/\/www\.google\.com\/(search|sorry)/.test(p.url)) return { status: 200, url: p.url, html: p.html.slice(0, 3_000_000) };
     }

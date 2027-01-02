@@ -14,7 +14,7 @@ window.addEventListener("message", e => {
 // Recent pages are kept for a minute so the results and the AI overview share one fetch.
 const helperCache = new Map();
 // (In the Android app Google may first have to be opened as a real page: extension/background.js, finishGoogle.)
-function helperFetch(url, ms = /Android/.test(navigator.userAgent) && /^https:\/\/www\.google\./.test(url) ? 30000 : 12000) {
+function helperFetch(url, ms = /Android/.test(navigator.userAgent) && /^https:\/\/www\.google\./.test(url) ? 38000 : 12000) {
   const hit = helperCache.get(url);
   if (hit && Date.now() - hit.t < 60000) return hit.p;
   const p = helperFetchNow(url, ms);

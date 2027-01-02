@@ -20,7 +20,7 @@ await Promise.all([
     const r = await ask({ url: `https://www.bing.com/ttranslatev3?isVertical=1&IG=${ig}&IID=${iid}.1`, post: new URLSearchParams({ fromLang: "en", to: "fr", text: "good morning", token: k[2], key: k[1] }).toString() });
     return `${r.status} ${(r.html || r.error).slice(0, 160)}`;
   }),
-  ...[["Google search", "https://www.google.com/search?q=lamp&hl=en"], ["Bing search", "https://www.bing.com/search?q=lamp"], ["eBay", "https://www.ebay.com/sch/i.html?_nkw=lamp"]].map(([n, url]) => report(n, async () => {
-    const r = await ask({ url }); return `${r.status} ${r.error || ""} ${r.html?.length || 0} characters, ${(r.html?.match(/<h3|class="b_algo"|class="s-(item|card)\b/g) || []).length} results${/<title>Google Search<\/title>/.test(r.html || "") ? `, Google's unfinished page (${r.seen || "not opened"})` : ""}${/\/sorry\/|captcha/i.test(r.url + (r.html || "").slice(0, 3000)) ? ", asked for a CAPTCHA" : ""}`;
+  ...[["Google search", "https://www.google.com/search?q=lamp&hl=en"], ["a second Google search", "https://www.google.com/search?q=sofa&hl=en"], ["Google Images", "https://www.google.com/search?q=lamp&udm=2&hl=en"], ["Bing search", "https://www.bing.com/search?q=lamp"], ["eBay", "https://www.ebay.com/sch/i.html?_nkw=lamp"]].map(([n, url]) => report(n, async () => {
+const t = Date.now(), r = await ask({ url }); return `${Math.round((Date.now() - t) / 100) / 10}s, ${r.status} ${r.error || ""} ${r.html?.length || 0} characters, ${(r.html?.match(/<h3|class="b_algo"|class="s-(item|card)\b/g) || []).length} results${/<title>Google Search<\/title>/.test(r.html || "") ? `, Google's unfinished page (${r.seen || "not opened"})` : ""}${/\/sorry\/|captcha/i.test(r.url + (r.html || "").slice(0, 3000)) ? ", asked for a CAPTCHA" : ""}`;
   })),
 ]);
