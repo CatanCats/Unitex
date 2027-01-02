@@ -21,6 +21,6 @@ await Promise.all([
     return `${r.status} ${(r.html || r.error).slice(0, 160)}`;
   }),
   ...[["Google search", "https://www.google.com/search?q=lamp&hl=en"], ["Bing search", "https://www.bing.com/search?q=lamp"], ["eBay", "https://www.ebay.com/sch/i.html?_nkw=lamp"]].map(([n, url]) => report(n, async () => {
-    const r = await ask({ url }); return `${r.status} ${r.error || ""} ${r.html?.length || 0} characters${/\/sorry\/|captcha/i.test(r.url + (r.html || "").slice(0, 3000)) ? ", asked for a CAPTCHA" : ""}`;
+    const r = await ask({ url }); return `${r.status} ${r.error || ""} ${r.html?.length || 0} characters, ${(r.html?.match(/<h3|class="b_algo"|class="s-(item|card)\b/g) || []).length} results${/<title>Google Search<\/title>/.test(r.html || "") ? ", Google's unfinished page" : ""}${/\/sorry\/|captcha/i.test(r.url + (r.html || "").slice(0, 3000)) ? ", asked for a CAPTCHA" : ""}`;
   })),
 ]);

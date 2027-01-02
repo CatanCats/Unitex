@@ -13,7 +13,8 @@ window.addEventListener("message", e => {
 
 // Recent pages are kept for a minute so the results and the AI overview share one fetch.
 const helperCache = new Map();
-function helperFetch(url, ms = 12000) {
+// (In the Android app Google may first have to be opened as a real page: extension/background.js, finishGoogle.)
+function helperFetch(url, ms = /Android/.test(navigator.userAgent) && /^https:\/\/www\.google\./.test(url) ? 30000 : 12000) {
   const hit = helperCache.get(url);
   if (hit && Date.now() - hit.t < 60000) return hit.p;
   const p = helperFetchNow(url, ms);
@@ -142,6 +143,8 @@ function helperProblem(asked, res) {
   }
   if (res.status === 429) return /(^|\.)google\./.test(askedHost) || /page:"\/captcha"/.test(res.html || "") ? `asked for a CAPTCHA (open ${site} once yourself to clear it)` : `${site} is limiting searches right now (HTTP 429), try again in a few minutes`;
   if (res.status >= 400) return `HTTP ${res.status}`;
+  // Google's page for a browser it hasn't met: no results in it, only a script that finishes it.
+  if (askedHost === "www.google.com" && /<title>Google Search<\/title>/.test(res.html || "")) return "asked for a bot check (open Google once yourself to clear it)";
   return "";
 }
 

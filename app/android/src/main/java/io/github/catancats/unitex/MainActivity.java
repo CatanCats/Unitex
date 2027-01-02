@@ -66,7 +66,8 @@ public class MainActivity extends Activity {
   private void closeSite() { if (siteSession == null) return; siteView.releaseSession(); siteSession.close(); siteSession = null; root.removeView(root.findViewWithTag("site")); view.setVisibility(View.VISIBLE); if (page != null) { page.setActive(true); page.setFocused(false); page.setFocused(true); } }
 
   private GeckoSession session(boolean site) {
-    GeckoSession s = new GeckoSession();
+    // A site's check page is opened as the same browser the helper is (extension/background.js, ON_PHONE), or its answer wouldn't count.
+    GeckoSession s = new GeckoSession(new GeckoSessionSettings.Builder().userAgentMode(site ? GeckoSessionSettings.USER_AGENT_MODE_DESKTOP : GeckoSessionSettings.USER_AGENT_MODE_MOBILE).build());
     s.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
       public void onCanGoBack(GeckoSession x, boolean can) { if (site) siteBack = can; else canBack = can; }
       public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession x, LoadRequest r) {

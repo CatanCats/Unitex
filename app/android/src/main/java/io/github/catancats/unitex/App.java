@@ -54,9 +54,25 @@ public class App extends Application {
       } catch (Exception e) { Log.e("unitex", "server", e); error = e instanceof java.net.BindException ? "Another app on this phone is using Unitex's port (8766)." : String.valueOf(e.getMessage()); }
       ui.post(() -> {
         if (error != null) { then.run(); return; }
-        gecko.getWebExtensionController().ensureBuiltIn("resource://android/assets/extension/", "unitex-helper@catancats.github.io").accept(x -> { openRelay(); then.run(); }, e -> { Log.e("unitex", "helper", e); openRelay(); then.run(); });
+        gecko.getWebExtensionController().ensureBuiltIn("resource://android/assets/extension/", "unitex-helper@catancats.github.io").accept(x -> { hiddenPages(x); openRelay(); then.run(); }, e -> { Log.e("unitex", "helper", e); openRelay(); then.run(); });
       });
     }).start();
+  }
+  /** Google only finishes its page for a new browser when it's really opened: the helper asks for that (finishGoogle in
+   *  extension/background.js), and gets a page nobody sees. Nothing else is opened this way. */
+  private void hiddenPages(WebExtension helper) {
+    helper.setTabDelegate(new WebExtension.TabDelegate() {
+      @Override public GeckoResult<GeckoSession> onNewTab(WebExtension x, WebExtension.CreateTabDetails d) {
+        if (d.url == null || !d.url.startsWith("https://www.google.com/search?")) return null;
+        GeckoSession s = new GeckoSession(new GeckoSessionSettings.Builder().userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP).build());
+        Runnable close = () -> { if (s.isOpen()) s.close(); };
+        s.getWebExtensionController().setTabDelegate(x, new WebExtension.SessionTabDelegate() {
+          @Override public GeckoResult<AllowOrDeny> onCloseTab(WebExtension e, GeckoSession closing) { ui.post(close); return GeckoResult.allow(); }
+        });
+        ui.postDelayed(close, 30000); // whatever happens, it doesn't stay
+        return GeckoResult.fromValue(s);
+      }
+    });
   }
   private void openRelay() {
     if (relay != null) return;

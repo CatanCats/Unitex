@@ -60,6 +60,31 @@ api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [1, 2, 3], addRul
   { id: 3, priority: 1, condition: { urlFilter: "||www.bing.com/ttranslatev3", initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
     action: { type: "modifyHeaders", requestHeaders: [{ header: "Origin", operation: "set", value: "https://www.bing.com" }, { header: "Referer", operation: "set", value: "https://www.bing.com/translator" }] } },
 ] }).catch?.(() => {});
+// On a phone, sites send smaller pages (half of Bing's results, stores' pictures left for their own scripts to fill in).
+// Unitex reads the ones computers get, so the Android app asks for those, as Firefox's own "Desktop site" does.
+const ON_PHONE = /Android/.test(navigator.userAgent);
+if (ON_PHONE) { const v = navigator.userAgent.match(/Firefox\/([\d.]+)/)?.[1] || "140.0";
+  api.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [12], addRules: [
+    { id: 12, priority: 1, condition: { excludedRequestDomains: ["youtube.com", "googlevideo.com", "youtubei.googleapis.com"], initiatorDomains: [SELF], resourceTypes: ["xmlhttprequest", "other"] },
+      action: { type: "modifyHeaders", requestHeaders: [{ header: "User-Agent", operation: "set", value: `Mozilla/5.0 (X11; Linux x86_64; rv:${v}) Gecko/20100101 Firefox/${v}` }] } },
+  ] }).catch?.(() => {}); }
+// Google answers a browser it hasn't met with a page that only finishes by running its script. In the Android app that
+// page is opened for real, out of sight (App.java, hiddenPage), and read once it's done; a CAPTCHA is left to you.
+const googleUnfinished = r => /^https:\/\/www\.google\.com\/search\?/.test(r.url) && /<title>Google Search<\/title>/.test(r.html);
+let googleTurn = Promise.resolve();
+const finishGoogle = (url, again) => googleTurn = googleTurn.catch(() => {}).then(async () => {
+  const r = await again(); if (!googleUnfinished(r)) return r; // it knows this browser by now
+  const tab = await call(api.tabs.create.bind(api.tabs), { url, active: false });
+  try {
+    for (const end = Date.now() + 12000; Date.now() < end;) {
+      await new Promise(ok => setTimeout(ok, 500));
+      const [x] = await call(api.scripting.executeScript.bind(api.scripting), { target: { tabId: tab.id }, func: () => document.readyState === "complete" && { url: location.href, html: document.documentElement.outerHTML } }).catch(() => []);
+      const p = x?.result; if (!p || googleUnfinished(p)) continue;
+      if (/^https:\/\/www\.google\.com\/(search|sorry)/.test(p.url)) return { status: 200, url: p.url, html: p.html.slice(0, 3_000_000) };
+    }
+    return r;
+  } finally { api.tabs.remove(tab.id, () => void api.runtime.lastError); }
+});
 function postHeaders(url, body) {
   if (url.hostname === "music.youtube.com") {
     let client = ""; try { client = JSON.parse(body).context.client.clientName; } catch {}
@@ -139,8 +164,10 @@ api.runtime.onMessage.addListener((msg, sender, reply) => {
   const init = msg.post != null
     ? { method: "POST", credentials: url.hostname === "music.youtube.com" || local ? "omit" : "include", signal: ctrl.signal, headers: postHeaders(url, String(msg.post)), body: String(msg.post) }
     : { credentials: msg.anon ? "omit" : "include", signal: ctrl.signal, headers: { Accept: "text/html,application/xhtml+xml" } };
-  fetch(url, init)
-    .then(async r => reply({ status: r.status, url: r.url, html: (await r.text()).slice(0, 3_000_000) }))
+  const load = async i => { const r = await fetch(url, i); return { status: r.status, url: r.url, html: (await r.text()).slice(0, 3_000_000) }; };
+  load(init)
+    .then(r => ON_PHONE && googleUnfinished(r) ? finishGoogle(url.href, () => load({ ...init, signal: AbortSignal.timeout(8000) })).catch(() => r) : r)
+    .then(reply)
     .catch(err => reply({ error: String(err) }))
     .finally(() => clearTimeout(timer));
   return true; // reply asynchronously
